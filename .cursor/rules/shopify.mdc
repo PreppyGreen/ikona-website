@@ -1,0 +1,14 @@
+---
+description: Server-side Shopify integration rules
+globs: server/services/**,graphql/**
+alwaysApply: false
+---
+
+# Shopify
+
+- Call Shopify only from `server/services`. Do not add `@nuxtjs/shopify` or a browser Storefront client.
+- Keep the Admin token and customer tokens out of client bundles, URLs, logs, and analytics.
+- Read prices and stock from Shopify at cart time. Never trust a price rendered only in the browser.
+- Professional prices require Shopify buyer context. A public cached page shows the retail price only.
+- Checkout is the Shopify `checkoutUrl`. Do not collect card details.
+- Verify webhooks against the raw body HMAC. OAuth callbacks allow only `code`, `state`, and `error`.

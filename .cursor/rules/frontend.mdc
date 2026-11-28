@@ -1,0 +1,14 @@
+---
+description: Vue and Nuxt conventions for the storefront
+globs: app/**/*.{vue,ts,css}
+alwaysApply: false
+---
+
+# Frontend
+
+- Use Vue 3 `script setup`, the Composition API, and strict TypeScript.
+- Keep pages server-rendered. Do not move catalogue data into client-only fetches.
+- Build loading, empty, and error states for every shopping view added in later phases.
+- Keep touch targets at least 44px and honour `prefers-reduced-motion`.
+- Do not link to routes that have not been published.
+- Import shared constants from `#shared`. Do not duplicate the palette outside the design tokens.

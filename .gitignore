@@ -1,0 +1,33 @@
+# Dependencies and build outputs
+node_modules/
+.nuxt/
+.output/
+.nitro/
+.data/
+dist/
+.cache/
+*.tsbuildinfo
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials
+credentials.json
+**/credentials.json
+.aws/
+
+# Local test and package artefacts
+coverage/
+playwright-report/
+blob-report/
+test-results/
+playwright/.cache/
+.aws-sam/
+packaged.yaml
+*.log
+.DS_Store

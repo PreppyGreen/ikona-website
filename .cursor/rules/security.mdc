@@ -1,0 +1,14 @@
+---
+description: Origin protection, cookies, and response caching
+globs: server/**/*.ts,shared/**/*.ts
+alwaysApply: false
+---
+
+# Security
+
+- Verify `x-ikona-origin-secret` with the current or previous secret when verification is on. Fail closed if the current secret is empty.
+- Compare secrets with a hash so the comparison does not leak the length.
+- Set `private, no-store` for private routes, session cookies, previews, trade prices, `Set-Cookie`, and any CSP that contains a nonce.
+- Do not log cookies, tokens, secrets, or request bodies.
+- Keep CSRF protection for cookie-authenticated browser mutations. Do not treat a Shopify webhook as a CSRF flow.
+- Do not weaken CSP with `unsafe-eval` or a blanket `https:` script source.

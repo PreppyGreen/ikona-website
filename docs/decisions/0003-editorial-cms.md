@@ -1,0 +1,29 @@
+# ADR 0003: Editorial CMS
+
+## Status
+
+Accepted for Phase 5. Not installed in Phase 1.
+
+## Context
+
+The journal needs an editor workflow without copying Shopify products into another database.
+
+## Options
+
+- Nuxt Content and Nuxt Studio.
+- Storyblok.
+- Shopify blogs and metaobjects for long-form pages.
+
+## Choice
+
+Nuxt Content and Nuxt Studio. Product specifications stay in Shopify metafields and metaobjects. Storyblok is deferred.
+
+## Consequences
+
+Publication goes through Git until a restricted content-only pipeline is proven. That pipeline must not deploy infrastructure or application code. Application and infrastructure changes keep a manual production approval.
+
+Before implementation, validate Nuxt 4 on `aws-lambda`, the content adapter on Lambda, GitHub OAuth for authorised staff, draft isolation, branch protection, media uploads, cache invalidation, and content-only deployment.
+
+## Dependencies
+
+ADR 0001. Approved editorial copy, which does not exist yet.

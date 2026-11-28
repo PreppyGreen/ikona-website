@@ -1,0 +1,52 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  IKONA CloudFront certificate. Deploy only in us-east-1 and only after a
+  separate approval. This stack does not write Route 53 records. DNS validation
+  stays manual so the existing signup site is left untouched.
+
+Rules:
+  CertificateRegion:
+    Assertions:
+      - Assert: !Equals [!Ref "AWS::Region", "us-east-1"]
+        AssertDescription: CloudFront certificates must be created in us-east-1.
+
+Parameters:
+  DomainName:
+    Type: String
+    Description: Primary hostname, for example uat.ikonahair.com.
+    AllowedPattern: "^[a-z0-9.-]+$"
+  IncludeWww:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+  EnvironmentName:
+    Type: String
+    AllowedValues: ["uat", "live"]
+
+Conditions:
+  IncludeWww: !Equals [!Ref IncludeWww, "true"]
+
+Resources:
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      ValidationMethod: DNS
+      SubjectAlternativeNames: !If
+        - IncludeWww
+        - - !Sub "www.${DomainName}"
+        - !Ref AWS::NoValue
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+Outputs:
+  CertificateArn:
+    Description: Pass this ARN to the eu-west-2 website stack. Do not change apex DNS from this stack.
+    Value: !Ref Certificate

@@ -1,0 +1,648 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  IKONA website in eu-west-2. CloudFront, private S3, HTTP API payload 2.0 and
+  buffered Lambda. This stack creates no Route 53 records and no DynamoDB table.
+  Do not deploy it during Phase 1.
+
+Rules:
+  ApplicationRegion:
+    Assertions:
+      - Assert: !Equals [!Ref "AWS::Region", "eu-west-2"]
+        AssertDescription: The application stack must be deployed in eu-west-2. CloudFront alarms are a separate us-east-1 stack.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    AllowedValues: ["uat", "live"]
+  DomainName:
+    Type: String
+    AllowedPattern: "^[a-z0-9.-]+$"
+  CertificateArn:
+    Type: String
+    Description: ACM certificate ARN from the us-east-1 certificate stack.
+  OriginSecret:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Current CloudFront origin header. Supply at deploy time. Do not commit a value.
+  OriginSecretPrevious:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Previous origin header, accepted during rotation.
+  EnableBasicAuth:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+  BasicAuthToken:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Base64 user:password for the UAT viewer-request function. Leave empty until a generated value is supplied outside git.
+  AlarmEmail:
+    Type: String
+    Default: ""
+  LogRetentionDays:
+    Type: Number
+    Default: 30
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365]
+  LambdaErrorThreshold:
+    Type: Number
+    Default: 1
+  LambdaThrottleThreshold:
+    Type: Number
+    Default: 1
+  Api5xxThreshold:
+    Type: Number
+    Default: 1
+
+Conditions:
+  EnableBasicAuth: !Equals [!Ref EnableBasicAuth, "true"]
+  HasAlarmEmail: !Not [!Equals [!Ref AlarmEmail, ""]]
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Architectures: [arm64]
+    Timeout: 20
+    MemorySize: 1024
+    Tags:
+      Project: ikona-website
+      Application: ikona-website
+      CostCentre: ikona-hair
+
+Resources:
+  NuxtFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${EnvironmentName}-ikona-website"
+      Handler: index.handler
+      CodeUri: ../../.output/server
+      Description: Buffered Nitro handler. Streaming is intentionally disabled.
+      Environment:
+        Variables:
+          NUXT_ORIGIN_VERIFY: "true"
+          NUXT_ORIGIN_SECRET: !Ref OriginSecret
+          NUXT_ORIGIN_SECRET_PREVIOUS: !Ref OriginSecretPrevious
+          NUXT_PUBLIC_ENVIRONMENT: !Ref EnvironmentName
+          NUXT_PUBLIC_SITE_URL: !Sub "https://${DomainName}"
+      Policies:
+        - AWSLambdaBasicExecutionRole
+      Tags:
+        Environment: !Ref EnvironmentName
+      Events:
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WebHttpApi
+            Method: ANY
+            Path: /
+            PayloadFormatVersion: "2.0"
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WebHttpApi
+            Method: ANY
+            Path: /{proxy+}
+            PayloadFormatVersion: "2.0"
+
+  NuxtFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${EnvironmentName}-ikona-website"
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+  WebHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: "$default"
+      Tags:
+        Project: ikona-website
+        Environment: !Ref EnvironmentName
+        Application: ikona-website
+        CostCentre: ikona-hair
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+      AccessLogSettings:
+        DestinationArn: !GetAtt HttpApiLogGroup.Arn
+        Format: "$context.requestId $context.httpMethod $context.routeKey $context.status"
+
+  HttpApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/apigateway/${EnvironmentName}-ikona-website"
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+  HttpApiLogPolicy:
+    Type: AWS::Logs::ResourcePolicy
+    Properties:
+      PolicyName: !Sub "${EnvironmentName}-ikona-http-api-logs"
+      PolicyDocument: !Sub
+        - |
+          {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Effect": "Allow",
+              "Principal": {"Service": "delivery.logs.amazonaws.com"},
+              "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+              "Resource": "${LogGroupArn}:*"
+            }]
+          }
+        - LogGroupArn: !GetAtt HttpApiLogGroup.Arn
+
+  AssetsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+  AssetsOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${EnvironmentName}-ikona-assets"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  AssetsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref AssetsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${AssetsBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  AccessLogBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref AccessLogBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontLogDelivery
+            Effect: Allow
+            Principal:
+              Service: delivery.logs.amazonaws.com
+            Action: s3:PutObject
+            Resource: !Sub "${AccessLogBucket.Arn}/cloudfront/*"
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+          - Sid: AllowCloudFrontLogDeliveryAclCheck
+            Effect: Allow
+            Principal:
+              Service: delivery.logs.amazonaws.com
+            Action: s3:GetBucketAcl
+            Resource: !GetAtt AccessLogBucket.Arn
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  AccessLogBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireCloudFrontLogs
+            Status: Enabled
+            ExpirationInDays: !Ref LogRetentionDays
+            Prefix: cloudfront/
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+  PublicHtmlCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub "${EnvironmentName}-ikona-public-html"
+        Comment: Honour origin Cache-Control. Minimum TTL is 0 so a nonce or no-store response is not stored.
+        DefaultTTL: 0
+        MaxTTL: 86400
+        MinTTL: 0
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: whitelist
+            QueryStrings: ["shade", "length", "method", "sort", "page"]
+
+  PublicOriginRequestPolicy:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub "${EnvironmentName}-ikona-public-origin"
+        CookiesConfig:
+          CookieBehavior: none
+        HeadersConfig:
+          HeaderBehavior: none
+        QueryStringsConfig:
+          QueryStringBehavior: whitelist
+          QueryStrings: ["shade", "length", "method", "sort", "page"]
+
+  PrivateOriginRequestPolicy:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub "${EnvironmentName}-ikona-private-origin"
+        CookiesConfig:
+          CookieBehavior: all
+        HeadersConfig:
+          HeaderBehavior: whitelist
+          Headers: ["Accept", "Accept-Language", "Content-Type", "Origin", "Referer"]
+        QueryStringsConfig:
+          QueryStringBehavior: all
+
+  CallbackOriginRequestPolicy:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub "${EnvironmentName}-ikona-oauth-callback"
+        Comment: Forwards only the OAuth callback query keys. Do not attach this policy to public HTML.
+        CookiesConfig:
+          CookieBehavior: all
+        HeadersConfig:
+          HeaderBehavior: whitelist
+          Headers: ["Accept"]
+        QueryStringsConfig:
+          QueryStringBehavior: whitelist
+          QueryStrings: ["code", "state", "error"]
+
+  StaticResponseHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${EnvironmentName}-ikona-static"
+        SecurityHeadersConfig:
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: true
+            Override: true
+            Preload: false
+
+  BasicAuthFunction:
+    Type: AWS::CloudFront::Function
+    Condition: EnableBasicAuth
+    Properties:
+      Name: !Sub "${EnvironmentName}-ikona-basic-auth"
+      AutoPublish: true
+      FunctionConfig:
+        Comment: UAT gate. Runs before the cache lookup.
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub |
+        function handler(event) {
+          var header = event.request.headers.authorization;
+          var value = header && header.value;
+          if (value === 'Basic ${BasicAuthToken}') {
+            return event.request;
+          }
+          return {
+            statusCode: 401,
+            statusDescription: 'Unauthorized',
+            headers: {
+              'www-authenticate': { value: 'Basic realm="IKONA UAT"' },
+              'cache-control': { value: 'no-store' },
+              'x-robots-tag': { value: 'noindex, nofollow' }
+            }
+          };
+        }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "${EnvironmentName} IKONA website"
+        HttpVersion: http2
+        PriceClass: PriceClass_100
+        Aliases:
+          - !Ref DomainName
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        Logging:
+          Bucket: !GetAtt AccessLogBucket.RegionalDomainName
+          Prefix: cloudfront/
+        Origins:
+          - Id: assets
+            DomainName: !GetAtt AssetsBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt AssetsOac.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+          - Id: application
+            DomainName: !Select [2, !Split ["/", !GetAtt WebHttpApi.ApiEndpoint]]
+            OriginCustomHeaders:
+              - HeaderName: x-ikona-origin-secret
+                HeaderValue: !Ref OriginSecret
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: ["TLSv1.2"]
+        DefaultCacheBehavior:
+          TargetOriginId: application
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: !Ref PublicHtmlCachePolicy
+          OriginRequestPolicyId: !Ref PublicOriginRequestPolicy
+          FunctionAssociations: !If
+            - EnableBasicAuth
+            - - EventType: viewer-request
+                FunctionARN: !GetAtt BasicAuthFunction.FunctionARN
+            - !Ref AWS::NoValue
+        CacheBehaviors:
+          - PathPattern: /_nuxt/*
+            TargetOriginId: assets
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref StaticResponseHeaders
+          - PathPattern: /favicon.svg
+            TargetOriginId: assets
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref StaticResponseHeaders
+          - PathPattern: /robots.txt
+            TargetOriginId: assets
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref StaticResponseHeaders
+          - PathPattern: /api
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /api/*
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /account/callback
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref CallbackOriginRequestPolicy
+          - PathPattern: /account
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /account/*
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /basket
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /basket/*
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /search
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /search/*
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /preview
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+          - PathPattern: /preview/*
+            TargetOriginId: application
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlarmEmail
+    Properties:
+      TopicName: !Sub "${EnvironmentName}-ikona-website-alarms"
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlarmEmail
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+  LambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${EnvironmentName}-ikona-lambda-errors"
+      AlarmDescription: Nuxt Lambda errors in eu-west-2.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref NuxtFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: !Ref LambdaErrorThreshold
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If
+        - HasAlarmEmail
+        - - !Ref AlarmTopic
+        - !Ref AWS::NoValue
+
+  LambdaThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${EnvironmentName}-ikona-lambda-throttles"
+      AlarmDescription: Nuxt Lambda throttles in eu-west-2.
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref NuxtFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: !Ref LambdaThrottleThreshold
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If
+        - HasAlarmEmail
+        - - !Ref AlarmTopic
+        - !Ref AWS::NoValue
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${EnvironmentName}-ikona-api-5xx"
+      AlarmDescription: HTTP API 5xx responses in eu-west-2.
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref WebHttpApi
+        - Name: Stage
+          Value: "$default"
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: !Ref Api5xxThreshold
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If
+        - HasAlarmEmail
+        - - !Ref AlarmTopic
+        - !Ref AWS::NoValue
+
+Outputs:
+  DistributionId:
+    Description: Pass to the us-east-1 CloudFront alarm stack.
+    Value: !Ref Distribution
+  DistributionDomainName:
+    Value: !GetAtt Distribution.DomainName
+  HttpApiEndpoint:
+    Value: !GetAtt WebHttpApi.ApiEndpoint
+  AssetsBucketName:
+    Value: !Ref AssetsBucket

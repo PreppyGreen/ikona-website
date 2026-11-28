@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  IKONA CloudFront operational alarms. Deploy only in us-east-1. CloudFront
+  publishes metrics in us-east-1 and requires the Region dimension Global.
+
+Rules:
+  CloudFrontMetricRegion:
+    Assertions:
+      - Assert: !Equals [!Ref "AWS::Region", "us-east-1"]
+        AssertDescription: CloudFront operational alarms must be created in us-east-1.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    AllowedValues: ["uat", "live"]
+  DistributionId:
+    Type: String
+    Description: CloudFront distribution ID from the website stack output.
+  AlarmEmail:
+    Type: String
+    Default: ""
+  ErrorRateThreshold:
+    Type: Number
+    Default: 5
+    MinValue: 0
+    MaxValue: 100
+
+Conditions:
+  HasAlarmEmail: !Not [!Equals [!Ref AlarmEmail, ""]]
+
+Resources:
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlarmEmail
+    Properties:
+      TopicName: !Sub "${EnvironmentName}-ikona-cloudfront-alarms"
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlarmEmail
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+  CloudFront5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${EnvironmentName}-ikona-cloudfront-5xx"
+      AlarmDescription: CloudFront 5xx error rate. Metric region is us-east-1 and the Region dimension is Global.
+      Namespace: AWS/CloudFront
+      MetricName: 5xxErrorRate
+      Dimensions:
+        - Name: DistributionId
+          Value: !Ref DistributionId
+        - Name: Region
+          Value: Global
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: !Ref ErrorRateThreshold
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If
+        - HasAlarmEmail
+        - - !Ref AlarmTopic
+        - !Ref AWS::NoValue
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair

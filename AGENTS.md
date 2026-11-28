@@ -1,0 +1,11 @@
+# IKONA website
+
+British English, `en-GB`, and GBP. Shopify is authoritative for products, prices, inventory, carts, customers, orders, and checkout. This repository renders the storefront and must not invent prices, reviews, credentials, or photography.
+
+Phase 1 is the local foundation only. Do not deploy AWS, change DNS, connect production Shopify, modify the separate signup application, or migrate its DynamoDB newsletter table.
+
+Do not add Pinia, DynamoDB, Storyblok, the standalone `nitro` package, or `@nuxtjs/shopify` unless a later approved phase requires it. Keep the Nitro preset on bundled Nitro 2 and `aws-lambda`, with streaming off.
+
+Public HTML must not contain a content-security-policy nonce if it is cacheable. Session cookies, preview content, trade prices, and `Set-Cookie` responses are `private, no-store`. Unknown routes fail closed.
+
+Node.js 24 is required for local commands, CircleCI, and Lambda. See `docs/` before changing architecture.

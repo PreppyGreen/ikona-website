@@ -1,0 +1,5 @@
+[
+  { "ParameterKey": "EnvironmentName", "ParameterValue": "uat" },
+  { "ParameterKey": "DomainName", "ParameterValue": "uat.ikonahair.com" },
+  { "ParameterKey": "IncludeWww", "ParameterValue": "false" }
+]

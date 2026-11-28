@@ -1,0 +1,11 @@
+[
+  { "ParameterKey": "EnvironmentName", "ParameterValue": "uat" },
+  { "ParameterKey": "DomainName", "ParameterValue": "uat.ikonahair.com" },
+  { "ParameterKey": "CertificateArn", "ParameterValue": "arn:aws:acm:us-east-1:000000000000:certificate/not-provisioned" },
+  { "ParameterKey": "EnableBasicAuth", "ParameterValue": "false" },
+  { "ParameterKey": "BasicAuthToken", "ParameterValue": "" },
+  { "ParameterKey": "OriginSecret", "ParameterValue": "" },
+  { "ParameterKey": "OriginSecretPrevious", "ParameterValue": "" },
+  { "ParameterKey": "AlarmEmail", "ParameterValue": "" },
+  { "ParameterKey": "LogRetentionDays", "ParameterValue": "30" }
+]

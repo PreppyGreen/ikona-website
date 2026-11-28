@@ -1,0 +1,13 @@
+---
+description: How to test storefront and infrastructure changes
+globs: tests/**,scripts/**
+alwaysApply: false
+---
+
+# Testing
+
+- Run unit tests, Playwright, the production build, and `npm run invoke:lambda` on Node.js 24.
+- Cover both the exact private path and its wildcard, including `/api` and `/api/*`.
+- Assert that a nonce in the CSP forces `no-store`, and that a session cookie does the same on a public path.
+- Use synthetic data. Do not call production Shopify or the signup DynamoDB table.
+- `sam validate` is the infrastructure check. Do not run `sam deploy` from a test.

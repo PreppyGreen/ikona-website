@@ -1,0 +1,14 @@
+---
+description: Search, metadata, and indexability requirements
+globs: app/**/*.{vue,ts},public/**,server/**/*.ts
+alwaysApply: false
+---
+
+# SEO
+
+- Follow `docs/SEO-STRATEGY.md`. The Phase 1 shell is `noindex` and `robots.txt` disallows all crawlers.
+- Give every published page one title, description, canonical, and a real HTTP status. Unknown URLs return 404.
+- Keep accounts, basket, search, previews, drafts, and filtered duplicates out of the index.
+- Render meaningful HTML on the server. Do not hide the primary copy behind client-only rendering.
+- Add JSON-LD only for content that exists. Do not mark up invented reviews or prices.
+- Keep the shop and journal on `ikonahair.com`. Do not create a separate content domain.

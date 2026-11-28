@@ -1,0 +1,14 @@
+version = 0.1
+
+# Phase 1 does not deploy. These profiles exist so a later, explicitly approved
+# apply uses the right region and does not hide a changeset.
+
+[uat.validate.parameters]
+template_file = "infrastructure/templates/website.yaml"
+lint = true
+region = "eu-west-2"
+
+[live.validate.parameters]
+template_file = "infrastructure/templates/website.yaml"
+lint = true
+region = "eu-west-2"

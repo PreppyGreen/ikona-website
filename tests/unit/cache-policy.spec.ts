@@ -1,0 +1,90 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import {
+  API_METHODS,
+  OAUTH_CALLBACK_METHODS,
+  OAUTH_CALLBACK_PATH,
+  OAUTH_CALLBACK_QUERY_KEYS,
+  PRIVATE_CACHE_CONTROL,
+  PUBLIC_CACHE_CONTROL,
+  classifyCache,
+} from '../../shared/cache/policy'
+
+describe('cache isolation', () => {
+  it('keeps the exact API path and its children private', () => {
+    expect(classifyCache({ path: '/api' }).cacheControl).toBe(PRIVATE_CACHE_CONTROL)
+    expect(classifyCache({ path: '/api/health' }).cacheControl).toBe(PRIVATE_CACHE_CONTROL)
+  })
+
+  it('keeps exact private routes and their wildcards private', () => {
+    for (const path of ['/account', '/account/orders/1', '/basket', '/basket/saved', '/search', '/search/weft', '/preview', '/preview/journal']) {
+      expect(classifyCache({ path }).scope).toBe('private')
+    }
+  })
+
+  it('does not treat a consent cookie as a session', () => {
+    const decision = classifyCache({ path: '/', cookieHeader: 'ikona_consent=granted' })
+    expect(decision.scope).toBe('public')
+    expect(decision.cacheControl).toBe(PUBLIC_CACHE_CONTROL)
+  })
+
+  it('keeps session, preview, trade prices and set-cookie responses out of the public cache', () => {
+    expect(classifyCache({ path: '/products/genius-weft', cookieHeader: 'ikona_session=abc' }).reason).toBe('session-cookie')
+    expect(classifyCache({ path: '/journal/care', preview: true }).reason).toBe('preview')
+    expect(classifyCache({ path: '/products/genius-weft', tradePricing: true }).reason).toBe('trade-pricing')
+    expect(classifyCache({ path: '/', setCookie: true }).reason).toBe('set-cookie')
+  })
+
+  it('refuses to cache a response whose CSP contains a nonce', () => {
+    const decision = classifyCache({
+      path: '/',
+      contentSecurityPolicy: "script-src 'self' 'strict-dynamic' 'nonce-abc123'",
+    })
+    expect(decision.reason).toBe('csp-nonce')
+    expect(decision.cacheControl).toBe(PRIVATE_CACHE_CONTROL)
+  })
+
+  it('allows a public cache when the CSP has no nonce', () => {
+    const decision = classifyCache({
+      path: '/products/genius-weft',
+      contentSecurityPolicy: "script-src 'self'",
+    })
+    expect(decision.scope).toBe('public')
+  })
+
+  it('fails closed for unknown routes', () => {
+    expect(classifyCache({ path: '/admin' }).reason).toBe('fail-closed')
+  })
+
+  it('documents OAuth callback forwarding and permitted methods', () => {
+    expect(OAUTH_CALLBACK_PATH).toBe('/account/callback')
+    expect(OAUTH_CALLBACK_QUERY_KEYS).toEqual(['code', 'state', 'error'])
+    expect(OAUTH_CALLBACK_METHODS).toEqual(['GET', 'HEAD'])
+    expect(API_METHODS).toContain('POST')
+    expect(classifyCache({ path: '/account/callback' }).scope).toBe('private')
+  })
+})
+
+describe('CloudFront template', () => {
+  const website = readFileSync('infrastructure/templates/website.yaml', 'utf8')
+  const alarms = readFileSync('infrastructure/templates/cloudfront-alarms.yaml', 'utf8')
+
+  it('declares the exact /api path and the /api/* wildcard', () => {
+    expect(website).toContain('PathPattern: /api')
+    expect(website).toContain('PathPattern: /api/*')
+    expect(website).toContain('PathPattern: /account/callback')
+  })
+
+  it('keeps the CloudFront alarm in us-east-1 with the Global dimension', () => {
+    expect(alarms).toContain('us-east-1')
+    expect(alarms).toContain('Value: Global')
+    expect(alarms).toContain('DistributionId')
+    expect(website).not.toContain('AWS/CloudFront')
+  })
+
+  it('expires S3 access logs with a lifecycle policy and tags cost allocation', () => {
+    expect(website).toContain('ExpirationInDays: !Ref LogRetentionDays')
+    expect(website).toContain('CostCentre')
+    expect(website).toContain('ikona-hair')
+  })
+})

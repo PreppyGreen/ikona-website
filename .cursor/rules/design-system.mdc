@@ -1,0 +1,14 @@
+---
+description: IKONA visual language and accessibility
+globs: app/**/*.{vue,css}
+alwaysApply: false
+---
+
+# Design system
+
+- Follow `docs/DESIGN-SYSTEM.md`. The palette is provisional until the signup identity is supplied.
+- Use ivory for shopping surfaces and burgundy for campaign sections. Champagne is an accent on burgundy, never text on ivory.
+- Use the serif token for headings and the sans token for body text. Do not load a font from a third party.
+- Prefer generous space, a quiet border, and no heavy shadow or decorative motion.
+- Body text uses espresso. Muted text is only for secondary copy that still meets WCAG AA.
+- Do not invent photography, reviews, or quality claims.

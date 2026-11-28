@@ -1,0 +1,15 @@
+---
+description: AWS template and caching constraints
+globs: infrastructure/**
+alwaysApply: false
+---
+
+# AWS
+
+- Follow `docs/INFRASTRUCTURE.md` and `docs/DEPLOYMENT.md`.
+- Application resources stay in `eu-west-2`. The certificate and CloudFront alarms stay in `us-east-1`.
+- CloudFront alarm dimensions are `DistributionId` and `Region=Global`.
+- Tag resources with Project, Environment, Application, and CostCentre.
+- Expire S3 access logs with a lifecycle rule. Use CloudWatch retention for Lambda and API Gateway logs.
+- Do not add a Route 53 record, DynamoDB table, or secret value to a template.
+- HTTP API integrations use payload format 2.0. Lambda stays buffered.
