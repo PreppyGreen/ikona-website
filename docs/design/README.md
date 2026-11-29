@@ -1,0 +1,28 @@
+# IKONA design references
+
+Professional Luxe — Consumer First. Extract at repository root. These are design references, not production assets. Existing design system and Shopify integration documents take precedence. No existing design-system file is overwritten by this archive.
+
+## Primary references
+- [desktop/homepage.png](references/desktop/homepage.png)
+- [desktop/product.png](references/desktop/product.png)
+- [desktop/basket.png](references/desktop/basket.png)
+- [desktop/checkout.png](references/desktop/checkout.png)
+- [desktop/professional-access.png](references/desktop/professional-access.png)
+- [desktop/journal.png](references/desktop/journal.png)
+- [mobile/product.png](references/mobile/product.png)
+- [mobile/navigation.png](references/mobile/navigation.png)
+- [mobile/professional-access.png](references/mobile/professional-access.png)
+- [mobile/homepage.png](references/mobile/homepage.png)
+- [mobile/basket.png](references/mobile/basket.png)
+- [mobile/journal-article.png](references/mobile/journal-article.png)
+
+## Additional concepts (pending approval)
+- [Four-screen desktop board](references/additional/desktop-four-screen-board.png): shop, shade match, professional application and account. Individual crops are in desktop/.
+- [Overview concept board](references/additional/overview-concept-board.png): collection, colour and length guides, journal listing/article, story, confirmation, FAQs, contact and mobile concepts. This is a low-detail overview, not a manifest of delivered standalone files; ignore its printed ZIP contents and counts.
+- Earlier homepage explorations are in references/alternatives/; do not use them to override the selected direction.
+
+## Outstanding standalone screens
+Desktop collection listing, colour guide, length guide, mini basket, signed-in professional product, journal article, story, search, order confirmation, FAQ and contact. Mobile shop, collection, shade match, colour/length guides, professional application, account, journal listing, checkout, mini basket, search and confirmation. Overview tiles are conceptual only.
+
+## Implementation constraints
+Use official logo, burgundy #400D18, deep burgundy #28080E, champagne #E3C99B, ivory #FAF7F2. Serif display and existing approved sans-serif functional typography. Consumer shopping first; professional access secondary. Shopify is authoritative for prices, inventory and eligibility. Hosted checkout only. Fixed pack weights 85g weft and 50g nanos/tapes. Six provisional shades, three lengths. No invented reviews, claims, delivery promises, wishlist or unapproved products. All imagery is provisional. Do not extract commercial imagery from mockups. Keep these files outside public/. Review with owner before implementation.

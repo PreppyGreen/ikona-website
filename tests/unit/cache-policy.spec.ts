@@ -61,6 +61,7 @@ describe('cache isolation', () => {
 
   it('fails closed for unknown routes', () => {
     expect(classifyCache({ path: '/admin' }).reason).toBe('fail-closed')
+    expect(classifyCache({ path: '/dev/design-system' }).reason).toBe('fail-closed')
   })
 
   it('documents OAuth callback forwarding and permitted methods', () => {

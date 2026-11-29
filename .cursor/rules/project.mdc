@@ -6,6 +6,7 @@ alwaysApply: true
 # Project
 
 - Use British English, `en-GB`, and GBP.
+- Before implementing or modifying a frontend page, follow `docs/DESIGN-SYSTEM.md`.
 - Shopify owns commerce data. Do not hard-code live prices or copy them into DynamoDB.
 - The signup site and its newsletter DynamoDB table are outside this repository. Do not recreate, modify, or migrate that table.
 - Do not deploy, change DNS, or connect production Shopify unless the task explicitly approves it.

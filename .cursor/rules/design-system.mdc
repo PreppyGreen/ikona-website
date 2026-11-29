@@ -6,9 +6,9 @@ alwaysApply: false
 
 # Design system
 
-- Follow `docs/DESIGN-SYSTEM.md`. The palette is provisional until the signup identity is supplied.
-- Use ivory for shopping surfaces and burgundy for campaign sections. Champagne is an accent on burgundy, never text on ivory.
-- Use the serif token for headings and the sans token for body text. Do not load a font from a third party.
-- Prefer generous space, a quiet border, and no heavy shadow or decorative motion.
-- Body text uses espresso. Muted text is only for secondary copy that still meets WCAG AA.
-- Do not invent photography, reviews, or quality claims.
+- Read `docs/DESIGN-SYSTEM.md` before adding or changing a page, layout, or visual component.
+- Use the tokens in `app/assets/css/main.css` and the components in `app/components/ui`. Do not add a one-off colour, font, or spacing value.
+- Ivory is for shopping, account, basket, and reading. Burgundy and champagne are for brand sections. Champagne is never text on ivory.
+- Keep the system serif and sans. Do not load a font from a third party.
+- Secondary text uses `text-ink-soft` when the surface may be stone. `text-muted` is ivory only.
+- Do not invent photography, reviews, prices, or quality claims. A professional price is passed in from Shopify.

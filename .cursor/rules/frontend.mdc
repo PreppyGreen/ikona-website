@@ -6,6 +6,7 @@ alwaysApply: false
 
 # Frontend
 
+- Read `docs/DESIGN-SYSTEM.md` before implementing or modifying a frontend page.
 - Use Vue 3 `script setup`, the Composition API, and strict TypeScript.
 - Keep pages server-rendered. Do not move catalogue data into client-only fetches.
 - Build loading, empty, and error states for every shopping view added in later phases.

@@ -4,6 +4,8 @@ British English, `en-GB`, and GBP. Shopify is authoritative for products, prices
 
 Phase 1 is the local foundation. Phase 1B may call an isolated Shopify development store and must not connect the production shop. Do not deploy AWS, change DNS, modify the separate signup application, or migrate its DynamoDB newsletter table. Do not treat a fixture or a mocked Shopify response as a live integration result.
 
+Follow `docs/DESIGN-SYSTEM.md` before implementing or modifying a frontend page. Phase 2A is the design system only. Do not publish the homepage, shop, journal, or account redesign until that work is approved.
+
 Do not add Pinia, DynamoDB, Storyblok, the standalone `nitro` package, or `@nuxtjs/shopify` unless a later approved phase requires it. Keep the Nitro preset on bundled Nitro 2 and `aws-lambda`, with streaming off.
 
 Public HTML must not contain a content-security-policy nonce if it is cacheable. Session cookies, preview content, trade prices, and `Set-Cookie` responses are `private, no-store`. Unknown routes fail closed.

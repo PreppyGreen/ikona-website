@@ -15,6 +15,9 @@ export default defineNuxtConfig({
   devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
   modules: ['@nuxt/eslint', 'nuxt-security'],
   css: ['~/assets/css/main.css'],
+  components: [
+    { path: '~/components', pathPrefix: false },
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -13,7 +13,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <header class="border-b border-line bg-ivory">
+  <header class="sticky top-0 z-30 border-b border-line bg-ivory">
     <p class="bg-burgundy-deep px-4 py-2 text-center text-xs tracking-[0.16em] text-champagne uppercase">
       Draft preview. Copy and the catalogue are not yet approved.
     </p>
