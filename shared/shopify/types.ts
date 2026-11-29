@@ -160,6 +160,17 @@ export interface CustomerIdentityQuery {
   } | null
 }
 
+export interface CustomerProfileQuery {
+  customer: {
+    id: string
+    firstName: string | null
+    lastName: string | null
+    emailAddress: { emailAddress: string } | null
+    addresses: { nodes: { id: string }[] }
+    orders: { nodes: { id: string, name: string | null }[] }
+  } | null
+}
+
 export interface StorefrontShopQuery {
   shop: { paymentSettings: { currencyCode: string } }
   localization: {

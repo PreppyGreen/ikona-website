@@ -1,14 +1,17 @@
 import { completeCustomerLogin } from '../../services/shopify/customer-account'
 import { applyAccountResult, shopifyEnv } from '../../utils/account-response'
 
-function singleQuery(event: Parameters<typeof getQuery>[0]): Record<string, string | undefined> {
-  const output: Record<string, string | undefined> = {}
+function callbackQuery(event: Parameters<typeof getQuery>[0]): Record<string, string | string[] | undefined> {
+  const output: Record<string, string | string[] | undefined> = {}
   for (const [key, value] of Object.entries(getQuery(event))) {
     if (typeof value === 'string') {
       output[key] = value
     }
-    else if (Array.isArray(value) && typeof value[0] === 'string') {
-      output[key] = value[0]
+    else if (Array.isArray(value)) {
+      output[key] = value.every((item): item is string => typeof item === 'string') ? value : []
+    }
+    else if (value != null) {
+      output[key] = []
     }
   }
   return output
@@ -18,7 +21,7 @@ export default defineEventHandler(async (event) => {
   const result = await completeCustomerLogin({
     env: shopifyEnv(),
     siteUrl: String(useRuntimeConfig().public.siteUrl),
-    query: singleQuery(event),
+    query: callbackQuery(event),
     stateCookie: getCookie(event, 'ikona_oauth_state'),
     pkceCookie: getCookie(event, 'ikona_pkce'),
   })

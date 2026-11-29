@@ -14,16 +14,22 @@ export function shopifyEnv(): ShopifyEnv {
   }
 }
 
+export function accountCookieAttributes(siteUrl: string): { httpOnly: true, secure: boolean, sameSite: 'lax', path: '/' } {
+  return {
+    httpOnly: true,
+    secure: siteUrl.startsWith('https://'),
+    sameSite: 'lax',
+    path: '/',
+  }
+}
+
 export async function applyAccountResult(event: Parameters<typeof setHeader>[0], result: AccountResult): Promise<Record<string, unknown> | undefined> {
   setHeader(event, 'cache-control', PRIVATE_CACHE_CONTROL)
   setHeader(event, 'x-robots-tag', 'noindex, nofollow')
-  const secure = String(useRuntimeConfig().public.siteUrl).startsWith('https://')
+  const attributes = accountCookieAttributes(String(useRuntimeConfig().public.siteUrl))
   for (const cookie of result.cookies) {
     setCookie(event, cookie.name, cookie.value, {
-      httpOnly: true,
-      secure,
-      sameSite: 'lax',
-      path: '/',
+      ...attributes,
       maxAge: cookie.maxAge,
     })
   }

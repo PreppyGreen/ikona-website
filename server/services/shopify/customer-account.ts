@@ -1,17 +1,20 @@
-import { customerRequest, discoverCustomerGraphql, discoverOpenId, postTokenRequest } from '../../../shared/shopify/clients'
+import { customerRequest, discoverCustomerGraphql, discoverOpenId, fetchJsonWebKeySet, postTokenRequest } from '../../../shared/shopify/clients'
 import { shopifyReadiness, type ShopifyEnv } from '../../../shared/shopify/config'
-import { CUSTOMER_IDENTITY } from '../../../shared/shopify/documents'
+import { CUSTOMER_IDENTITY, CUSTOMER_PROFILE } from '../../../shared/shopify/documents'
 import { ShopifyRequestError } from '../../../shared/shopify/errors'
 import {
+  accountDevUiEnabled,
   assessCallback,
+  callbackIssuerMatches,
   authorizationCodeBody,
   buildAuthorizationUrl,
   buildLogoutUrl,
   createOpaqueValue,
   createPkcePair,
-  nonceMatches,
   readTokenSet,
   refreshTokenBody,
+  safeReturnPath,
+  verifyIdToken,
 } from '../../../shared/shopify/oauth'
 import {
   clearedAuthCookies,
@@ -20,11 +23,12 @@ import {
   readCustomerSession,
   readLoginTransaction,
   sessionCookies,
+  sessionCookieSizes,
   sessionFitsHeaderBudget,
   type CustomerSession,
   type PlannedCookie,
 } from '../../../shared/shopify/session'
-import type { CustomerIdentityQuery } from '../../../shared/shopify/types'
+import type { CustomerIdentityQuery, CustomerProfileQuery } from '../../../shared/shopify/types'
 import { isPinnedCustomerGraphqlUrl } from '../../../shared/shopify/endpoints'
 
 export interface AccountResult {
@@ -42,7 +46,7 @@ function siteOrigin(siteUrl: string): string {
   return siteUrl.replace(/\/$/, '')
 }
 
-export async function beginCustomerLogin(env: ShopifyEnv, siteUrl: string, fetchImpl?: typeof fetch): Promise<AccountResult> {
+export async function beginCustomerLogin(env: ShopifyEnv, siteUrl: string, returnTo?: string, devUi = false, fetchImpl?: typeof fetch): Promise<AccountResult> {
   const readiness = shopifyReadiness(env)
   if (!readiness.storeDomain || !readiness.customer) {
     return notConfigured(readiness.missing)
@@ -63,14 +67,14 @@ export async function beginCustomerLogin(env: ShopifyEnv, siteUrl: string, fetch
       nonce,
       challenge: pkce.challenge,
     }),
-    cookies: loginCookies({ state, verifier: pkce.verifier, nonce }, env.NUXT_SHOPIFY_SESSION_KEY!.trim()),
+    cookies: loginCookies({ state, verifier: pkce.verifier, nonce, returnPath: safeReturnPath(returnTo, devUi) }, env.NUXT_SHOPIFY_SESSION_KEY!.trim()),
   }
 }
 
 export async function completeCustomerLogin(input: {
   env: ShopifyEnv
   siteUrl: string
-  query: Record<string, string | undefined>
+  query: Record<string, string | string[] | undefined>
   stateCookie?: string
   pkceCookie?: string
   fetchImpl?: typeof fetch
@@ -91,6 +95,9 @@ export async function completeCustomerLogin(input: {
   }
   const origin = siteOrigin(input.siteUrl)
   const openId = await discoverOpenId(readiness.storeDomain, input.fetchImpl)
+  if (!callbackIssuerMatches(assessment.issuer, openId)) {
+    return { status: 400, body: { status: 'rejected', reason: 'issuer' }, cookies: clearedAuthCookies() }
+  }
   const graphqlUrl = await discoverCustomerGraphql(readiness.storeDomain, input.fetchImpl)
   const tokenBody = await postTokenRequest({
     url: openId.tokenEndpoint,
@@ -105,8 +112,18 @@ export async function completeCustomerLogin(input: {
     fetchImpl: input.fetchImpl,
   })
   const tokens = readTokenSet(tokenBody)
-  if (!tokens?.idToken || !nonceMatches(tokens.idToken, transaction.nonce)) {
-    return { status: 400, body: { status: 'rejected', reason: 'nonce' }, cookies: clearedAuthCookies() }
+  const keys = await fetchJsonWebKeySet(openId.jwksUri, readiness.storeDomain, input.fetchImpl)
+  const verified = tokens?.idToken
+    ? verifyIdToken({
+        idToken: tokens.idToken,
+        keys: keys.keys,
+        issuer: openId.issuer,
+        audience: input.env.NUXT_SHOPIFY_CUSTOMER_CLIENT_ID!.trim(),
+        nonce: transaction.nonce,
+      })
+    : { ok: false as const, reason: 'signature' as const }
+  if (!tokens || !verified.ok) {
+    return { status: 400, body: { status: 'rejected', reason: verified.ok ? 'signature' : verified.reason }, cookies: clearedAuthCookies() }
   }
   const identified = await customerRequest<CustomerIdentityQuery>({
     storeDomain: readiness.storeDomain,
@@ -128,19 +145,24 @@ export async function completeCustomerLogin(input: {
     customerId,
     graphqlUrl,
   }
-  const cookies = sessionCookies(session, key)
+  const cookies = [
+    ...sessionCookies(session, key),
+    { name: 'ikona_oauth_state', value: '', maxAge: 0 },
+    { name: 'ikona_pkce', value: '', maxAge: 0 },
+  ]
   const budget = sessionFitsHeaderBudget(cookies)
-  if (!budget.fits) {
+  const sizes = sessionCookieSizes(cookies)
+  if (!budget.fits || sizes.some(cookie => !cookie.withinBrowserLimit)) {
     return {
       status: 500,
-      body: { status: 'rejected', reason: 'header-budget', bytes: budget.bytes, limit: budget.limit },
+      body: { status: 'rejected', reason: 'header-budget', bytes: budget.bytes, limit: budget.limit, cookies: sizes },
       cookies: clearedAuthCookies(),
     }
   }
   return {
     status: 302,
-    body: { status: 'signed-in', headerBytes: budget.bytes, headerLimit: budget.limit },
-    redirect: `${origin}/`,
+    body: { status: 'signed-in', headerBytes: budget.bytes, headerLimit: budget.limit, cookies: sizes },
+    redirect: `${origin}${transaction.returnPath}`,
     cookies,
   }
 }
@@ -149,6 +171,7 @@ export async function refreshCustomerSession(input: {
   env: ShopifyEnv
   siteUrl: string
   cookies: { session?: string, refresh?: string, idToken?: string, customer?: string }
+  force?: boolean
   fetchImpl?: typeof fetch
 }): Promise<AccountResult> {
   const readiness = shopifyReadiness(input.env)
@@ -158,10 +181,10 @@ export async function refreshCustomerSession(input: {
   const key = input.env.NUXT_SHOPIFY_SESSION_KEY!.trim()
   const current = readCustomerSession(input.cookies, key)
   if (!current) {
-    return { status: 401, body: { status: 'signed-out' }, cookies: [] }
+    return { status: 401, body: { status: 'signed-out' }, cookies: clearedAuthCookies() }
   }
   let session = current
-  if (session.expiresAt <= Date.now()) {
+  if (input.force || session.expiresAt <= Date.now()) {
     if (!session.refreshToken) {
       return { status: 401, body: { status: 'reauthenticate' }, cookies: clearedAuthCookies() }
     }
@@ -204,6 +227,8 @@ export async function refreshCustomerSession(input: {
   if (!customerId) {
     return { status: 401, body: { status: 'signed-out' }, cookies: clearedAuthCookies() }
   }
+  const accessTokenRotated = session.accessToken !== current.accessToken
+  const refreshTokenRotated = session.refreshToken !== current.refreshToken
   const cookies = session.expiresAt === current.expiresAt ? [] : sessionCookies({ ...session, customerId }, key)
   const budget = sessionFitsHeaderBudget(sessionCookies({ ...session, customerId }, key))
   if (!budget.fits) {
@@ -218,12 +243,115 @@ export async function refreshCustomerSession(input: {
     body: {
       status: 'signed-in',
       customerId,
+      expiresAt: new Date(session.expiresAt).toISOString(),
+      refreshAvailable: session.refreshToken !== null,
+      accessTokenRotated,
+      refreshTokenRotated,
       headerBytes: budget.bytes,
       headerLimit: budget.limit,
       withinHeaderBudget: budget.fits,
     },
     cookies,
   }
+}
+
+export interface PublicCustomerProfile {
+  label: string
+  firstName: string | null
+  lastName: string | null
+  email: string | null
+  addressCount: number
+  orderCount: number
+}
+
+export function displayCustomerId(id: string): string {
+  const tail = id.replace(/\D/g, '').slice(-4)
+  return tail.length > 0 ? `Customer ending ${tail}` : 'Customer'
+}
+
+export function mapCustomerProfile(data: CustomerProfileQuery): PublicCustomerProfile | null {
+  const customer = data.customer
+  if (!customer?.id) {
+    return null
+  }
+  return {
+    label: displayCustomerId(customer.id),
+    firstName: customer.firstName,
+    lastName: customer.lastName,
+    email: customer.emailAddress?.emailAddress ?? null,
+    addressCount: customer.addresses.nodes.length,
+    orderCount: customer.orders.nodes.length,
+  }
+}
+
+export async function readDevelopmentAccount(input: {
+  env: ShopifyEnv
+  siteUrl: string
+  cookies: { session?: string, refresh?: string, idToken?: string, customer?: string }
+  fetchImpl?: typeof fetch
+}): Promise<AccountResult> {
+  const session = await refreshCustomerSession(input)
+  if (session.body.status !== 'signed-in') {
+    return session
+  }
+  const readiness = shopifyReadiness(input.env)
+  const current = readCustomerSession(input.cookies, input.env.NUXT_SHOPIFY_SESSION_KEY!.trim())
+  const active = current && session.cookies.length > 0
+    ? readCustomerSession({
+        session: session.cookies.find(cookie => cookie.name === 'ikona_session')?.value,
+        refresh: session.cookies.find(cookie => cookie.name === 'ikona_refresh')?.value ?? input.cookies.refresh,
+        idToken: session.cookies.find(cookie => cookie.name === 'ikona_id_token')?.value,
+        customer: session.cookies.find(cookie => cookie.name === 'ikona_customer')?.value,
+      }, input.env.NUXT_SHOPIFY_SESSION_KEY!.trim())
+    : current
+  if (!active || !readiness.storeDomain) {
+    return { status: 401, body: { status: 'signed-out' }, cookies: clearedAuthCookies() }
+  }
+  const profile = await customerRequest<CustomerProfileQuery>({
+    storeDomain: readiness.storeDomain,
+    graphqlUrl: active.graphqlUrl,
+    accessToken: active.accessToken,
+    query: CUSTOMER_PROFILE,
+    origin: siteOrigin(input.siteUrl),
+    fetchImpl: input.fetchImpl,
+  })
+  const customer = mapCustomerProfile(profile.data)
+  if (!customer) {
+    return { status: 401, body: { status: 'signed-out' }, cookies: clearedAuthCookies() }
+  }
+  const issuedValue = (name: string, incoming: string | undefined) => {
+    const replacement = session.cookies.find(cookie => cookie.name === name && cookie.maxAge > 0)
+    return replacement?.value || incoming || ''
+  }
+  const sessionValue = issuedValue('ikona_session', input.cookies.session)
+  const refreshValue = issuedValue('ikona_refresh', input.cookies.refresh)
+  const idTokenValue = issuedValue('ikona_id_token', input.cookies.idToken)
+  const customerValue = issuedValue('ikona_customer', input.cookies.customer)
+  const sizes = sessionCookieSizes([
+    { name: 'ikona_session', value: sessionValue, maxAge: sessionValue ? 1 : 0 },
+    { name: 'ikona_refresh', value: refreshValue, maxAge: refreshValue ? 1 : 0 },
+    { name: 'ikona_id_token', value: idTokenValue, maxAge: idTokenValue ? 1 : 0 },
+    { name: 'ikona_customer', value: customerValue, maxAge: customerValue ? 1 : 0 },
+  ])
+  return {
+    status: 200,
+    body: {
+      status: 'signed-in',
+      customer,
+      expiresAt: new Date(active.expiresAt).toISOString(),
+      expiresInSeconds: Math.max(0, Math.floor((active.expiresAt - Date.now()) / 1000)),
+      refreshAvailable: active.refreshToken !== null,
+      cookies: sizes,
+      headerBytes: session.body.headerBytes,
+      headerLimit: session.body.headerLimit,
+      withinHeaderBudget: session.body.withinHeaderBudget,
+    },
+    cookies: session.cookies,
+  }
+}
+
+export function accountDevUiFromConfig(environment: string | undefined, flag: unknown): boolean {
+  return accountDevUiEnabled(environment, flag)
 }
 
 export async function endCustomerSession(input: {

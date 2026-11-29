@@ -76,13 +76,40 @@ Shopify remains the source for the basket identifier, checkout URL, quantities, 
 
 The development-store basket command looks up `IK-GW-20-001`, `IK-GW-22-001`, `IK-GW-24-001`, `IK-GW-20-006`, `IK-GW-22-006`, and `IK-GW-24-006` by SKU. It also uses `IK-GW-20-002` when that variant is unavailable. It compares catalogue prices, SKUs, inventory, and Headless publication before and after the baskets.
 
+An anonymous basket is created with Storefront `buyerIdentity.countryCode` set to GB. Associating that basket with a signed-in customer later uses Storefront `cartBuyerIdentityUpdate` and the Customer Account API access token as `customerAccessToken`. The token stays in the encrypted server cookie and is not given to the browser. `companyLocationId` is the separate professional-pricing control and is not set during customer authentication. That association has not been implemented.
+
+`NUXT_PUBLIC_ACCOUNT_DEV_UI=true` enables `/account/dev` for a local authentication check. The page stays disabled when `NUXT_PUBLIC_ENVIRONMENT` is `production`, even if the flag is set. It is not part of the storefront design.
+
 ## Customer authentication
 
-`GET /account/login` discovers the OpenID endpoints, stores `state` and an encrypted PKCE verifier in HttpOnly cookies, and redirects to Shopify. The callback is `GET /account/callback`. It allows only `code`, `state`, and `error`, checks `state` with a hash comparison, exchanges the code with the verifier, and checks the nonce in the ID token. The ID token signature is not verified in this spike; the customer ID comes from the Customer Account API, not from unverified token claims.
+`GET /account/login` discovers the OpenID endpoints, stores `state` and an encrypted PKCE verifier in HttpOnly cookies, and redirects to Shopify. The callback is `GET /account/callback`. OAuth requires `code` and `state` on success, and `error` with optional `error_description` and `error_uri` on failure. Shopify also appends `analytics_trace_id` and, because its discovery document sets `authorization_response_iss_parameter_supported`, the issuer parameter `iss`. `analytics_trace_id` is optional metadata: it is ignored and is not used for authentication, authorisation, or the session. `iss` is compared with the discovered OpenID issuer and is not used as the customer identity. Duplicate or malformed `code`, `state`, `error`, and `iss` values are rejected, as is any other parameter. The callback checks `state` with a hash comparison and exchanges the code with the verifier. The ID token is accepted only after its RS256 signature is checked against the discovered JWKS and its issuer, audience, expiry, and nonce match. The customer identifier still comes from the Customer Account API. Unverified ID token claims are not used as an authentication decision. The login transaction cookies are cleared after the callback so the same state cannot be replayed. SameSite is `Lax` because the Shopify redirect is a cross-site navigation; `Strict` would drop the state cookie. Cookies are HttpOnly, and `Secure` when the site URL is HTTPS.
 
 Tokens are encrypted into `ikona_session`, `ikona_refresh`, `ikona_id_token`, and `ikona_customer`. Those names already force `private, no-store`. `GET /account/session` refreshes an expired access token when a refresh token exists. A Headless client receives that refresh token. An app client does not, and the session route then asks the browser to sign in again. `GET /account/logout` clears the cookies and redirects to Shopify's end-session endpoint. The logout URL contains `id_token_hint` because Shopify requires it. Do not log that URL.
 
-API Gateway HTTP APIs reject a request when the request line and headers together exceed 10 KB. Session cookies must fit in 8 KB so the remaining headers have room. A session that does not fit is discarded. No real login has been completed, so the live cookie size has not been measured.
+API Gateway HTTP APIs reject a request when the request line and headers together exceed 10 KB. Session cookies must fit in 8 KB so the remaining headers have room, and each cookie must stay within 4,096 bytes. A session that does not fit is discarded.
+
+A signed-in development-store browser session measured `ikona_session` at 1,004 bytes, `ikona_refresh` at 105 bytes, `ikona_id_token` at 1,679 bytes, and `ikona_customer` at 105 bytes. The Cookie header for those four cookies was 2,907 bytes. The request line and headers for `GET /account/dev-status` were 3,865 bytes. All four limits were met, so the encrypted cookie session remains suitable and no server-side session store is required.
+
+The planned CloudFront private origin policy forwards every cookie to `/account` and `/account/*` and uses the managed caching-disabled policy. Public HTML forwards no cookies, so a public page can stay cacheable while the browser keeps the session for the account routes. The callback policy forwards `code`, `state`, `error`, and `iss`. It does not forward `analytics_trace_id`, which the application ignores. This template change has not been deployed.
+
+## Browser authentication results
+
+These results are from the IKONA development store through the configured ngrok tunnel on 29 November 2026. `npm run validate:shopify` does not perform this browser session, so its `customer-login` check remains not run.
+
+| Check | Result |
+| --- | --- |
+| Sign-in, callback, PKCE, state, issuer, and session | Passed. The development page showed signed in, customer ending 5770, an email address, no addresses, and no orders. |
+| Customer name | The Customer Account API returned no first or last name. The customer profile is incomplete. It was not modified. |
+| Reload and navigation | Passed. The same session was still signed in after a reload and after opening the homepage and returning. |
+| Access-token refresh | Passed. A forced refresh replaced the access token and moved expiry from 20:44:58Z to 20:48:08Z. The same profile was readable afterwards. |
+| Refresh-token rotation | Not observed. Shopify returned the existing refresh token, and the application kept it. |
+| Logout | Passed. The response was a 302 to Shopify's logout endpoint with `id_token_hint` and a post-logout path of `/`. All six authentication cookies were cleared. The next account status was signed out. |
+| Reauthentication | Passed. After logout, a new sign-in completed. The callback returned `302` to `/account/dev` with `private, no-store`, stored a new session, and cleared the login transaction cookies. The following account status was signed in. |
+| Cache policy | Passed for account responses: `private, no-store`. While the session cookie was present, the homepage was also `private, no-store`. After logout it returned to the public policy. |
+| Hosted checkout browser validation | Passed. The expanded order summary showed IKONA Genius Weft, Espresso, 20", quantity 1, the shade-specific product image, a £375.00 subtotal, GBP, and a £375.00 total before shipping. The checkout also showed IKONA Development, United Kingdom as the delivery country, and contact and delivery address fields. No payment was submitted and no order was created. |
+| Checkout launch readiness | Not started. Checkout branding, shipping configuration, final VAT verification, and a test payment remain future launch-readiness tasks. |
+
+The customer authentication milestone is complete. Retail basket integration, hosted checkout, and the customer authentication lifecycle are validated on the development store. Professional account configuration and pricing have not started.
 
 ## Trade pricing
 

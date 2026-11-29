@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { SESSION_COOKIE_NAMES } from '../cache/policy.ts'
-import { SESSION_COOKIE_BUDGET_BYTES } from './version.ts'
+import { BROWSER_COOKIE_LIMIT_BYTES, SESSION_COOKIE_BUDGET_BYTES } from './version.ts'
 
 const SESSION_COOKIE = 'ikona_session'
 const REFRESH_COOKIE = 'ikona_refresh'
@@ -13,6 +13,7 @@ export interface LoginTransaction {
   state: string
   verifier: string
   nonce: string
+  returnPath: string
 }
 
 export interface CustomerSession {
@@ -61,7 +62,7 @@ export function decryptPayload<T>(value: string, keyMaterial: string): T | null 
 export function loginCookies(transaction: LoginTransaction, keyMaterial: string): PlannedCookie[] {
   return [
     { name: STATE_COOKIE, value: transaction.state, maxAge: 600 },
-    { name: PKCE_COOKIE, value: encryptPayload({ verifier: transaction.verifier, nonce: transaction.nonce }, keyMaterial), maxAge: 600 },
+    { name: PKCE_COOKIE, value: encryptPayload({ verifier: transaction.verifier, nonce: transaction.nonce, returnPath: transaction.returnPath }, keyMaterial), maxAge: 600 },
   ]
 }
 
@@ -69,11 +70,16 @@ export function readLoginTransaction(state: string | undefined, pkce: string | u
   if (!state || !pkce) {
     return null
   }
-  const stored = decryptPayload<{ verifier?: unknown, nonce?: unknown }>(pkce, keyMaterial)
+  const stored = decryptPayload<{ verifier?: unknown, nonce?: unknown, returnPath?: unknown }>(pkce, keyMaterial)
   if (!stored || typeof stored.verifier !== 'string' || typeof stored.nonce !== 'string') {
     return null
   }
-  return { state, verifier: stored.verifier, nonce: stored.nonce }
+  return {
+    state,
+    verifier: stored.verifier,
+    nonce: stored.nonce,
+    returnPath: stored.returnPath === '/account/dev' ? '/account/dev' : '/',
+  }
 }
 
 export function sessionCookies(session: CustomerSession, keyMaterial: string): PlannedCookie[] {
@@ -103,6 +109,13 @@ export function cookieHeaderBytes(cookies: PlannedCookie[]): number {
 export function sessionFitsHeaderBudget(cookies: PlannedCookie[]): { bytes: number, limit: number, fits: boolean } {
   const bytes = cookieHeaderBytes(cookies)
   return { bytes, limit: SESSION_COOKIE_BUDGET_BYTES, fits: bytes <= SESSION_COOKIE_BUDGET_BYTES }
+}
+
+export function sessionCookieSizes(cookies: PlannedCookie[]): { name: string, bytes: number, withinBrowserLimit: boolean }[] {
+  return cookies.filter(cookie => cookie.maxAge > 0).map(cookie => {
+    const bytes = Buffer.byteLength(`${cookie.name}=${cookie.value}`, 'utf8')
+    return { name: cookie.name, bytes, withinBrowserLimit: bytes <= BROWSER_COOKIE_LIMIT_BYTES }
+  })
 }
 
 export function readCustomerSession(cookies: {

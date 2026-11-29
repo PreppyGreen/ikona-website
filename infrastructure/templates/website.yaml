@@ -337,7 +337,7 @@ Resources:
           Headers: ["Accept"]
         QueryStringsConfig:
           QueryStringBehavior: whitelist
-          QueryStrings: ["code", "state", "error"]
+          QueryStrings: ["code", "state", "error", "iss"]
 
   StaticResponseHeaders:
     Type: AWS::CloudFront::ResponseHeadersPolicy

@@ -1,9 +1,11 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, createPublicKey, randomBytes, verify as verifySignature } from 'node:crypto'
 import { secretsMatch } from '../security/origin.ts'
 import { isAllowedShopifyUrl, isPinnedCustomerGraphqlUrl } from './endpoints.ts'
 
-const CALLBACK_QUERY_KEYS = new Set(['code', 'state', 'error'])
+const SECURITY_CALLBACK_KEYS = new Set(['code', 'state', 'error'])
+const ERROR_METADATA_KEYS = new Set(['error_description', 'error_uri'])
 const OAUTH_SCOPE = 'openid email customer-account-api:full'
+const OAUTH_ERROR_CODE = /^[A-Za-z0-9_]{1,128}$/
 
 export interface PkcePair {
   verifier: string
@@ -25,9 +27,12 @@ export function createOpaqueValue(): string {
 }
 
 export interface OpenIdConfiguration {
+  issuer: string
   authorizationEndpoint: string
   tokenEndpoint: string
   endSessionEndpoint: string
+  jwksUri: string
+  authorizationResponseIssParameterSupported: boolean
 }
 
 export function readOpenIdConfiguration(value: unknown, storeDomain: string): OpenIdConfiguration | null {
@@ -35,16 +40,124 @@ export function readOpenIdConfiguration(value: unknown, storeDomain: string): Op
     return null
   }
   const record = value as Record<string, unknown>
+  const issuer = record.issuer
   const authorizationEndpoint = record.authorization_endpoint
   const tokenEndpoint = record.token_endpoint
   const endSessionEndpoint = record.end_session_endpoint
-  if (typeof authorizationEndpoint !== 'string' || typeof tokenEndpoint !== 'string' || typeof endSessionEndpoint !== 'string') {
+  const jwksUri = record.jwks_uri
+  if (typeof issuer !== 'string' || typeof authorizationEndpoint !== 'string' || typeof tokenEndpoint !== 'string' || typeof endSessionEndpoint !== 'string' || typeof jwksUri !== 'string') {
     return null
   }
-  if (![authorizationEndpoint, tokenEndpoint, endSessionEndpoint].every(item => isAllowedShopifyUrl(item, storeDomain))) {
+  if (![issuer, authorizationEndpoint, tokenEndpoint, endSessionEndpoint, jwksUri].every(item => isAllowedShopifyUrl(item, storeDomain))) {
     return null
   }
-  return { authorizationEndpoint, tokenEndpoint, endSessionEndpoint }
+  return {
+    issuer,
+    authorizationEndpoint,
+    tokenEndpoint,
+    endSessionEndpoint,
+    jwksUri,
+    authorizationResponseIssParameterSupported: record.authorization_response_iss_parameter_supported === true,
+  }
+}
+
+export function accountDevUiEnabled(environment: string | undefined, flag: unknown): boolean {
+  if (environment === 'production') {
+    return false
+  }
+  return flag === true || flag === 'true'
+}
+
+export function safeReturnPath(value: string | undefined, devUi: boolean): string {
+  if (devUi && value === '/account/dev') {
+    return '/account/dev'
+  }
+  return '/'
+}
+
+export interface RsaJwk {
+  kid?: string
+  kty?: string
+  n?: string
+  e?: string
+  alg?: string
+  use?: string
+  [property: string]: unknown
+}
+
+export interface JsonWebKeySet {
+  keys: RsaJwk[]
+}
+
+export function readJsonWebKeySet(value: unknown): JsonWebKeySet | null {
+  if (!value || typeof value !== 'object' || !Array.isArray((value as { keys?: unknown }).keys)) {
+    return null
+  }
+  const keys = (value as { keys: unknown[] }).keys.filter((key): key is RsaJwk => Boolean(key) && typeof key === 'object')
+  return keys.length > 0 ? { keys } : null
+}
+
+export type IdTokenAssessment
+  = { ok: true, expiresAt: number }
+    | { ok: false, reason: 'algorithm' | 'signature' | 'issuer' | 'audience' | 'expiry' | 'nonce' }
+
+function jwtJson(segment: string): Record<string, unknown> | null {
+  try {
+    const parsed = JSON.parse(Buffer.from(segment, 'base64url').toString('utf8')) as unknown
+    return parsed && typeof parsed === 'object' ? parsed as Record<string, unknown> : null
+  }
+  catch {
+    return null
+  }
+}
+
+export function verifyIdToken(input: {
+  idToken: string
+  keys: RsaJwk[]
+  issuer: string
+  audience: string
+  nonce: string
+  now?: number
+}): IdTokenAssessment {
+  const [headerSegment, payloadSegment, signatureSegment] = input.idToken.split('.')
+  if (!headerSegment || !payloadSegment || !signatureSegment || input.idToken.split('.').length !== 3) {
+    return { ok: false, reason: 'signature' }
+  }
+  const header = jwtJson(headerSegment)
+  const payload = jwtJson(payloadSegment)
+  if (!header || !payload || header.alg !== 'RS256' || typeof header.kid !== 'string') {
+    return { ok: false, reason: 'algorithm' }
+  }
+  const jwk = input.keys.find(key => key.kid === header.kid && key.kty === 'RSA')
+  if (!jwk) {
+    return { ok: false, reason: 'signature' }
+  }
+  let valid: boolean
+  try {
+    valid = verifySignature('RSA-SHA256', Buffer.from(`${headerSegment}.${payloadSegment}`), createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(signatureSegment, 'base64url'))
+  }
+  catch {
+    return { ok: false, reason: 'signature' }
+  }
+  if (!valid) {
+    return { ok: false, reason: 'signature' }
+  }
+  if (payload.iss !== input.issuer) {
+    return { ok: false, reason: 'issuer' }
+  }
+  const audience = payload.aud
+  const audiences = typeof audience === 'string' ? [audience] : Array.isArray(audience) ? audience.filter((item): item is string => typeof item === 'string') : []
+  if (!audiences.includes(input.audience)) {
+    return { ok: false, reason: 'audience' }
+  }
+  const now = Math.floor((input.now ?? Date.now()) / 1000)
+  if (typeof payload.exp !== 'number' || payload.exp <= now - 60) {
+    return { ok: false, reason: 'expiry' }
+  }
+  if (typeof payload.nonce !== 'string' || !secretsMatch(payload.nonce, input.nonce)) {
+    return { ok: false, reason: 'nonce' }
+  }
+  return { ok: true, expiresAt: payload.exp * 1000 }
 }
 
 export function readCustomerGraphqlUrl(value: unknown, storeDomain: string): string | null {
@@ -80,25 +193,73 @@ export function buildAuthorizationUrl(input: {
   return url.toString()
 }
 
+export type CallbackParameter = string | string[]
+
 export type CallbackAssessment
-  = { ok: true, code: string }
+  = { ok: true, code: string, issuer: string | null }
     | { ok: false, reason: 'state' | 'provider-error' | 'missing-code' | 'unexpected-parameter' }
 
-export function assessCallback(query: Record<string, string | undefined>, expectedState: string | undefined): CallbackAssessment {
-  const unexpected = Object.keys(query).filter(key => query[key] !== undefined && !CALLBACK_QUERY_KEYS.has(key))
-  if (unexpected.length > 0) {
-    return { ok: false, reason: 'unexpected-parameter' }
+function isOpaqueParameter(value: string): boolean {
+  if (value.length === 0 || value.length > 2048) {
+    return false
   }
-  if (query.error) {
+  for (const character of value) {
+    const code = character.codePointAt(0) ?? 0
+    if (code <= 32 || code === 127) {
+      return false
+    }
+  }
+  return true
+}
+
+export function assessCallback(query: Record<string, CallbackParameter | undefined>, expectedState: string | undefined): CallbackAssessment {
+  const errorValue = query.error
+  const singleError = typeof errorValue === 'string'
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || key === 'analytics_trace_id') {
+      continue
+    }
+    if (key === 'iss') {
+      if (Array.isArray(value) || !isOpaqueParameter(value)) {
+        return { ok: false, reason: 'unexpected-parameter' }
+      }
+      continue
+    }
+    if (singleError && ERROR_METADATA_KEYS.has(key)) {
+      continue
+    }
+    if (!SECURITY_CALLBACK_KEYS.has(key) || Array.isArray(value)) {
+      return { ok: false, reason: 'unexpected-parameter' }
+    }
+  }
+  if (typeof errorValue === 'string') {
+    if (!OAUTH_ERROR_CODE.test(errorValue)) {
+      return { ok: false, reason: 'unexpected-parameter' }
+    }
     return { ok: false, reason: 'provider-error' }
   }
-  if (!expectedState || !query.state || !secretsMatch(expectedState, query.state)) {
+  const state = query.state
+  if (typeof state === 'string' && state.length > 0 && !isOpaqueParameter(state)) {
+    return { ok: false, reason: 'unexpected-parameter' }
+  }
+  if (typeof state !== 'string' || state.length === 0 || !expectedState || !secretsMatch(expectedState, state)) {
     return { ok: false, reason: 'state' }
   }
-  if (!query.code) {
+  const code = query.code
+  if (typeof code !== 'string' || code.length === 0) {
     return { ok: false, reason: 'missing-code' }
   }
-  return { ok: true, code: query.code }
+  if (!isOpaqueParameter(code)) {
+    return { ok: false, reason: 'unexpected-parameter' }
+  }
+  return { ok: true, code, issuer: typeof query.iss === 'string' ? query.iss : null }
+}
+
+export function callbackIssuerMatches(received: string | null, configuration: OpenIdConfiguration): boolean {
+  if (received === null) {
+    return !configuration.authorizationResponseIssParameterSupported
+  }
+  return secretsMatch(received, configuration.issuer)
 }
 
 export function authorizationCodeBody(input: {

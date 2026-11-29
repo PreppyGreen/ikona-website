@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, createSign, generateKeyPairSync } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { mapCollection, mapProduct } from '../../shared/shopify/catalogue'
 import { mapCart } from '../../shared/shopify/basket'
@@ -11,6 +11,7 @@ import { validateDevelopmentStore } from '../../shared/shopify/live'
 import {
   assessCallback,
   authorizationCodeBody,
+  callbackIssuerMatches,
   codeChallengeS256,
   nonceMatches,
   refreshTokenBody,
@@ -128,9 +129,11 @@ describe('Shopify development-store boundary', () => {
       }
       if (target.endsWith('/.well-known/openid-configuration')) {
         return jsonResponse({
+          issuer: `https://${domain}`,
           authorization_endpoint: `https://${domain}/authentication/oauth/authorize`,
           token_endpoint: `https://${domain}/authentication/oauth/token`,
           end_session_endpoint: `https://${domain}/authentication/logout`,
+          jwks_uri: `https://${domain}/.well-known/jwks.json`,
         })
       }
       if (target.endsWith('/.well-known/customer-account-api')) {
@@ -477,16 +480,64 @@ describe('customer authentication', () => {
   it('uses S256 PKCE and rejects a mismatched or unexpected callback', () => {
     const verifier = 'a'.repeat(43)
     expect(codeChallengeS256(verifier)).toBe(createHash('sha256').update(verifier).digest('base64url'))
+    const issuer = 'https://shopify.com/authentication/1'
+    const accepted = assessCallback({
+      code: 'auth-code',
+      state: 'expected',
+      analytics_trace_id: 'trace-value',
+      iss: issuer,
+    }, 'expected')
+    const duplicateIssuer = assessCallback({ code: 'auth-code', state: 'expected', iss: [issuer, 'https://evil.example'] }, 'expected')
     const mismatch = assessCallback({ code: 'auth-code', state: 'nope' }, 'expected')
+    const missingCode = assessCallback({ state: 'expected', analytics_trace_id: 'trace-value' }, 'expected')
+    const duplicateCode = assessCallback({ code: ['auth-code', 'other-code'], state: 'expected' }, 'expected')
+    const duplicateState = assessCallback({ code: 'auth-code', state: ['expected', 'other-state'] }, 'expected')
+    const malformedCode = assessCallback({ code: 'auth code', state: 'expected' }, 'expected')
+    const malformedState = assessCallback({ code: 'auth-code', state: 'expected state' }, 'expected')
     const unexpected = assessCallback({ code: 'auth-code', state: 'expected', redirect: 'https://evil.example' }, 'expected')
-    expect(mismatch.ok).toBe(false)
-    expect(unexpected.ok).toBe(false)
-    if (!mismatch.ok) {
-      expect(mismatch.reason).toBe('state')
-    }
-    if (!unexpected.ok) {
-      expect(unexpected.reason).toBe('unexpected-parameter')
-    }
+    const providerError = assessCallback({
+      error: 'login_required',
+      error_description: 'do-not-log-this',
+      error_uri: 'https://shopify.com/errors/login-required',
+      state: 'expected',
+      analytics_trace_id: ['trace-a', 'trace-b'],
+    }, 'expected')
+    expect(accepted).toEqual({ ok: true, code: 'auth-code', issuer })
+    expect(JSON.stringify(accepted)).not.toContain('trace-value')
+    expect(duplicateIssuer).toMatchObject({ ok: false, reason: 'unexpected-parameter' })
+    expect(callbackIssuerMatches(issuer, {
+      issuer,
+      authorizationEndpoint: 'https://shopify.com/authentication/1/oauth/authorize',
+      tokenEndpoint: 'https://shopify.com/authentication/1/oauth/token',
+      endSessionEndpoint: 'https://shopify.com/authentication/1/logout',
+      jwksUri: 'https://shopify.com/authentication/1/.well-known/jwks.json',
+      authorizationResponseIssParameterSupported: true,
+    })).toBe(true)
+    expect(callbackIssuerMatches('https://evil.example', {
+      issuer,
+      authorizationEndpoint: 'https://shopify.com/authentication/1/oauth/authorize',
+      tokenEndpoint: 'https://shopify.com/authentication/1/oauth/token',
+      endSessionEndpoint: 'https://shopify.com/authentication/1/logout',
+      jwksUri: 'https://shopify.com/authentication/1/.well-known/jwks.json',
+      authorizationResponseIssParameterSupported: true,
+    })).toBe(false)
+    expect(callbackIssuerMatches(null, {
+      issuer,
+      authorizationEndpoint: 'https://shopify.com/authentication/1/oauth/authorize',
+      tokenEndpoint: 'https://shopify.com/authentication/1/oauth/token',
+      endSessionEndpoint: 'https://shopify.com/authentication/1/logout',
+      jwksUri: 'https://shopify.com/authentication/1/.well-known/jwks.json',
+      authorizationResponseIssParameterSupported: true,
+    })).toBe(false)
+    expect(mismatch).toMatchObject({ ok: false, reason: 'state' })
+    expect(missingCode).toMatchObject({ ok: false, reason: 'missing-code' })
+    expect(duplicateCode).toMatchObject({ ok: false, reason: 'unexpected-parameter' })
+    expect(duplicateState).toMatchObject({ ok: false, reason: 'unexpected-parameter' })
+    expect(malformedCode).toMatchObject({ ok: false, reason: 'unexpected-parameter' })
+    expect(malformedState).toMatchObject({ ok: false, reason: 'unexpected-parameter' })
+    expect(unexpected).toMatchObject({ ok: false, reason: 'unexpected-parameter' })
+    expect(providerError).toEqual({ ok: false, reason: 'provider-error' })
+    expect(JSON.stringify(providerError)).not.toContain('do-not-log-this')
     expect(authorizationCodeBody({
       clientId: 'customer-client-id',
       redirectUri: 'https://ikonahair.com/account/callback',
@@ -499,24 +550,37 @@ describe('customer authentication', () => {
   })
 
   it('does not return the customer token or email address after a stubbed login', async () => {
-    const transaction = { state: 'state-value', verifier: 'a'.repeat(43), nonce: 'nonce-value' }
+    const transaction = { state: 'state-value', verifier: 'a'.repeat(43), nonce: 'nonce-value', returnPath: '/' }
     const pkce = loginCookies(transaction, sessionKey)[1]?.value ?? ''
     const accessToken = 'customer-access-token-value'
     const email = 'person@example.com'
+    const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+    const jwk = publicKey.export({ format: 'jwk' })
+    jwk.kid = 'test-key'
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
+    const header = encode({ alg: 'RS256', kid: 'test-key' })
+    const payload = encode({ nonce: 'nonce-value', iss: `https://${domain}`, aud: 'customer-client-id', exp: Math.floor(Date.now() / 1000) + 3600 })
+    const signer = createSign('RSA-SHA256')
+    signer.update(`${header}.${payload}`)
+    const idToken = `${header}.${payload}.${signer.sign(privateKey).toString('base64url')}`
     const responses = [
       jsonResponse({
+        issuer: `https://${domain}`,
         authorization_endpoint: `https://${domain}/authentication/oauth/authorize`,
         token_endpoint: `https://${domain}/authentication/oauth/token`,
         end_session_endpoint: `https://${domain}/authentication/logout`,
+        jwks_uri: `https://${domain}/.well-known/jwks.json`,
+        authorization_response_iss_parameter_supported: true,
       }),
       jsonResponse({ graphql_api: `https://${domain}/customer/api/${SHOPIFY_API_VERSION}/graphql` }),
-      jsonResponse({ access_token: accessToken, expires_in: 3600, id_token: jwt({ nonce: 'nonce-value' }), refresh_token: 'refresh-token-value' }),
+      jsonResponse({ access_token: accessToken, expires_in: 3600, id_token: idToken, refresh_token: 'refresh-token-value' }),
+      jsonResponse({ keys: [jwk] }),
       jsonResponse({ data: { customer: { id: 'gid://shopify/Customer/1', emailAddress: { emailAddress: email } } } }),
     ]
     const result = await completeCustomerLogin({
       env,
       siteUrl: 'https://ikonahair.com',
-      query: { code: 'auth-code-value', state: transaction.state },
+      query: { code: 'auth-code-value', state: transaction.state, analytics_trace_id: 'trace-value', iss: `https://${domain}` },
       stateCookie: transaction.state,
       pkceCookie: pkce,
       fetchImpl: async () => responses.shift() ?? jsonResponse({}),
@@ -526,7 +590,46 @@ describe('customer authentication', () => {
     expect(serialised).not.toContain(accessToken)
     expect(serialised).not.toContain(email)
     expect(serialised).not.toContain('auth-code-value')
+    expect(serialised).not.toContain('trace-value')
+    expect(serialised).not.toContain(`https://${domain}`)
     expect(result.body.status).toBe('signed-in')
+    expect(result.redirect).toBe('https://ikonahair.com/')
+    expect(result.cookies.some(cookie => cookie.name === 'ikona_oauth_state' && cookie.maxAge === 0)).toBe(true)
+  })
+
+  it('rejects a callback issuer that does not match discovery before exchanging the code', async () => {
+    const transaction = { state: 'state-value', verifier: 'a'.repeat(43), nonce: 'nonce-value', returnPath: '/' }
+    const pkce = loginCookies(transaction, sessionKey)[1]?.value ?? ''
+    let calls = 0
+    const result = await completeCustomerLogin({
+      env,
+      siteUrl: 'https://ikonahair.com',
+      query: {
+        code: 'auth-code-value',
+        state: transaction.state,
+        analytics_trace_id: 'trace-value',
+        iss: 'https://evil.example/authentication/1',
+      },
+      stateCookie: transaction.state,
+      pkceCookie: pkce,
+      fetchImpl: async () => {
+        calls += 1
+        return jsonResponse({
+          issuer: `https://${domain}`,
+          authorization_endpoint: `https://${domain}/authentication/oauth/authorize`,
+          token_endpoint: `https://${domain}/authentication/oauth/token`,
+          end_session_endpoint: `https://${domain}/authentication/logout`,
+          jwks_uri: `https://${domain}/.well-known/jwks.json`,
+          authorization_response_iss_parameter_supported: true,
+        })
+      },
+    })
+    expect(result.status).toBe(400)
+    expect(result.body).toEqual({ status: 'rejected', reason: 'issuer' })
+    expect(calls).toBe(1)
+    expect(JSON.stringify(result)).not.toContain('auth-code-value')
+    expect(JSON.stringify(result)).not.toContain('evil.example')
+    expect(JSON.stringify(result)).not.toContain('trace-value')
   })
 })
 

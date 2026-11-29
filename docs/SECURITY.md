@@ -8,7 +8,7 @@ Origin verification compares the CloudFront header with the current secret, then
 
 Session cookie names that force a private response are `ikona_session`, `ikona_customer`, `ikona_preview`, `ikona_oauth_state`, `ikona_pkce`, `ikona_id_token`, and `ikona_refresh`. A future consent cookie must not use those names. `Set-Cookie`, preview context, and trade-pricing context also force `no-store`.
 
-OAuth callbacks accept GET and HEAD and the query keys `code`, `state`, and `error`. The callback must reject unexpected `redirect` targets. State is stored in an HttpOnly cookie and checked on return. PKCE is required.
+OAuth callbacks accept GET and HEAD. The security parameters are `code`, `state`, `error`, and `iss`. Shopify may also send `analytics_trace_id`, which is ignored. Standard `error_description` and `error_uri` values are ignored and are not logged. `iss` must match the discovered OpenID issuer when Shopify declares that support. Duplicate or malformed `code`, `state`, `error`, or `iss` values are rejected. The callback must reject unexpected `redirect` targets. State is stored in an HttpOnly cookie and checked on return. PKCE is required.
 
 CSRF protection is required for later cookie-authenticated browser mutations and is intentionally not enabled in Phase 1, because there is no such form yet. Shopify webhooks, when added, authenticate with the raw-body HMAC and must tolerate retries. They are not CSRF requests.
 

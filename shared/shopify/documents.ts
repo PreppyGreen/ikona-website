@@ -219,6 +219,19 @@ export const CUSTOMER_IDENTITY = `
   }
 `
 
+export const CUSTOMER_PROFILE = `
+  query CustomerProfile {
+    customer {
+      id
+      firstName
+      lastName
+      emailAddress { emailAddress }
+      addresses(first: 10) { nodes { id } }
+      orders(first: 10) { nodes { id name } }
+    }
+  }
+`
+
 export const STOREFRONT_SHOP = `
   query StorefrontShop @inContext(country: GB, language: EN) {
     shop {

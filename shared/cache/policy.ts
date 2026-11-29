@@ -33,7 +33,7 @@ export const PUBLIC_ROUTES = [
 ] as const
 
 export const OAUTH_CALLBACK_PATH = '/account/callback'
-export const OAUTH_CALLBACK_QUERY_KEYS = ['code', 'state', 'error'] as const
+export const OAUTH_CALLBACK_QUERY_KEYS = ['code', 'state', 'error', 'iss'] as const
 export const PUBLIC_QUERY_KEYS = ['shade', 'length', 'method', 'sort', 'page'] as const
 
 export const PUBLIC_HTML_METHODS = ['GET', 'HEAD', 'OPTIONS'] as const

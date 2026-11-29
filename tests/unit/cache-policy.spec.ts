@@ -58,7 +58,7 @@ describe('cache isolation', () => {
 
   it('documents OAuth callback forwarding and permitted methods', () => {
     expect(OAUTH_CALLBACK_PATH).toBe('/account/callback')
-    expect(OAUTH_CALLBACK_QUERY_KEYS).toEqual(['code', 'state', 'error'])
+    expect(OAUTH_CALLBACK_QUERY_KEYS).toEqual(['code', 'state', 'error', 'iss'])
     expect(OAUTH_CALLBACK_METHODS).toEqual(['GET', 'HEAD'])
     expect(API_METHODS).toContain('POST')
     expect(classifyCache({ path: '/account/callback' }).scope).toBe('private')

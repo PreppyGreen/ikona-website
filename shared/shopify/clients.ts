@@ -1,8 +1,8 @@
-import { adminEndpoint, customerApiDiscoveryUrl, isPinnedCustomerGraphqlUrl, openIdDiscoveryUrl, storefrontEndpoint } from './endpoints.ts'
+import { adminEndpoint, customerApiDiscoveryUrl, isAllowedShopifyUrl, isPinnedCustomerGraphqlUrl, openIdDiscoveryUrl, storefrontEndpoint } from './endpoints.ts'
 import { ShopifyRequestError } from './errors.ts'
 import { executeGraphQL } from './graphql.ts'
 import { sanitiseShopifyText } from './sanitize.ts'
-import { readCustomerGraphqlUrl, readOpenIdConfiguration, type OpenIdConfiguration } from './oauth.ts'
+import { readCustomerGraphqlUrl, readJsonWebKeySet, readOpenIdConfiguration, type JsonWebKeySet, type OpenIdConfiguration } from './oauth.ts'
 import { SHOPIFY_REQUEST_TIMEOUT_MS } from './version.ts'
 
 async function readJson(response: Response, secrets: readonly string[]): Promise<unknown> {
@@ -42,6 +42,31 @@ export async function discoverOpenId(storeDomain: string, fetchImpl: typeof fetc
     })
   }
   return configuration
+}
+
+export async function fetchJsonWebKeySet(jwksUri: string, storeDomain: string, fetchImpl: typeof fetch = fetch): Promise<JsonWebKeySet> {
+  if (!isAllowedShopifyUrl(jwksUri, storeDomain)) {
+    throw new ShopifyRequestError('Shopify authentication endpoints were rejected', {
+      status: 0,
+      requestId: null,
+      codes: ['DISCOVERY'],
+    })
+  }
+  const response = await fetchImpl(jwksUri, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(SHOPIFY_REQUEST_TIMEOUT_MS),
+  })
+  const body = await readJson(response, [])
+  const keys = readJsonWebKeySet(body)
+  if (!keys) {
+    throw new ShopifyRequestError('Shopify authentication endpoints were rejected', {
+      status: response.status,
+      requestId: response.headers.get('x-request-id'),
+      codes: ['DISCOVERY'],
+    })
+  }
+  return keys
 }
 
 export async function discoverCustomerGraphql(storeDomain: string, fetchImpl: typeof fetch = fetch): Promise<string> {

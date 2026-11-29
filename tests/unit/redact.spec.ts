@@ -13,6 +13,8 @@ describe('logging and health', () => {
       emailAddress: 'person@example.com',
       clientSecret: 'hidden-client-secret',
       accessToken: 'hidden-access-token',
+      analytics_trace_id: 'trace-value',
+      error_description: 'do-not-log-this',
     })).toEqual({
       path: '/api/health',
       originSecret: '[redacted]',
@@ -21,6 +23,8 @@ describe('logging and health', () => {
       emailAddress: '[redacted]',
       clientSecret: '[redacted]',
       accessToken: '[redacted]',
+      analytics_trace_id: '[redacted]',
+      error_description: '[redacted]',
     })
   })
 

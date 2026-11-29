@@ -16,3 +16,6 @@ export const HTTP_API_COMBINED_LIMIT_BYTES = 10_240
 
 /** Leave room for the request line and ordinary headers before cookies are attached. */
 export const SESSION_COOKIE_BUDGET_BYTES = HTTP_API_COMBINED_LIMIT_BYTES - 2_048
+
+/** Practical per-cookie limit enforced by common browsers. */
+export const BROWSER_COOKIE_LIMIT_BYTES = 4_096
