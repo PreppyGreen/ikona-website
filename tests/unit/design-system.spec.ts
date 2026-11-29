@@ -12,11 +12,23 @@ describe('design tokens', () => {
     }
   })
 
-  it('uses the existing system fonts and does not load a third-party font', () => {
+  it('self-hosts Montserrat and Cormorant Garamond and does not call a third-party font host', () => {
+    expect(css).toContain('Montserrat')
+    expect(css).toContain('../fonts/montserrat-latin-400.woff2')
+    expect(css).toContain('../fonts/montserrat-latin-500.woff2')
+    expect(css).not.toContain('montserrat-latin-700')
+    expect(css).toContain('Cormorant Garamond')
+    expect(css).toContain('../fonts/cormorant-garamond-latin-400.woff2')
+    expect(css).toContain('../fonts/cormorant-garamond-latin-500.woff2')
+    expect(css).not.toContain('cormorant-garamond-latin-700')
+    expect(css).not.toContain('italic')
     expect(css).toContain('Iowan Old Style')
-    expect(css).toContain('Avenir Next')
     expect(css).not.toContain('fonts.googleapis')
     expect(css).not.toContain('fonts.gstatic')
+    expect(readFileSync('app/assets/fonts/Montserrat-OFL.txt', 'utf8')).toContain('SIL Open Font License')
+    const cormorantLicence = readFileSync('app/assets/fonts/CormorantGaramond-OFL.txt', 'utf8')
+    expect(cormorantLicence).toContain('SIL Open Font License')
+    expect(cormorantLicence).toContain('Cormorant Project Authors')
   })
 
   it('does not hard-code a colour in a shared component', () => {
@@ -48,6 +60,14 @@ describe('design showcase', () => {
     const page = readFileSync('app/pages/dev/design-system.vue', 'utf8')
     expect(page).toContain('designShowcaseEnabled(import.meta.dev)')
     expect(page).toContain('noindex, nofollow')
+    expect(page).toContain('ikona-hero-line')
+    expect(page).toContain('ikona-hero-mobile')
+    expect(page).toContain('Where hair ')
+    expect(page).toContain('becomes iconic.')
+    expect(page).toContain('ikona-nav-professional')
+    expect(page).toContain('label="Search"')
+    expect(page).toContain('label="Account"')
+    expect(page).toContain('label="Basket"')
     expect(page).not.toContain('href="/shop"')
   })
 })

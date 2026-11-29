@@ -65,6 +65,10 @@ function showLoading() {
         <p class="ikona-intro mt-6 max-w-3xl text-ivory">
           Tokens and shared components for the IKONA storefront. This page is not part of the shop.
         </p>
+        <p class="ikona-hero mt-10 text-champagne" data-hero="responsive">
+          <span class="ikona-hero-line">Where hair </span>
+          <span class="ikona-hero-line">becomes iconic.</span>
+        </p>
       </div>
     </header>
 
@@ -97,15 +101,101 @@ function showLoading() {
       </section>
 
       <section class="mt-20" aria-labelledby="type-heading">
-        <IkonaSectionHeading id="type-heading" eyebrow="Type" title="Editorial serif, functional sans" />
+        <IkonaSectionHeading
+          id="type-heading"
+          eyebrow="Type"
+          title="Editorial serif, functional sans"
+          intro="Cormorant Garamond sets the hero and editorial headings. Montserrat sets body copy, navigation, buttons, and forms."
+        />
         <div class="mt-8 space-y-6">
-          <p class="ikona-display text-espresso">Where hair becomes iconic.</p>
+          <div class="ikona-header bg-burgundy p-6 text-champagne md:p-10" data-hero="desktop">
+            <p class="ikona-eyebrow">Desktop</p>
+            <p class="ikona-hero mt-6">
+              <span class="ikona-hero-line">Where hair </span>
+              <span class="ikona-hero-line">becomes iconic.</span>
+            </p>
+            <p class="ikona-caption mt-6 text-ivory">The desktop headline breaks after hair.</p>
+          </div>
+          <div class="ikona-header max-w-sm bg-burgundy p-5 text-champagne" data-hero="mobile">
+            <p class="ikona-eyebrow">Mobile</p>
+            <p class="ikona-hero ikona-hero-mobile mt-4">
+              <span class="ikona-hero-line">Where hair </span>
+              <span class="ikona-hero-line">becomes iconic.</span>
+            </p>
+            <p class="ikona-caption mt-4 text-ivory">The same words wrap between words and stay inside the screen.</p>
+          </div>
+        </div>
+        <div class="mt-10 space-y-6">
           <p class="ikona-h1 text-espresso">Heading one</p>
           <p class="ikona-h2 text-espresso">Heading two</p>
           <p class="ikona-h3 text-espresso">Heading three</p>
           <p class="ikona-intro ikona-reading text-espresso">An editorial introduction stays within the reading measure.</p>
-          <p class="ikona-body ikona-reading text-espresso">Body copy uses the sans token. Long passages are not set in uppercase.</p>
+          <p class="ikona-body ikona-reading text-espresso">Body copy uses Montserrat. Long passages are not set in uppercase.</p>
+          <p class="ikona-nav text-espresso">Navigation label</p>
           <p class="ikona-eyebrow text-espresso">Eyebrow label</p>
+        </div>
+      </section>
+
+      <section class="mt-20" aria-labelledby="nav-heading">
+        <IkonaSectionHeading
+          id="nav-heading"
+          eyebrow="Navigation"
+          title="Header for Phase 2B"
+          intro="A burgundy bar carries the official champagne logo. Consumer destinations come first. Professional access is outlined. Search, account, and basket are icon buttons. These specimens do not open unpublished routes."
+        />
+        <div class="ikona-header mt-8 bg-burgundy text-champagne">
+          <p class="ikona-eyebrow px-6 pt-6">Desktop</p>
+          <div class="flex flex-wrap items-center gap-x-8 gap-y-2 px-6 py-4">
+            <p class="ikona-caption">Official champagne logo</p>
+            <nav aria-label="Desktop header specimen" class="flex flex-wrap items-center gap-x-4">
+              <button type="button" class="ikona-nav">Shop</button>
+              <button type="button" class="ikona-nav">Shade match</button>
+              <button type="button" class="ikona-nav">Journal</button>
+              <button type="button" class="ikona-nav">Our story</button>
+              <button type="button" class="ikona-nav-professional">Professional access</button>
+            </nav>
+            <div class="ms-auto flex items-center">
+              <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search">
+                <IkonaIcon name="search" />
+              </IkonaButton>
+              <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account">
+                <IkonaIcon name="account" />
+              </IkonaButton>
+              <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Basket">
+                <IkonaIcon name="basket" />
+              </IkonaButton>
+            </div>
+          </div>
+        </div>
+        <div class="ikona-header ikona-nav-specimen-mobile mt-6 w-full max-w-sm bg-burgundy text-champagne">
+          <p class="ikona-eyebrow px-5 pt-6">Mobile</p>
+          <div class="px-5 pb-6">
+            <p class="ikona-caption">Official champagne logo</p>
+            <nav aria-label="Mobile header specimen" class="mt-4 flex flex-col">
+              <button type="button" class="ikona-nav">Shop</button>
+              <button type="button" class="ikona-nav">Shade match</button>
+              <button type="button" class="ikona-nav">Journal</button>
+              <button type="button" class="ikona-nav">Our story</button>
+              <button type="button" class="ikona-nav-professional mt-4 w-full">Professional access</button>
+            </nav>
+            <ul class="mt-6 flex items-center justify-between">
+              <li>
+                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search">
+                  <IkonaIcon name="search" />
+                </IkonaButton>
+              </li>
+              <li>
+                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account">
+                  <IkonaIcon name="account" />
+                </IkonaButton>
+              </li>
+              <li>
+                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Basket">
+                  <IkonaIcon name="basket" />
+                </IkonaButton>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -120,7 +210,7 @@ function showLoading() {
           <IkonaButton variant="outline">Continue shopping</IkonaButton>
           <IkonaButton variant="text">View details</IkonaButton>
           <IkonaButton variant="icon" label="Search">
-            <span aria-hidden="true">⌕</span>
+            <IkonaIcon name="search" />
           </IkonaButton>
           <IkonaTextLink href="#commerce-heading">Basket details</IkonaTextLink>
         </div>

@@ -17,7 +17,8 @@ Shopify remains authoritative for products, prices, inventory, baskets, customer
 - Burgundy and champagne identify the brand. Ivory carries shopping, account, basket, and reading.
 - The consumer journey is the default. Professional access is clear and separate.
 - Desktop, tablet, and mobile share one system. Mobile is a primary shopping experience.
-- Uppercase is for short navigation labels, eyebrows, and the announcement. It is not for paragraphs.
+- The homepage hero is the only long uppercase line: “WHERE HAIR BECOMES ICONIC.” On desktop it breaks after “HAIR”. Supporting headings and functional content stay in sentence case.
+- Uppercase is also used for short navigation labels, eyebrows, and the announcement. It is not for paragraphs.
 - No gold gradients, heavy shadows, or decorative motion.
 
 ## Do and don't
@@ -37,8 +38,8 @@ Don't:
 - Set champagne text on ivory or white. That pair is 1.50:1.
 - Calculate a professional price, a percentage, or VAT in the page.
 - Put a professional price in public, cacheable HTML.
-- Load Montserrat, Cormorant, or any other font from a third-party host.
-- Recreate the logo with typed letters.
+- Request a font from a third-party host. Montserrat and Cormorant Garamond are already self-hosted.
+- Recreate the logo with typed letters, or use the favicon in its place.
 - Link to a shop, journal, account, or basket route that has not been published.
 - Invent photography, reviews, delivery promises, sourcing claims, or performance claims.
 - Treat a generated concept or a development catalogue image as approved commercial photography.
@@ -134,35 +135,45 @@ The interface is light. `color-scheme: light` stops the browser from substitutin
 
 ## Typography
 
-The current fonts are system faces already chosen for the shell. The serif token is Iowan Old Style, then Palatino, Palatino Linotype, and Georgia. The sans token is Avenir Next, then Segoe UI. Both are in `--font-serif` and `--font-sans`.
+Functional text uses self-hosted Montserrat, SIL Open Font License 1.1, files `app/assets/fonts/montserrat-latin-400.woff2` and `montserrat-latin-500.woff2`. The licence is beside them. Only Latin, only weights 400 and 500, and no italic. `@font-face` is in `app/assets/css/main.css`. The browser requests those files from this site. It does not call a font host. If a file is unavailable, the stack falls back to Avenir Next, then Segoe UI.
 
-Montserrat and Cormorant Garamond remain open-licence candidates only. They are not loaded. The content-security policy allows fonts from the site itself, not from a third-party host. A later decision can self-host licensed files. Until then, do not add a font download.
+Editorial headings and the homepage hero use self-hosted Cormorant Garamond, also SIL Open Font License 1.1, files `app/assets/fonts/cormorant-garamond-latin-400.woff2` and `cormorant-garamond-latin-500.woff2`. The licence is `app/assets/fonts/CormorantGaramond-OFL.txt`. Only Latin, only weights 400 and 500, and no italic. If a file is unavailable, the stack falls back to Iowan Old Style, then Palatino, Palatino Linotype, and Georgia.
 
-Weights are 400 for body and 500 for headings, labels, eyebrows, and buttons. Heavier weights are not used, because these system faces must not be synthesised into a faux bold.
+The content-security policy allows fonts from `'self'` only.
 
-The logo is not a text style. Use the official asset.
+Montserrat 400 is body, small text, prices, form labels, and captions. Montserrat 500 is navigation, eyebrows, and buttons. Cormorant Garamond 400 is the hero, so the capitals stay light. Cormorant Garamond 500 is display, H1 to H4, the editorial introduction, and product titles. No heavier weight, and no italic, is loaded.
+
+The homepage hero uses `.ikona-hero`: Cormorant Garamond 400, uppercase, with 0.06em tracking and a line height of 1.05. The words are “WHERE HAIR BECOMES ICONIC.” Each line is a `.ikona-hero-line`. From 64rem those lines are blocks, so the desktop heading is:
+
+WHERE HAIR
+BECOMES ICONIC.
+
+Below 64rem the lines stay inline. The sentence wraps on spaces and must not overflow the container. `.ikona-hero-mobile` keeps that natural wrap so the mobile specimen can be reviewed on a wide screen. Do not force a third line, and do not set the second line to `nowrap` where it would run past the content width. Every other heading stays in sentence case.
+
+The logo is not a text style. Phase 2B uses a burgundy header and the official champagne IKONA logo on every page. Do not redraw it with Montserrat or Cormorant Garamond, and do not use `public/favicon.svg` as the logo. The logo file has not been supplied. The showcase reserves the place with the words “Official champagne logo”.
 
 | Style | Face | Mobile | Desktop | Line height | Tracking |
 | --- | --- | --- | --- | --- | --- |
-| Display | Serif | 2.5rem | 4rem | 1.1, then 1.05 | −0.02em |
-| H1 | Serif | 2.25rem | 3rem | 1.15, then 1.1 | −0.02em |
-| H2 | Serif | 1.75rem | 2.25rem | 1.2, then 1.15 | −0.02em |
-| H3 | Serif | 1.5rem | 1.75rem | 1.25 | −0.02em |
-| H4 | Serif | 1.25rem | 1.5rem | 1.3 | −0.02em |
-| H5 | Sans | 1.125rem | 1.125rem | 1.4 | 0 |
-| H6 | Sans | 1rem | 1rem | 1.75 | 0 |
-| Editorial introduction | Serif | 1.25rem | 1.25rem | 1.6 | −0.02em |
-| Body | Sans | 1rem | 1rem | 1.75 | 0 |
-| Small | Sans | 0.875rem | 0.875rem | 1.45 | 0 |
-| Eyebrow | Sans 500 | 0.75rem | 0.75rem | 1.35 | 0.16em, uppercase |
-| Navigation | Sans | 0.875rem | 0.875rem | 1.45 | 0.04em, uppercase when the label is short |
-| Button | Sans 500 | 0.875rem | 0.875rem | 1.25rem | 0.04em, sentence case |
-| Product title | Serif | 1.25rem | 1.5rem | 1.3 | −0.02em |
-| Price | Sans | 1rem | 1rem | 1.5 | tabular numbers |
-| Form label | Sans | 0.875rem | 0.875rem | 1.45 | 0 |
-| Caption | Sans | 0.75rem | 0.75rem | 1.5 | 0 |
+| Homepage hero | Cormorant Garamond 400, uppercase | 2.5rem | 4rem | 1.05 | 0.06em |
+| Display | Cormorant Garamond 500 | 2.5rem | 4rem | 1.1, then 1.05 | −0.02em |
+| H1 | Cormorant Garamond 500 | 2.25rem | 3rem | 1.15, then 1.1 | −0.02em |
+| H2 | Cormorant Garamond 500 | 1.75rem | 2.25rem | 1.2, then 1.15 | −0.02em |
+| H3 | Cormorant Garamond 500 | 1.5rem | 1.75rem | 1.25 | −0.02em |
+| H4 | Cormorant Garamond 500 | 1.25rem | 1.5rem | 1.3 | −0.02em |
+| H5 | Montserrat | 1.125rem | 1.125rem | 1.4 | 0 |
+| H6 | Montserrat | 1rem | 1rem | 1.75 | 0 |
+| Editorial introduction | Cormorant Garamond 500 | 1.25rem | 1.25rem | 1.6 | −0.02em |
+| Body | Montserrat | 1rem | 1rem | 1.75 | 0 |
+| Small | Montserrat | 0.875rem | 0.875rem | 1.45 | 0 |
+| Eyebrow | Montserrat 500 | 0.75rem | 0.75rem | 1.35 | 0.16em, uppercase |
+| Navigation | Montserrat 500 | 0.875rem | 0.75rem | 1.45 | 0.06em, uppercase |
+| Button | Montserrat 500 | 0.875rem | 0.875rem | 1.25rem | 0.04em, sentence case |
+| Product title | Cormorant Garamond 500 | 1.25rem | 1.5rem | 1.3 | −0.02em |
+| Price | Montserrat | 1rem | 1rem | 1.5 | tabular numbers |
+| Form label | Montserrat | 0.875rem | 0.875rem | 1.45 | 0 |
+| Caption | Montserrat | 0.75rem | 0.75rem | 1.5 | 0 |
 
-Classes: `ikona-display`, `ikona-h1` through `ikona-h6`, `ikona-intro`, `ikona-body`, `ikona-small`, `ikona-eyebrow`, `ikona-price`, `ikona-label`, and `ikona-caption`. Desktop sizes change at 64rem.
+Classes: `ikona-hero`, `ikona-hero-line`, `ikona-hero-mobile`, `ikona-display`, `ikona-h1` through `ikona-h6`, `ikona-intro`, `ikona-body`, `ikona-small`, `ikona-eyebrow`, `ikona-nav`, `ikona-nav-professional`, `ikona-price`, `ikona-label`, and `ikona-caption`. Desktop sizes change at 64rem. Body, navigation, buttons, prices, labels, and captions use Montserrat.
 
 The draft homepage still uses its own utilities. Phase 2B adopts these classes. Do not restyle that draft as part of a token change.
 
@@ -201,15 +212,15 @@ Components are presentational. They accept Shopify values. They do not fetch the
 Specified here for Phase 2B. The current `SiteHeader` and `SiteFooter` remain the draft shell so the homepage check stays valid. The draft header is sticky, so the menu button stays available after “Skip to content” and when the announcement wraps on a phone.
 
 - Announcement: deep burgundy, centred champagne eyebrow, one short line. No delivery or promotion claim until the copy is approved.
-- Desktop header: burgundy bar, champagne logo at the left, sentence-case navigation, then search, account, and basket. Basket shows a quantity only when the session has a count from Shopify.
+- Desktop header: burgundy bar. The official champagne IKONA logo is at the left. Consumer labels follow, in order: Shop, Shade Match, Journal, Our Story. They use `.ikona-nav`: Montserrat 500, uppercase, 0.75rem from 64rem, with 0.06em tracking. Professional access follows those labels. It uses `.ikona-nav-professional`: the same type, with a champagne outline, and it is not mixed into the consumer labels. Search, account, and basket are 44 pixel icon buttons after the labels. Basket shows a quantity only when the session has a count from Shopify, and the accessible name includes that quantity when it is shown.
 - Shop disclosure: a panel listing published collections only. Genius Wefts, Nanos, and Invisi Tapes are the intended entries once those routes exist.
 - Mobile header: the same burgundy bar, compressed. A 44 pixel button opens and closes the menu and exposes `aria-expanded`.
-- Mobile navigation: full screen, ivory, the same destinations, search, account, basket, and Professional access. Escape closes it. Focus returns to the button.
-- Search: an icon button with an accessible name. Results are a later phase and stay out of the index while they are drafts.
+- Mobile navigation: full screen, burgundy, the same consumer order, then the outlined Professional access control, then search, account, and basket. Labels stay at 0.875rem. Escape closes it. Focus returns to the button. Focus on the burgundy header is champagne.
+- Search, account, and basket: `IkonaIcon` inside an icon button. The accessible names are “Search”, “Account”, and “Basket”. On burgundy the button uses `.ikona-button-icon-brand`, so the icon is champagne. Results are a later phase and stay out of the index while they are drafts.
 - Account: “Account” for a retail customer. Professional eligibility is not shown in the header.
 - Breadcrumbs: small text, espresso, separators are decorative.
 - Footer: stone, four groups, secondary text, no newsletter capture in the draft. The wordmark in the draft footer is temporary type, not the logo.
-- Professional access: a text link in the header utility area and a champagne or inverse action in brand sections. It returns the shopper to consumer shopping from the professional page.
+- Professional access: the outlined header control above, and a champagne or inverse action in brand sections. It returns the shopper to consumer shopping from the professional page.
 
 ### Buttons and links
 
@@ -407,19 +418,34 @@ These references disagree with the system. The system wins:
 - `desktop/product.png` shows 86 reviews, star ratings, and performance lines such as “100% Remy human hair” and “up to 12 months”. Reviews and those claims are not approved. Do not mark them up or invent them.
 - The homepage and product frames state free UK delivery, ethical sourcing, and a 14-day return. Those statements wait for approved copy. They are not part of the component.
 - `desktop/product.png` repeats “85g” inside each length option. Pack weight stays a fixed label beside the selectors. It is not a second choice.
-- `desktop/homepage.png` uses an ivory header and a dark wordmark. `mobile/navigation.png` and the approved direction use a burgundy bar and a champagne logo. Build the shared header in burgundy with the champagne logo. The ivory desktop header is not the rule.
-- The hero in the reference is the short line “Where hair becomes iconic.” set in uppercase. That treatment is allowed for the display line only. Body copy stays sentence case.
+- `desktop/homepage.png` uses an ivory header and a dark wordmark. `mobile/navigation.png` and the approved direction use a burgundy bar and the official champagne logo. Build the shared header in burgundy with that logo. The ivory desktop header is not the rule.
+- `desktop/homepage.png` stacks the hero on three lines, and `mobile/homepage.png` sets it in sentence case. The approved hero is uppercase Cormorant Garamond. Desktop breaks after “HAIR” only: “WHERE HAIR” then “BECOMES ICONIC.” Mobile wraps on spaces.
+- The desktop frames track navigation labels widely. Approved desktop labels are smaller, uppercase, and tracked at 0.06em. Professional access is an outlined control after the consumer labels.
+- The homepage hero is “WHERE HAIR BECOMES ICONIC.” in Cormorant Garamond. Supporting headings stay in sentence case.
+
+## Publication copy
+
+These claims are not approved. Do not publish them, including when a reference frame shows them:
+
+- Ethical sourcing.
+- Remy hair.
+- A specific hair lifespan.
+- Free delivery.
+- A specific delivery time.
+- 14-day returns.
+- Customer reviews or ratings.
+
+Use neutral, brand-led copy until the product specification and the commercial policies are confirmed. Prices, stock, and eligibility still come from Shopify.
 
 ## Outstanding decisions
 
-- The champagne-on-burgundy logo file has not been supplied. `public/favicon.svg` is a placeholder and is not the logo. The mockups draw a wordmark; do not trace it.
-- The live header is still the ivory draft with a typed wordmark. The burgundy header waits for Phase 2B and the logo file.
-- Self-hosting Montserrat and an editorial serif is undecided. The system faces stay in place.
+- The official champagne-on-burgundy logo file has not been supplied. `public/favicon.svg` is a placeholder and is not the logo. The mockups draw a wordmark; do not trace it. Phase 2B places that file in the burgundy header.
+- The shared header is burgundy with that logo on every page. The live draft header is still the ivory shell and waits for Phase 2B. The showcase specimens show the approved bar, the label order, the outlined Professional access control, and the icon buttons.
+- Approved commercial photography, including shade photographs, has not been supplied. The reference frames are not those assets.
 - Whether the retail reference price is always shown to a professional customer, or only beside a discounted amount, needs a merchandising decision. The component supports both amounts.
 - Final VAT wording depends on the outstanding VAT verification. Do not add a separate VAT line unless Shopify returns one.
 - Shopify checkout branding has not been configured, and the plan may not permit every brand element.
 - Newsletter submission remains the existing signup service. The field in this system is visual until that connection is approved.
-- Shade photographs for the swatches have not been designated as design-system assets.
 - Company details, the VAT number, and the registered address are unpublished.
 - Sticky add to basket is specified. Its exact scroll threshold is a Phase 2B product-page decision.
 
