@@ -155,7 +155,7 @@ The logo is not a text style. Use the official asset.
 | Body | Sans | 1rem | 1rem | 1.75 | 0 |
 | Small | Sans | 0.875rem | 0.875rem | 1.45 | 0 |
 | Eyebrow | Sans 500 | 0.75rem | 0.75rem | 1.35 | 0.16em, uppercase |
-| Navigation | Sans | 0.875rem | 0.875rem | 1.45 | 0.04em, sentence case |
+| Navigation | Sans | 0.875rem | 0.875rem | 1.45 | 0.04em, uppercase when the label is short |
 | Button | Sans 500 | 0.875rem | 0.875rem | 1.25rem | 0.04em, sentence case |
 | Product title | Serif | 1.25rem | 1.5rem | 1.3 | −0.02em |
 | Price | Sans | 1rem | 1rem | 1.5 | tabular numbers |
@@ -399,14 +399,20 @@ The showcase at `/dev/design-system` demonstrates the tokens, type, buttons, pro
 
 ## Design references
 
-Approved mockups and the logo are listed in `docs/design/README.md`. None of those files are in the repository yet.
+The supplied frames are listed in `docs/design/README.md`. Primary screens are under `docs/design/references/desktop/` and `docs/design/references/mobile/`. Earlier explorations in `references/alternatives/` do not override the selected direction. Do not copy imagery out of a mockup into the shop, and do not publish the sample claims, reviews, delivery prices, or card details drawn in those frames.
 
-Where a future mockup disagrees with this document, accessibility, the catalogue specification, or the Shopify integration, this document and those constraints win. Record the exception here rather than silently following the picture.
+These references disagree with the system. The system wins:
+
+- `desktop/checkout.png` draws a full checkout with card fields, PayPal, and delivery totals of £4.95 and £9.95. Checkout stays on Shopify. No card field is built here, and no delivery price is typed into the page.
+- `desktop/product.png` shows 86 reviews, star ratings, and performance lines such as “100% Remy human hair” and “up to 12 months”. Reviews and those claims are not approved. Do not mark them up or invent them.
+- The homepage and product frames state free UK delivery, ethical sourcing, and a 14-day return. Those statements wait for approved copy. They are not part of the component.
+- `desktop/product.png` repeats “85g” inside each length option. Pack weight stays a fixed label beside the selectors. It is not a second choice.
+- `desktop/homepage.png` uses an ivory header and a dark wordmark. `mobile/navigation.png` and the approved direction use a burgundy bar and a champagne logo. Build the shared header in burgundy with the champagne logo. The ivory desktop header is not the rule.
+- The hero in the reference is the short line “Where hair becomes iconic.” set in uppercase. That treatment is allowed for the display line only. Body copy stays sentence case.
 
 ## Outstanding decisions
 
-- The champagne-on-burgundy logo file has not been supplied. `public/favicon.svg` is a placeholder and is not the logo.
-- Desktop and mobile mockups have not been supplied, so no visual conflict with a specific frame can be recorded yet.
+- The champagne-on-burgundy logo file has not been supplied. `public/favicon.svg` is a placeholder and is not the logo. The mockups draw a wordmark; do not trace it.
 - The live header is still the ivory draft with a typed wordmark. The burgundy header waits for Phase 2B and the logo file.
 - Self-hosting Montserrat and an editorial serif is undecided. The system faces stay in place.
 - Whether the retail reference price is always shown to a professional customer, or only beside a discounted amount, needs a merchandising decision. The component supports both amounts.

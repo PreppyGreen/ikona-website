@@ -9,6 +9,7 @@ Professional Luxe — Consumer First. Extract at repository root. These are desi
 - [desktop/checkout.png](references/desktop/checkout.png)
 - [desktop/professional-access.png](references/desktop/professional-access.png)
 - [desktop/journal.png](references/desktop/journal.png)
+- [desktop/journal-article.png](references/desktop/journal-article.png)
 - [mobile/product.png](references/mobile/product.png)
 - [mobile/navigation.png](references/mobile/navigation.png)
 - [mobile/professional-access.png](references/mobile/professional-access.png)
@@ -16,7 +17,7 @@ Professional Luxe — Consumer First. Extract at repository root. These are desi
 - [mobile/basket.png](references/mobile/basket.png)
 - [mobile/journal-article.png](references/mobile/journal-article.png)
 
-## Additional concepts (pending approval)
+## Additional concepts
 - [Four-screen desktop board](references/additional/desktop-four-screen-board.png): shop, shade match, professional application and account. Individual crops are in desktop/.
 - [Overview concept board](references/additional/overview-concept-board.png): collection, colour and length guides, journal listing/article, story, confirmation, FAQs, contact and mobile concepts. This is a low-detail overview, not a manifest of delivered standalone files; ignore its printed ZIP contents and counts.
 - Earlier homepage explorations are in references/alternatives/; do not use them to override the selected direction.

@@ -10,6 +10,7 @@ test('draft homepage shell is usable on a phone and with a keyboard', async ({ p
   })
 
   await page.goto('/')
+  await page.waitForFunction(() => document.querySelector('#__nuxt')?.__vue_app__)
   await expect(page.getByRole('heading', { level: 1, name: 'Where hair becomes iconic.' })).toBeVisible()
   await expect(page.getByText('Proposed copy, subject to approval.')).toBeVisible()
   await expect(page.locator('a[href="/shop"]')).toHaveCount(0)
