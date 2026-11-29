@@ -28,6 +28,13 @@ describe('cache isolation', () => {
     expect(decision.cacheControl).toBe(PUBLIC_CACHE_CONTROL)
   })
 
+  it('keeps a public catalogue page cacheable and a professional response private', () => {
+    expect(classifyCache({ path: '/products/genius-weft' })).toMatchObject({ scope: 'public', cacheControl: PUBLIC_CACHE_CONTROL })
+    expect(classifyCache({ path: '/api/professional-prices' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
+    expect(classifyCache({ path: '/account/professional-basket' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
+    expect(classifyCache({ path: '/products/genius-weft', tradePricing: true })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'trade-pricing' })
+  })
+
   it('keeps session, preview, trade prices and set-cookie responses out of the public cache', () => {
     expect(classifyCache({ path: '/products/genius-weft', cookieHeader: 'ikona_session=abc' }).reason).toBe('session-cookie')
     expect(classifyCache({ path: '/journal/care', preview: true }).reason).toBe('preview')
@@ -73,6 +80,13 @@ describe('CloudFront template', () => {
     expect(website).toContain('PathPattern: /api')
     expect(website).toContain('PathPattern: /api/*')
     expect(website).toContain('PathPattern: /account/callback')
+  })
+
+  it('keeps public HTML from forwarding cookies and disables caching on private paths', () => {
+    expect(website).toContain('CookieBehavior: none')
+    expect(website).toContain('CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad')
+    expect(website).toContain('PathPattern: /account/*')
+    expect(website).toContain('PathPattern: /basket/*')
   })
 
   it('keeps the CloudFront alarm in us-east-1 with the Global dimension', () => {

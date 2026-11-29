@@ -12,7 +12,7 @@ const localHttps = !isProduction
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-28',
-  devtools: { enabled: !isProduction },
+  devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
   modules: ['@nuxt/eslint', 'nuxt-security'],
   css: ['~/assets/css/main.css'],
   vite: {

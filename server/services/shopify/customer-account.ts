@@ -1,6 +1,7 @@
 import { customerRequest, discoverCustomerGraphql, discoverOpenId, fetchJsonWebKeySet, postTokenRequest } from '../../../shared/shopify/clients'
 import { shopifyReadiness, type ShopifyEnv } from '../../../shared/shopify/config'
-import { CUSTOMER_IDENTITY, CUSTOMER_PROFILE } from '../../../shared/shopify/documents'
+import { CUSTOMER_COMPANY_CONTACTS, CUSTOMER_IDENTITY, CUSTOMER_PROFILE } from '../../../shared/shopify/documents'
+import { parseCompanyContacts, professionalEligibility, type ProfessionalEligibility } from '../../../shared/shopify/professional'
 import { ShopifyRequestError } from '../../../shared/shopify/errors'
 import {
   accountDevUiEnabled,
@@ -284,27 +285,74 @@ export function mapCustomerProfile(data: CustomerProfileQuery): PublicCustomerPr
   }
 }
 
+export async function openCustomerSession(input: {
+  env: ShopifyEnv
+  siteUrl: string
+  cookies: { session?: string, refresh?: string, idToken?: string, customer?: string }
+  fetchImpl?: typeof fetch
+}): Promise<{ result: AccountResult, session: CustomerSession | null }> {
+  const result = await refreshCustomerSession(input)
+  if (result.body.status !== 'signed-in') {
+    return { result, session: null }
+  }
+  const key = input.env.NUXT_SHOPIFY_SESSION_KEY!.trim()
+  const issued = (name: string) => result.cookies.find(cookie => cookie.name === name && cookie.maxAge > 0)?.value
+  const session = readCustomerSession({
+    session: issued('ikona_session') || input.cookies.session,
+    refresh: issued('ikona_refresh') || input.cookies.refresh,
+    idToken: issued('ikona_id_token') || input.cookies.idToken,
+    customer: issued('ikona_customer') || input.cookies.customer,
+  }, key)
+  return { result, session }
+}
+
+export async function readProfessionalEligibility(input: {
+  env: ShopifyEnv
+  siteUrl: string
+  session: CustomerSession
+  fetchImpl?: typeof fetch
+}): Promise<ProfessionalEligibility> {
+  const readiness = shopifyReadiness(input.env)
+  if (!readiness.storeDomain) {
+    return { eligible: false, reason: 'unreadable' }
+  }
+  try {
+    const contacts = await customerRequest<unknown>({
+      storeDomain: readiness.storeDomain,
+      graphqlUrl: input.session.graphqlUrl,
+      accessToken: input.session.accessToken,
+      query: CUSTOMER_COMPANY_CONTACTS,
+      origin: siteOrigin(input.siteUrl),
+      fetchImpl: input.fetchImpl,
+    })
+    return professionalEligibility(parseCompanyContacts(contacts.data))
+  }
+  catch {
+    return { eligible: false, reason: 'unreadable' }
+  }
+}
+
+export function publicProfessionalStatus(eligibility: ProfessionalEligibility): { eligible: boolean, reason: string, locationName: string | null } {
+  return {
+    eligible: eligibility.eligible,
+    reason: eligibility.eligible ? 'shopify' : eligibility.reason,
+    locationName: eligibility.eligible ? eligibility.locationName : null,
+  }
+}
+
 export async function readDevelopmentAccount(input: {
   env: ShopifyEnv
   siteUrl: string
   cookies: { session?: string, refresh?: string, idToken?: string, customer?: string }
   fetchImpl?: typeof fetch
 }): Promise<AccountResult> {
-  const session = await refreshCustomerSession(input)
-  if (session.body.status !== 'signed-in') {
-    return session
+  const opened = await openCustomerSession(input)
+  if (!opened.session) {
+    return opened.result
   }
   const readiness = shopifyReadiness(input.env)
-  const current = readCustomerSession(input.cookies, input.env.NUXT_SHOPIFY_SESSION_KEY!.trim())
-  const active = current && session.cookies.length > 0
-    ? readCustomerSession({
-        session: session.cookies.find(cookie => cookie.name === 'ikona_session')?.value,
-        refresh: session.cookies.find(cookie => cookie.name === 'ikona_refresh')?.value ?? input.cookies.refresh,
-        idToken: session.cookies.find(cookie => cookie.name === 'ikona_id_token')?.value,
-        customer: session.cookies.find(cookie => cookie.name === 'ikona_customer')?.value,
-      }, input.env.NUXT_SHOPIFY_SESSION_KEY!.trim())
-    : current
-  if (!active || !readiness.storeDomain) {
+  const active = opened.session
+  if (!readiness.storeDomain) {
     return { status: 401, body: { status: 'signed-out' }, cookies: clearedAuthCookies() }
   }
   const profile = await customerRequest<CustomerProfileQuery>({
@@ -319,8 +367,14 @@ export async function readDevelopmentAccount(input: {
   if (!customer) {
     return { status: 401, body: { status: 'signed-out' }, cookies: clearedAuthCookies() }
   }
+  const professional = publicProfessionalStatus(await readProfessionalEligibility({
+    env: input.env,
+    siteUrl: input.siteUrl,
+    session: active,
+    fetchImpl: input.fetchImpl,
+  }))
   const issuedValue = (name: string, incoming: string | undefined) => {
-    const replacement = session.cookies.find(cookie => cookie.name === name && cookie.maxAge > 0)
+    const replacement = opened.result.cookies.find(cookie => cookie.name === name && cookie.maxAge > 0)
     return replacement?.value || incoming || ''
   }
   const sessionValue = issuedValue('ikona_session', input.cookies.session)
@@ -338,15 +392,16 @@ export async function readDevelopmentAccount(input: {
     body: {
       status: 'signed-in',
       customer,
+      professional,
       expiresAt: new Date(active.expiresAt).toISOString(),
       expiresInSeconds: Math.max(0, Math.floor((active.expiresAt - Date.now()) / 1000)),
       refreshAvailable: active.refreshToken !== null,
       cookies: sizes,
-      headerBytes: session.body.headerBytes,
-      headerLimit: session.body.headerLimit,
-      withinHeaderBudget: session.body.withinHeaderBudget,
+      headerBytes: opened.result.body.headerBytes,
+      headerLimit: opened.result.body.headerLimit,
+      withinHeaderBudget: opened.result.body.withinHeaderBudget,
     },
-    cookies: session.cookies,
+    cookies: opened.result.cookies,
   }
 }
 

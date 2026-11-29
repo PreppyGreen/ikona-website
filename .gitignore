@@ -10,6 +10,7 @@ dist/
 
 # Generated catalogue plan
 .catalogue/
+.professional/
 
 # Local environment and credentials
 .env

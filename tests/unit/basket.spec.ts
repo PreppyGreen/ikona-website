@@ -13,7 +13,9 @@ import {
   mapCart,
   readBasket,
   removeBasketLines,
+  restoreRetailBuyer,
   toPublicBasket,
+  updateBasketBuyer,
   updateBasketLines,
   type BasketGateway,
 } from '../../shared/shopify/basket'
@@ -157,8 +159,34 @@ describe('retail basket contract', () => {
       expect.stringContaining('cartLinesUpdate'),
       expect.stringContaining('cartLinesRemove'),
     ])
-    expect(calls[0]?.variables).toMatchObject({ input: { buyerIdentity: { countryCode: 'GB' } } })
+    expect(calls[0]?.variables).toMatchObject({ input: { buyerIdentity: { countryCode: 'GB' }, lines: [{ merchandiseId: 'gid://shopify/ProductVariant/1', quantity: 1 }] } })
     expect(created.basket?.total.amount).toBe('750.00')
+  })
+
+  it('sets professional buyer identity on cart creation before any lines are added', async () => {
+    const calls: { query: string, variables?: Record<string, unknown> }[] = []
+    const gateway: BasketGateway = {
+      async request(query, variables) {
+        calls.push({ query, variables })
+        return { cartCreate: { cart: cart(), userErrors: [], warnings: [] } }
+      },
+    }
+    await createBasket(DEVELOPMENT_STORE_DOMAIN, gateway, [], {
+      countryCode: 'GB',
+      customerAccessToken: 'customer-access-token',
+      companyLocationId: 'gid://shopify/CompanyLocation/45099090250',
+    })
+    expect(calls[0]?.query).toContain('cartCreate')
+    expect(calls[0]?.variables).toEqual({
+      input: {
+        buyerIdentity: {
+          countryCode: 'GB',
+          customerAccessToken: 'customer-access-token',
+          companyLocationId: 'gid://shopify/CompanyLocation/45099090250',
+        },
+      },
+    })
+    expect(JSON.stringify(calls[0]?.variables)).not.toContain('lines')
   })
 
   it('refuses basket mutations for every store other than the IKONA development store', async () => {
@@ -201,6 +229,57 @@ describe('retail basket contract', () => {
     expect(message).not.toContain('secret-checkout-token')
     expect(message).toContain('[redacted-basket]')
     expect(message).toContain('[redacted-checkout]')
+  })
+
+  it('applies professional buyer identity and invalidates a basket that stays professional', async () => {
+    const calls: { variables?: Record<string, unknown> }[] = []
+    const gateway: BasketGateway = {
+      async request(_query, variables) {
+        calls.push({ variables })
+        const identity = variables?.buyerIdentity as { companyLocationId?: string | null } | undefined
+        const cleared = identity?.companyLocationId === null
+        return {
+          cartBuyerIdentityUpdate: {
+            cart: {
+              ...cart(),
+              buyerIdentity: {
+                countryCode: 'GB',
+                purchasingCompany: cleared ? null : { location: { id: 'gid://shopify/CompanyLocation/1' } },
+              },
+            },
+            userErrors: [],
+            warnings: [],
+          },
+        }
+      },
+    }
+    const applied = await updateBasketBuyer(DEVELOPMENT_STORE_DOMAIN, gateway, cartId, {
+      countryCode: 'GB',
+      customerAccessToken: 'customer-access-token',
+      companyLocationId: 'gid://shopify/CompanyLocation/1',
+    })
+    expect(applied.basket?.purchasingLocationId).toBe('gid://shopify/CompanyLocation/1')
+    expect(JSON.stringify(toPublicBasket(applied.basket))).not.toContain('CompanyLocation')
+    expect(JSON.stringify(toPublicBasket(applied.basket))).not.toContain('customer-access-token')
+    const restored = await restoreRetailBuyer(DEVELOPMENT_STORE_DOMAIN, gateway, cartId, { 'IK-GW-20-001': '375.00' })
+    expect(restored.invalidated).toBe(false)
+    expect(restored.basket?.checkoutUrl).toContain('https://')
+    const stuck: BasketGateway = {
+      async request() {
+        return {
+          cartBuyerIdentityUpdate: {
+            cart: { ...cart(), buyerIdentity: { countryCode: 'GB', purchasingCompany: { location: { id: 'gid://shopify/CompanyLocation/1' } } } },
+            userErrors: [],
+            warnings: [],
+          },
+        }
+      },
+    }
+    const rejected = await restoreRetailBuyer(DEVELOPMENT_STORE_DOMAIN, stuck, cartId, { 'IK-GW-20-001': '375.00' })
+    expect(rejected.invalidated).toBe(true)
+    expect(rejected.basket).toBeNull()
+    expect(JSON.stringify(rejected)).not.toContain('secret-checkout-token')
+    expect(calls[1]?.variables).toMatchObject({ buyerIdentity: { customerAccessToken: null, companyLocationId: null, countryCode: 'GB' } })
   })
 
   it('requires an explicit write opt-in before the basket command calls Shopify', async () => {

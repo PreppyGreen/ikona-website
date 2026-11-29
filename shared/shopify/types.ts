@@ -121,7 +121,10 @@ export interface CartPayload {
   id: string
   checkoutUrl: string
   totalQuantity: number
-  buyerIdentity?: { countryCode: string | null } | null
+  buyerIdentity?: {
+    countryCode: string | null
+    purchasingCompany?: { location?: { id: string } | null } | null
+  } | null
   discountCodes?: { code: string, applicable: boolean }[]
   discountAllocations?: { discountedAmount: Money }[]
   cost: {

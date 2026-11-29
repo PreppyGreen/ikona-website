@@ -1,6 +1,6 @@
 import { normaliseStoreDomain } from './config.ts'
 import { DEVELOPMENT_STORE_DOMAIN } from './catalogue-provision.ts'
-import { CART_CREATE, CART_LINES_ADD, CART_LINES_REMOVE, CART_LINES_UPDATE, CART_QUERY } from './documents.ts'
+import { CART_BUYER_IDENTITY, CART_CREATE, CART_LINES_ADD, CART_LINES_REMOVE, CART_LINES_UPDATE, CART_QUERY } from './documents.ts'
 import type { CartMutation, CartPayload, CartUserError, CartWarning, Money, ShopifyImage } from './types.ts'
 
 const SHADE_OPTION = /shade|colour|color/i
@@ -52,6 +52,7 @@ export interface Basket {
   totalQuantity: number
   currency: string | null
   countryCode: string | null
+  purchasingLocationId: string | null
   subtotal: Money
   total: Money
   tax: Money | null
@@ -66,11 +67,19 @@ export interface BasketOutcome {
   basket: Basket | null
   messages: string[]
   warnings: CartWarning[]
+  userErrors: string[]
+}
+
+export interface CartBuyerIdentity {
+  countryCode: 'GB'
+  customerAccessToken: string | null
+  companyLocationId: string | null
 }
 
 export interface PublicBasket {
   currency: string | null
   countryCode: string | null
+  professional: boolean
   totalQuantity: number
   subtotal: Money
   total: Money
@@ -226,6 +235,7 @@ export function mapCart(cart: CartPayload | null, userErrors: CartUserError[] = 
     totalQuantity: cart.totalQuantity,
     currency,
     countryCode: cart.buyerIdentity?.countryCode ?? null,
+    purchasingLocationId: cart.buyerIdentity?.purchasingCompany?.location?.id ?? null,
     subtotal: cart.cost.subtotalAmount,
     total: cart.cost.totalAmount,
     tax: cart.cost.totalTaxAmount ?? null,
@@ -239,12 +249,13 @@ export function mapCart(cart: CartPayload | null, userErrors: CartUserError[] = 
 
 export function interpretCartResult(result: CartMutation | null | undefined, absentMessage = 'Shopify did not return the basket.'): BasketOutcome {
   const warnings = result?.warnings ?? []
-  const messages = (result?.userErrors ?? []).map(error => error.message).filter(Boolean)
+  const userErrors = (result?.userErrors ?? []).map(error => error.message).filter(Boolean)
   const basket = mapCart(result?.cart ?? null, result?.userErrors ?? [], warnings)
+  const messages = [...userErrors]
   if (!basket && messages.length === 0) {
     messages.push(absentMessage)
   }
-  return { basket, messages: basket?.messages ?? messages, warnings }
+  return { basket, messages: basket?.messages ?? messages, warnings, userErrors }
 }
 
 export function mapCartMutation(result: CartMutation | null | undefined): Basket | null {
@@ -259,6 +270,7 @@ export function toPublicBasket(basket: Basket | null): PublicBasket | null {
   return {
     currency: basket.currency,
     countryCode: basket.countryCode,
+    professional: basket.purchasingLocationId !== null,
     totalQuantity: basket.totalQuantity,
     subtotal: basket.subtotal,
     total: basket.total,
@@ -289,16 +301,20 @@ export function toPublicBasket(basket: Basket | null): PublicBasket | null {
   }
 }
 
-function retailInput(lines: { merchandiseId: string, quantity: number }[]) {
-  return {
-    lines,
-    buyerIdentity: { countryCode: 'GB' },
-  }
-}
-
-export async function createBasket(domain: string, gateway: BasketGateway, lines: { merchandiseId: string, quantity: number }[]): Promise<BasketOutcome> {
+export async function createBasket(
+  domain: string,
+  gateway: BasketGateway,
+  lines: { merchandiseId: string, quantity: number }[],
+  buyerIdentity?: CartBuyerIdentity,
+): Promise<BasketOutcome> {
   assertBasketDevelopmentStore(domain)
-  const data = await gateway.request<{ cartCreate: CartMutation }>(CART_CREATE, { input: retailInput(lines) })
+  const input: { buyerIdentity: CartBuyerIdentity | { countryCode: 'GB' }, lines?: { merchandiseId: string, quantity: number }[] } = {
+    buyerIdentity: buyerIdentity ?? { countryCode: 'GB' },
+  }
+  if (lines.length > 0) {
+    input.lines = lines
+  }
+  const data = await gateway.request<{ cartCreate: CartMutation }>(CART_CREATE, { input })
   return interpretCartResult(data.cartCreate)
 }
 
@@ -318,6 +334,52 @@ export async function updateBasketLines(domain: string, gateway: BasketGateway, 
   assertBasketDevelopmentStore(domain)
   const data = await gateway.request<{ cartLinesUpdate: CartMutation }>(CART_LINES_UPDATE, { cartId, lines })
   return interpretCartResult(data.cartLinesUpdate)
+}
+
+export function retailPurchasingRestored(basket: Basket, retailBySku: Record<string, string>): boolean {
+  if (basket.purchasingLocationId) {
+    return false
+  }
+  return basket.lines.every((line) => {
+    if (!line.sku || !line.unitPrice) {
+      return false
+    }
+    return line.unitPrice.currencyCode === 'GBP' && line.unitPrice.amount === retailBySku[line.sku]
+  })
+}
+
+export async function updateBasketBuyer(
+  domain: string,
+  gateway: BasketGateway,
+  cartId: string,
+  buyerIdentity: CartBuyerIdentity,
+): Promise<BasketOutcome> {
+  assertBasketDevelopmentStore(domain)
+  const data = await gateway.request<{ cartBuyerIdentityUpdate: CartMutation }>(CART_BUYER_IDENTITY, { cartId, buyerIdentity })
+  return interpretCartResult(data.cartBuyerIdentityUpdate)
+}
+
+export async function restoreRetailBuyer(
+  domain: string,
+  gateway: BasketGateway,
+  cartId: string,
+  retailBySku: Record<string, string>,
+): Promise<BasketOutcome & { invalidated: boolean }> {
+  const outcome = await updateBasketBuyer(domain, gateway, cartId, {
+    countryCode: 'GB',
+    customerAccessToken: null,
+    companyLocationId: null,
+  })
+  if (!outcome.basket || !retailPurchasingRestored(outcome.basket, retailBySku)) {
+    return {
+      basket: null,
+      invalidated: true,
+      messages: ['Shopify did not restore retail purchasing context. The previous basket must not be reused.'],
+      warnings: outcome.warnings,
+      userErrors: outcome.userErrors,
+    }
+  }
+  return { ...outcome, invalidated: false }
 }
 
 export async function removeBasketLines(domain: string, gateway: BasketGateway, cartId: string, lineIds: string[]): Promise<BasketOutcome> {

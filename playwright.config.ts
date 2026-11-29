@@ -10,7 +10,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'NUXT_DEV_HTTPS=false npm run dev -- --host 127.0.0.1 --port 3001',
+    command: 'NUXT_DEV_HTTPS=false NUXT_DEVTOOLS=false NUXT_IGNORE_LOCK=1 npm run dev -- --host 127.0.0.1 --port 3001',
     url: 'http://127.0.0.1:3001',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

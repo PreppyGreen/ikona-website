@@ -10,7 +10,10 @@ const CART = `
     id
     checkoutUrl
     totalQuantity
-    buyerIdentity { countryCode }
+    buyerIdentity {
+      countryCode
+      purchasingCompany { location { id } }
+    }
     discountCodes { code applicable }
     discountAllocations { discountedAmount { ...MoneyFields } }
     cost {
@@ -100,7 +103,8 @@ export const PRODUCT_PRICE_FOR_BUYER = `
       handle
       priceRange { minVariantPrice { ...MoneyFields } }
       variants(first: 100) {
-        nodes { id price { ...MoneyFields } }
+        pageInfo { hasNextPage }
+        nodes { id sku price { ...MoneyFields } }
       }
     }
   }
@@ -217,6 +221,56 @@ export const CUSTOMER_IDENTITY = `
       emailAddress { emailAddress }
     }
   }
+`
+
+export const CUSTOMER_COMPANY_CONTACTS = `
+  query CustomerCompanyContacts {
+    customer {
+      companyContacts(first: 10) {
+        pageInfo { hasNextPage }
+        nodes {
+          company { name }
+          locations(first: 10) {
+            pageInfo { hasNextPage }
+            nodes { id name }
+          }
+        }
+      }
+    }
+  }
+`
+
+export const PROFESSIONAL_RETAIL_PRICES = `
+  query ProfessionalRetailPrices @inContext(country: GB, language: EN) {
+    genius: product(handle: "genius-weft") { ...ProfessionalVariantPrices }
+    nanos: product(handle: "nano-extensions") { ...ProfessionalVariantPrices }
+    tapes: product(handle: "invisi-tapes") { ...ProfessionalVariantPrices }
+  }
+  fragment ProfessionalVariantPrices on Product {
+    handle
+    variants(first: 100) {
+      pageInfo { hasNextPage }
+      nodes { id sku price { ...MoneyFields } }
+    }
+  }
+  ${MONEY}
+`
+
+export const PROFESSIONAL_BUYER_PRICES = `
+  query ProfessionalBuyerPrices($customerAccessToken: String!, $companyLocationId: ID!)
+    @inContext(country: GB, language: EN, buyer: { customerAccessToken: $customerAccessToken, companyLocationId: $companyLocationId }) {
+    genius: product(handle: "genius-weft") { ...ProfessionalVariantPrices }
+    nanos: product(handle: "nano-extensions") { ...ProfessionalVariantPrices }
+    tapes: product(handle: "invisi-tapes") { ...ProfessionalVariantPrices }
+  }
+  fragment ProfessionalVariantPrices on Product {
+    handle
+    variants(first: 100) {
+      pageInfo { hasNextPage }
+      nodes { id sku price { ...MoneyFields } }
+    }
+  }
+  ${MONEY}
 `
 
 export const CUSTOMER_PROFILE = `

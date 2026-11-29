@@ -1,0 +1,21 @@
+{
+  "companyName": "IKONA Test Salon",
+  "locationName": "IKONA Test Salon UK",
+  "marketName": "IKONA Professional UK",
+  "marketHandle": "ikona-professional-uk",
+  "catalogueTitle": "IKONA Professional",
+  "priceListName": "IKONA Professional prices",
+  "currency": "GBP",
+  "adjustmentType": "PERCENTAGE_DECREASE",
+  "adjustmentValue": 10,
+  "paymentTerms": "none",
+  "checkoutToDraft": false,
+  "expectedProductCount": 3,
+  "expectedVariantCount": 54,
+  "locationAddress": {
+    "address1": "Development address",
+    "city": "London",
+    "zip": "EC1A 1BB",
+    "countryCode": "GB"
+  }
+}
