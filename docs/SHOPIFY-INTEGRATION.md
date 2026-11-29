@@ -58,9 +58,9 @@ NUXT_SHOPIFY_VARIANT_ID=
 NUXT_SHOPIFY_LIVE_WRITE=
 ```
 
-The domain must be a `*.myshopify.com` hostname. `LIVE_WRITE` is required before the validator creates, updates, or removes a basket. Leave it unset until that write is intended.
+The domain must be a `*.myshopify.com` hostname. `LIVE_WRITE` must be exactly `true` before a basket is created, updated, or removed. Leave it unset for a read-only check. Variant IDs are discovered from Shopify by SKU, so `NUXT_SHOPIFY_VARIANT_ID` is not required.
 
-`npm run validate:shopify` runs `node --env-file-if-exists=.env scripts/validate-shopify.ts`. Node fills only the names that are absent from the process, so a variable already set by CircleCI or AWS takes precedence over `.env`. No dotenv package is involved. The command refuses a domain other than `ikona-development.myshopify.com`. It prints a readiness report and exits 2 until every check has passed. A missing credential does not call Shopify. A missing product or collection handle is reported as outstanding configuration, separately from an authentication failure. An injected test client is labelled `injected-client` and cannot mark the report complete.
+`npm run validate:shopify` runs `node --env-file-if-exists=.env scripts/validate-shopify.ts`. It is read-only unless `NUXT_SHOPIFY_LIVE_WRITE=true` is already in the environment. `NUXT_SHOPIFY_LIVE_WRITE=true npm run validate:shopify:basket` runs the approved development-store basket tests and refuses any other domain before a basket mutation. Node fills only the names that are absent from the process, so a variable already set by CircleCI or AWS takes precedence over `.env`. No dotenv package is involved. Both commands refuse a domain other than `ikona-development.myshopify.com`. The read-only command prints a readiness report and exits 2 until every check has passed. A missing credential does not call Shopify. A missing product or collection handle is reported as outstanding configuration, separately from an authentication failure. An injected test client is labelled `injected-client` and cannot mark the report complete. The basket command exits 2 without a Shopify call when `LIVE_WRITE` is not `true`.
 
 ## Catalogue
 
@@ -70,7 +70,11 @@ The domain must be a `*.myshopify.com` hostname. `LIVE_WRITE` is required before
 
 ## Basket
 
-The Storefront cart mutations create a cart, add a variant, change the quantity, remove the line, and read `cost.subtotalAmount`, `cost.totalAmount`, and `checkoutUrl`. A line that is not for sale, a user error, or a checkout URL that is not `https` marks the basket unavailable. Checkout URLs are not cached. Card data is not collected.
+Shopify remains the source for the basket identifier, checkout URL, quantities, unit prices, line totals, discounts, subtotal, and total. The application does not calculate an authoritative merchandise total. Hair-weight totals are informational and are the pack weight multiplied by the Shopify line quantity.
+
+`shared/shopify/basket.ts` maps a Storefront cart into that contract: variant identifier, product handle and title, SKU, colour, length, variant image, shade reference, and hair weight per pack. Buyer country is GB. User errors and warnings are kept. A line that is not for sale, a stock warning, a user error, or a checkout URL that is not HTTPS on a Shopify host marks the basket unavailable. Checkout URLs and cart identifiers are omitted from validation output and redacted if they appear in an error. Checkout is not completed, and no order or payment is created.
+
+The development-store basket command looks up `IK-GW-20-001`, `IK-GW-22-001`, `IK-GW-24-001`, `IK-GW-20-006`, `IK-GW-22-006`, and `IK-GW-24-006` by SKU. It also uses `IK-GW-20-002` when that variant is unavailable. It compares catalogue prices, SKUs, inventory, and Headless publication before and after the baskets.
 
 ## Customer authentication
 

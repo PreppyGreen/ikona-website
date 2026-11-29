@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "invoke:lambda": "node scripts/invoke-lambda.mjs",
     "validate:shopify": "node --env-file-if-exists=.env scripts/validate-shopify.ts",
+    "validate:shopify:basket": "node --env-file-if-exists=.env scripts/validate-shopify-basket.ts",
     "shopify:catalogue:plan": "node --env-file-if-exists=.env scripts/provision-shopify-catalogue.ts plan",
     "shopify:catalogue:apply": "node --env-file-if-exists=.env scripts/provision-shopify-catalogue.ts apply",
     "shopify:imagery:plan": "node --env-file-if-exists=.env scripts/provision-shopify-imagery.ts plan",

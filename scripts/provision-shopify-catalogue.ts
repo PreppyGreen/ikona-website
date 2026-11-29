@@ -65,7 +65,7 @@ type GraphqlData = Record<string, never> & {
   collections: { nodes: { id: string, handle: string, title: string, publishedOnPublication?: boolean, products: { nodes: { handle: string }[] } }[] }
   metafieldDefinitions: { nodes: DefinitionNode[] }
   metaobjectDefinitionByType: { id: string } | null
-  metaobjects: { nodes: { handle: string, field: { value: string } | null }[] }
+  metaobjects: { nodes: { handle: string, fields: { key: string, value: string | null }[] }[] }
   locations: { nodes: { id: string, name: string }[] }
   publications: { nodes: { id: string, catalog: { title: string } | null }[] }
   metaobjectDefinitionCreate: { userErrors: { message: string }[] }
@@ -216,7 +216,7 @@ async function readSnapshot(): Promise<CatalogueSnapshot> {
     query {
       metaobjectDefinitionByType(type: "hair_shade") { id }
       metaobjects(type: "hair_shade", first: 50) {
-        nodes { handle field(key: "code") { value } }
+        nodes { handle fields { key value } }
       }
     }
   `)
@@ -251,7 +251,10 @@ async function readSnapshot(): Promise<CatalogueSnapshot> {
     definitions,
     metaobjectDefinitionPresent: shadeData ? shadeData.metaobjectDefinitionByType !== null : null,
     metaobjects: shadeData
-      ? shadeData.metaobjects.nodes.map(shade => ({ handle: shade.handle, code: shade.field?.value ?? null }))
+      ? shadeData.metaobjects.nodes.map((shade) => {
+          const fields = Object.fromEntries(shade.fields.map(field => [field.key, field.value]))
+          return { handle: shade.handle, code: fields.code ?? null, hasSwatch: Boolean(fields.swatch_image) }
+        })
       : null,
     locations: locationData?.locations.nodes ?? null,
     publications,

@@ -10,19 +10,48 @@ const CART = `
     id
     checkoutUrl
     totalQuantity
+    buyerIdentity { countryCode }
+    discountCodes { code applicable }
+    discountAllocations { discountedAmount { ...MoneyFields } }
     cost {
       subtotalAmount { ...MoneyFields }
       totalAmount { ...MoneyFields }
+      totalTaxAmount { ...MoneyFields }
     }
     lines(first: 50) {
       nodes {
         id
         quantity
-        cost { totalAmount { ...MoneyFields } }
+        cost {
+          amountPerQuantity { ...MoneyFields }
+          subtotalAmount { ...MoneyFields }
+          totalAmount { ...MoneyFields }
+        }
         merchandise {
           ... on ProductVariant {
             id
+            sku
+            title
             availableForSale
+            quantityAvailable
+            selectedOptions { name value }
+            price { ...MoneyFields }
+            image { url altText width height }
+            product {
+              handle
+              title
+              metafield(namespace: "custom", key: "hair_weight") { value type }
+            }
+            metafield(namespace: "custom", key: "shade") {
+              reference {
+                ... on Metaobject {
+                  handle
+                  field(key: "swatch_image") {
+                    reference { ... on MediaImage { image { url altText } } }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -30,6 +59,8 @@ const CART = `
   }
   ${MONEY}
 `
+
+const CART_CONTEXT = '@inContext(country: GB, language: EN)'
 
 export const PRODUCT_BY_HANDLE = `
   query ProductByHandle($handle: String!, $identifiers: [HasMetafieldsIdentifier!]!)
@@ -100,60 +131,83 @@ export const COLLECTION_BY_HANDLE = `
 `
 
 export const CART_CREATE = `
-  mutation CartCreate($input: CartInput!) {
+  mutation CartCreate($input: CartInput!) ${CART_CONTEXT} {
     cartCreate(input: $input) {
       cart { ...CartFields }
       userErrors { field message code }
+      warnings { code message target }
     }
   }
   ${CART}
 `
 
 export const CART_LINES_ADD = `
-  mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {
+  mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) ${CART_CONTEXT} {
     cartLinesAdd(cartId: $cartId, lines: $lines) {
       cart { ...CartFields }
       userErrors { field message code }
+      warnings { code message target }
     }
   }
   ${CART}
 `
 
 export const CART_LINES_UPDATE = `
-  mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+  mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) ${CART_CONTEXT} {
     cartLinesUpdate(cartId: $cartId, lines: $lines) {
       cart { ...CartFields }
       userErrors { field message code }
+      warnings { code message target }
     }
   }
   ${CART}
 `
 
 export const CART_LINES_REMOVE = `
-  mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
+  mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) ${CART_CONTEXT} {
     cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
       cart { ...CartFields }
       userErrors { field message code }
+      warnings { code message target }
     }
   }
   ${CART}
 `
 
 export const CART_QUERY = `
-  query CartQuery($cartId: ID!) {
+  query CartQuery($cartId: ID!) ${CART_CONTEXT} {
     cart(id: $cartId) { ...CartFields }
   }
   ${CART}
 `
 
 export const CART_BUYER_IDENTITY = `
-  mutation CartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+  mutation CartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) ${CART_CONTEXT} {
     cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
       cart { ...CartFields }
       userErrors { field message code }
+      warnings { code message target }
     }
   }
   ${CART}
+`
+
+export const PRODUCT_VARIANTS_BY_HANDLE = `
+  query ProductVariantsByHandle($handle: String!) ${CART_CONTEXT} {
+    product(handle: $handle) {
+      handle
+      variants(first: 100) {
+        nodes {
+          id
+          sku
+          availableForSale
+          quantityAvailable
+          price { ...MoneyFields }
+        }
+      }
+    }
+  }
+  ${MONEY}
 `
 
 export const CUSTOMER_IDENTITY = `

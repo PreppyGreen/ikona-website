@@ -1,4 +1,4 @@
-const SENSITIVE_KEY = /cookie|authorization|secret|token|password|set-cookie|verifier|email/i
+const SENSITIVE_KEY = /cookie|authorization|secret|token|password|set-cookie|verifier|email|checkouturl|cartid|basketid/i
 
 export function redact(value: unknown): unknown {
   if (Array.isArray(value)) {

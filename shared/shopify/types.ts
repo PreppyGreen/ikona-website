@@ -82,27 +82,75 @@ export interface CartUserError {
   code: string | null
 }
 
+export interface CartWarning {
+  code: string | null
+  message: string
+  target: string | null
+}
+
+export interface CartMerchandise {
+  id: string
+  sku?: string | null
+  title?: string | null
+  availableForSale: boolean
+  quantityAvailable?: number | null
+  selectedOptions?: SelectedOption[]
+  price?: Money
+  image?: ShopifyImage | null
+  product?: {
+    handle: string
+    title: string
+    metafield?: { value: string, type: string } | null
+  } | null
+  metafield?: {
+    reference?: {
+      handle?: string | null
+      field?: { reference?: { image?: { url: string, altText: string | null } | null } | null } | null
+    } | null
+  } | null
+}
+
+export interface CartLineNode {
+  id: string
+  quantity: number
+  cost: { totalAmount: Money, amountPerQuantity?: Money, subtotalAmount?: Money }
+  merchandise: CartMerchandise | null
+}
+
 export interface CartPayload {
   id: string
   checkoutUrl: string
   totalQuantity: number
+  buyerIdentity?: { countryCode: string | null } | null
+  discountCodes?: { code: string, applicable: boolean }[]
+  discountAllocations?: { discountedAmount: Money }[]
   cost: {
     subtotalAmount: Money
     totalAmount: Money
+    totalTaxAmount?: Money | null
   }
-  lines: {
-    nodes: {
-      id: string
-      quantity: number
-      cost: { totalAmount: Money }
-      merchandise: { id: string, availableForSale: boolean } | null
-    }[]
-  }
+  lines: { nodes: CartLineNode[] }
 }
 
 export interface CartMutation {
   cart: CartPayload | null
   userErrors: CartUserError[]
+  warnings?: CartWarning[]
+}
+
+export interface VariantLookupQuery {
+  product: {
+    handle: string
+    variants: {
+      nodes: {
+        id: string
+        sku: string | null
+        availableForSale: boolean
+        quantityAvailable: number | null
+        price: Money
+      }[]
+    }
+  } | null
 }
 
 export interface CustomerIdentityQuery {

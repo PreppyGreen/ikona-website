@@ -62,7 +62,7 @@ function emptySnapshot(overrides: Partial<CatalogueSnapshot> = {}): CatalogueSna
     collections: [],
     definitions: definitions(),
     metaobjectDefinitionPresent: true,
-    metaobjects: config.shades.map(shade => ({ handle: shade.handle, code: shade.code })),
+    metaobjects: config.shades.map(shade => ({ handle: shade.handle, code: shade.code, hasSwatch: false })),
     locations: null,
     publications: null,
     publishedHeadlessProducts: null,
@@ -265,6 +265,20 @@ describe('catalogue provisioning', () => {
       publish: false,
     })
     expect(allowed.inventoryWrites).toEqual([{ sku: 'IK-GW-20-001', location: 'Shop location', quantity: 0, compareQuantity: 4 }])
+  })
+
+  it('recognises six assigned provisional shade swatches', () => {
+    const plan = buildCataloguePlan({
+      domain: DEVELOPMENT_STORE_DOMAIN,
+      config,
+      snapshot: emptySnapshot({
+        metaobjects: config.shades.map(shade => ({ handle: shade.handle, code: shade.code, hasSwatch: true })),
+      }),
+      inventory: null,
+      publish: false,
+    })
+    expect(plan.contentGaps).toContain('All six shade swatch images are assigned. They are provisional development assets. Commercial shade photography, colour family, undertone, hex, and description remain outstanding.')
+    expect(plan.contentGaps.some(item => item.startsWith('Unconfirmed fields are left empty'))).toBe(true)
   })
 
   it('requires an explicit apply confirmation before any write', async () => {

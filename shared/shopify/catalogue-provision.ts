@@ -150,7 +150,7 @@ export interface CatalogueSnapshot {
   collections: ShopCollection[]
   definitions: ShopDefinition[] | null
   metaobjectDefinitionPresent: boolean | null
-  metaobjects: { handle: string, code: string | null }[] | null
+  metaobjects: { handle: string, code: string | null, hasSwatch: boolean }[] | null
   locations: ShopLocation[] | null
   publications: ShopPublication[] | null
   publishedHeadlessProducts: string[] | null
@@ -505,7 +505,7 @@ export function buildCataloguePlan(input: {
   const preserved: string[] = []
   const contentGaps: string[] = [
     `Unconfirmed fields are left empty: ${UNCONFIRMED_FIELDS.join(', ')}.`,
-    'Shade photography, colour family, undertone, hex, and description are not supplied.',
+    shadeContentGap(input.snapshot),
     'Development stock is not launch inventory. A normal plan does not write quantities.',
   ]
   const missingScopes = missingCatalogueScopes(input.snapshot.scopes)
@@ -612,6 +612,15 @@ function planDefinitions(definitions: ShopDefinition[], operations: CatalogueOpe
       operations.push({ action: 'ensure-metafield-definition', ownerType: spec.ownerType, key: spec.key, type: spec.type, name: spec.name, storefront: spec.storefront })
     }
   }
+}
+
+export function shadeContentGap(snapshot: CatalogueSnapshot): string {
+  const outstanding = 'They are provisional development assets. Commercial shade photography, colour family, undertone, hex, and description remain outstanding.'
+  const assigned = snapshot.metaobjects?.filter(shade => shade.hasSwatch).length ?? 0
+  if (snapshot.metaobjects && assigned === 6) {
+    return `All six shade swatch images are assigned. ${outstanding}`
+  }
+  return `Shade swatch images are not all assigned. ${outstanding}`
 }
 
 function planShades(config: CatalogueConfig, snapshot: CatalogueSnapshot, operations: CatalogueOperation[], missingScopes: string[]): void {

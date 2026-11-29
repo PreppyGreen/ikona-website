@@ -1,12 +1,14 @@
 import { mapCollection, mapProduct, parseMetafieldIdentifiers, type CatalogueProduct } from './catalogue.ts'
-import { mapCartMutation } from './basket.ts'
+import { validateRetailBaskets, type BasketValidationReport } from './basket-validation.ts'
 import { commerceCapabilities } from './capabilities.ts'
+import { DEVELOPMENT_STORE_DOMAIN } from './catalogue-provision.ts'
 import { adminGraphql, getAdminAccessToken } from './admin-token.ts'
 import { discoverCustomerGraphql, discoverOpenId, storefrontRequest } from './clients.ts'
 import { shopifyReadiness, type ShopifyEnv } from './config.ts'
-import { ADMIN_SCOPES, ADMIN_SHOP, CART_CREATE, CART_LINES_REMOVE, CART_LINES_UPDATE, COLLECTION_BY_HANDLE, COMPANY_PROBE, PRODUCT_BY_HANDLE, STOREFRONT_SHOP } from './documents.ts'
+import { ADMIN_SCOPES, ADMIN_SHOP, COLLECTION_BY_HANDLE, COMPANY_PROBE, PRODUCT_BY_HANDLE, STOREFRONT_SHOP } from './documents.ts'
+import { sanitiseShopifyText } from './sanitize.ts'
 import { ShopifyRequestError } from './errors.ts'
-import type { AdminScopesQuery, AdminShopQuery, CartMutation, CollectionQuery, CompanyProbeQuery, ProductQuery, StorefrontShopQuery } from './types.ts'
+import type { AdminScopesQuery, AdminShopQuery, CollectionQuery, CompanyProbeQuery, ProductQuery, StorefrontShopQuery } from './types.ts'
 import { SHOPIFY_API_VERSION } from './version.ts'
 
 export type CheckStatus = 'not-run' | 'passed' | 'failed'
@@ -25,6 +27,7 @@ export interface DevelopmentStoreReport {
   missing: string[]
   checks: ValidationCheck[]
   capabilities: typeof commerceCapabilities
+  basket: BasketValidationReport | null
 }
 
 function check(name: string, status: CheckStatus, detail: string): ValidationCheck {
@@ -102,6 +105,7 @@ export async function validateDevelopmentStore(env: ShopifyEnv, fetchImpl?: type
     missing: readiness.missing,
     checks,
     capabilities: commerceCapabilities,
+    basket: null,
   }
   if (!readiness.storeDomain || !readiness.storefront) {
     checks.unshift(check('storefront', 'not-run', 'Storefront credentials are not available.'))
@@ -196,45 +200,34 @@ export async function validateDevelopmentStore(env: ShopifyEnv, fetchImpl?: type
     }
   }
 
-  const variantId = env.NUXT_SHOPIFY_VARIANT_ID?.trim()
-  if (env.NUXT_SHOPIFY_LIVE_WRITE !== 'true' || !variantId) {
-    checks.push(check('basket', 'not-run', 'Set NUXT_SHOPIFY_LIVE_WRITE=true and NUXT_SHOPIFY_VARIANT_ID to create a development-store basket.'))
+  if (env.NUXT_SHOPIFY_LIVE_WRITE !== 'true') {
+    checks.push(check('basket', 'not-run', 'Set NUXT_SHOPIFY_LIVE_WRITE=true to run development-store basket tests. Variant IDs are discovered by SKU. No basket is created during a read-only check.'))
+  }
+  else if (domain !== DEVELOPMENT_STORE_DOMAIN) {
+    checks.push(check('basket', 'failed', 'Refusing to create a basket because the store domain is not the IKONA development store.'))
   }
   else {
     try {
-      const created = await storefrontRequest<{ cartCreate: CartMutation }>({
-        storeDomain: domain,
+      const secrets = [token, env.NUXT_SHOPIFY_ADMIN_CLIENT_SECRET?.trim() ?? ''].filter(secret => secret.length >= 8)
+      const basket = await validateRetailBaskets({
+        domain,
         token,
-        query: CART_CREATE,
-        variables: { input: { lines: [{ merchandiseId: variantId, quantity: 1 }] } },
         fetchImpl: fetchClient,
+        secrets,
+        admin: readiness.admin
+          ? { clientId: env.NUXT_SHOPIFY_ADMIN_CLIENT_ID!.trim(), clientSecret: env.NUXT_SHOPIFY_ADMIN_CLIENT_SECRET!.trim() }
+          : null,
       })
-      const basket = mapCartMutation(created.data.cartCreate)
-      const lineId = basket?.lines[0]?.id
-      if (!basket || !lineId || basket.unavailable || !basket.checkoutUrl) {
-        checks.push(check('basket', 'failed', basket?.messages[0] || 'Basket or checkout URL was not returned'))
-      }
-      else {
-        const updated = await storefrontRequest<{ cartLinesUpdate: CartMutation }>({
-          storeDomain: domain,
-          token,
-          query: CART_LINES_UPDATE,
-          variables: { cartId: basket.id, lines: [{ id: lineId, quantity: 2 }] },
-          fetchImpl: fetchClient,
-        })
-        const removed = await storefrontRequest<{ cartLinesRemove: CartMutation }>({
-          storeDomain: domain,
-          token,
-          query: CART_LINES_REMOVE,
-          variables: { cartId: basket.id, lineIds: [lineId] },
-          fetchImpl: fetchClient,
-        })
-        const afterUpdate = mapCartMutation(updated.data.cartLinesUpdate)
-        const afterRemove = mapCartMutation(removed.data.cartLinesRemove)
-        checks.push(afterUpdate?.total && afterRemove
-          ? check('basket', 'passed', 'Create, quantity update, removal, totals, and checkout URL came from Shopify')
-          : check('basket', 'failed', 'A basket mutation did not return totals'))
-      }
+      report.basket = basket
+      const failed = basket.scenarios.filter(item => !item.passed)
+      const detail = !basket.inventoryUnchanged
+        ? 'Prices, SKUs, or inventory changed during basket testing.'
+        : basket.publicationUnchanged === false
+          ? 'Headless publication changed during basket testing.'
+          : failed.length === 0
+            ? `Retail basket totals, GBP, hosted checkout, and inventory checks passed. Scenarios ${basket.scenarios.length}.`
+            : failed.map(item => `${item.name}: ${item.messages[0] || item.actualTotal || 'did not match Shopify'}`).join(' ')
+      checks.push(check('basket', failed.length === 0 && basket.inventoryUnchanged && basket.publicationUnchanged !== false ? 'passed' : 'failed', sanitiseShopifyText(detail, secrets)))
     }
     catch (error) {
       checks.push(check('basket', 'failed', failureDetail(error)))
