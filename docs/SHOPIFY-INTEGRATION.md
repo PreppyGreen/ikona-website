@@ -1,6 +1,6 @@
 # Shopify integration
 
-Phase 1B adds a server-side GraphQL client and stops before any live shop call. No development-store credentials were available, so catalogue, basket, login, and pricing results below are not live Shopify results. Do not connect the production shop for this spike.
+Phase 1B development integration is complete on the IKONA development store. Catalogue, retail basket, customer login, hosted retail checkout, and professional B2B pricing were validated there on 29 November 2026. The professional eligibility round-trip, from professional to retail and back to professional, passed in one signed-in session. Production Shopify, AWS, and DNS are unchanged. The production readiness gates at the end of this document remain open.
 
 ## API version
 
@@ -165,7 +165,15 @@ When the signed-in customer is eligible, Run validation uses the existing basket
 
 Run validation passed on 29 November 2026 while `professional@ikonahair.com` still had Ordering only and remained signed in. The report showed 54 variants checked, 54 correct retail prices, 54 correct professional prices, no pricing or currency mismatches, and eligibility `professional`. The supplied company location was rejected and was not used. Basket quantity was `passed`. Basket restoration was `restored`. No checkout URL was returned. The local Cache-Control header was `private, no-store` on the validation response, the price response, and the authenticated homepage. The cookie header was 2,896 bytes of the 8,192 byte budget.
 
-Before that role change, IKONA Test Salon had one contact, `gid://shopify/CompanyContact/12460163402`, for customer ending 1498. Its only assignment was `gid://shopify/CompanyContactRoleAssignment/14538473802`: Ordering only, `gid://shopify/CompanyContactRole/53487468874`, on IKONA Test Salon UK. There was no location-admin assignment. Customer ending 5770 had no company contact profile. After Run validation passed, that single Ordering only assignment was revoked with `companyContactRevokeRole`. A re-read showed the same contact and customer, with no role assignments. The company, market, catalogue, price list, and retail customer were not changed. The signed-in session was left in place for the revocation check. The Ordering only role is restored immediately after that check, including if the check fails. A checkout URL Shopify has already issued is a separate observation and is not a payment or an order.
+Before that role change, IKONA Test Salon had one contact, `gid://shopify/CompanyContact/12460163402`, for customer ending 1498. Its only assignment was `gid://shopify/CompanyContactRoleAssignment/14538473802`: Ordering only, `gid://shopify/CompanyContactRole/53487468874`, on IKONA Test Salon UK. There was no location-admin assignment. Customer ending 5770 had no company contact profile. After Run validation passed, that single Ordering only assignment was revoked with `companyContactRevokeRole`. A re-read showed the same contact and customer, with no role assignments. The company, market, catalogue, price list, and retail customer were not changed.
+
+The revocation check then passed in the same signed-in session, without a new sign-in. The account page showed Retail. Run validation showed eligibility `retail`, 54 variants checked, 54 catalogue retail prices, 54 professional assertions matching that retail session, and no pricing or currency mismatches. The supplied company location was rejected and was not used. Basket quantity and basket restoration were `not-run`. No checkout URL was returned. Validation, prices, and the authenticated homepage stayed `private, no-store`. The access expiry timestamp was unchanged. The cookie header remained 2,896 bytes of the 8,192 byte budget.
+
+Ordering only was then assigned again with `companyContactAssignRole`. The new assignment is `gid://shopify/CompanyContactRoleAssignment/14538539338`, still Ordering only on IKONA Test Salon UK, and it is the contact's only role. Customer ending 5770 still has no company contact profile. The company, market, catalogue, price list, retail price, and retail customer were unchanged. Shopify issued a new assignment because the revoked assignment cannot be reused. The role is the original Ordering only role, `gid://shopify/CompanyContactRole/53487468874`.
+
+Run validation then passed again in the same signed-in session, without a new sign-in. Eligibility was `professional`. The report showed 54 variants checked, 54 correct retail prices, 54 correct professional prices, and no pricing or currency mismatches. The supplied company location was rejected and was not used. Basket quantity was `passed`. Basket restoration was `restored`. No checkout URL was returned. The local Cache-Control header remained `private, no-store`. The live professional eligibility round-trip is complete: professional, then retail, then professional.
+
+A checkout URL Shopify issued before the role was removed remains a separate observation. The application did not return a checkout URL during either validation. Whether that earlier URL still opens was not tested, and no payment was submitted.
 
 Local security checks, distinct from deployed CloudFront behaviour:
 
@@ -177,6 +185,18 @@ Local security checks, distinct from deployed CloudFront behaviour:
 | Planned CloudFront separation | The undeployed template forwards no cookies on public HTML and uses the managed caching-disabled policy on `/api`, `/account`, and `/basket`. A cached public response therefore cannot vary by the professional session. This has not been observed on a distribution. |
 | Diagnostics | Validation output is refused if it contains a URL, a cart identifier, an access token, or a session cookie. |
 
-Paid Grow compatibility, checkout branding, shipping configuration, final VAT verification, and a test payment remain outstanding. A development store cannot prove Shopify Payments, buyer-contextual checkout on a paid Grow subscription, or the same company result on a production Grow shop. Grow is still not a confirmed production entitlement. The Ordering only assignment is temporarily absent while the signed-in revocation check runs, and it is restored immediately afterwards. No production shop, AWS deployment, DNS change, payment, or order was made.
+Phase 1B development integration is complete. These production readiness gates remain open:
 
-The automated gate on 29 November 2026 passed 11 unit files and 92 tests, ESLint, Nuxt typecheck, the production build, and the Playwright homepage check. The earlier Playwright failure was the Nuxt DevTools installation dialog, which is not part of the storefront navigation. The test server now starts with DevTools disabled. The header implementation was not changed. Hosted retail and professional checkouts were not repeated.
+- Paid Shopify Grow B2B compatibility. A development store does not prove buyer-contextual checkout on a paid Grow subscription, or the same company result on a production Grow shop. Grow is not a confirmed production entitlement.
+- Shopify Payments configuration.
+- Checkout branding.
+- Shipping configuration.
+- Final UK VAT verification.
+- Test payment and order lifecycle.
+- Deployed CloudFront cache isolation. The local Cache-Control checks are not a deployed distribution.
+- Previously issued checkout URL behaviour following eligibility revocation.
+- Existing professional basket handling during live role revocation. The revocation validation did not run basket quantity or restoration, because the session was no longer eligible and no professional basket was created.
+
+No production shop, AWS deployment, DNS change, payment, or order was made. Phase 2 has not started.
+
+The automated gate on 29 November 2026 passed 11 unit files and 92 tests, ESLint, Nuxt typecheck, the production build, and the Playwright homepage check. It was repeated after the restoration record and passed the same checks. The earlier Playwright failure was the Nuxt DevTools installation dialog, which is not part of the storefront navigation. The test server now starts with DevTools disabled. The header implementation was not changed. Hosted retail and professional checkouts were not repeated.

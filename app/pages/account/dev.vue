@@ -269,7 +269,7 @@ await loadStatus()
       <ul v-if="validation.currencyMismatches.length" class="mt-2">
         <li v-for="mismatch in validation.currencyMismatches" :key="`${mismatch.sku}-${mismatch.field}-currency`">{{ mismatch.sku }} {{ mismatch.field }} currency {{ mismatch.currency }}</li>
       </ul>
-      <p class="mt-3">Removing the Ordering only role is a separate live test and has not been done. It needs approval before the company contact is changed.</p>
+      <p class="mt-3">The signed-in eligibility round-trip is complete. After Ordering only was restored, Run validation returned professional eligibility without a new sign-in.</p>
     </section>
     <ul v-if="status?.cookies?.length" class="mt-4 text-sm leading-7">
       <li v-for="cookie in status.cookies" :key="cookie.name">{{ cookie.name }}: {{ cookie.bytes }} bytes{{ cookie.withinBrowserLimit ? '' : ', over the browser limit' }}</li>
