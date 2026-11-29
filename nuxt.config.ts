@@ -1,6 +1,14 @@
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 
 const isProduction = process.env.NODE_ENV === 'production'
+const certificatePath = resolve('.certs/localhost.pem')
+const certificateKeyPath = resolve('.certs/localhost-key.pem')
+const localHttps = !isProduction
+  && process.env.NUXT_DEV_HTTPS !== 'false'
+  && existsSync(certificatePath)
+  && existsSync(certificateKeyPath)
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-28',
@@ -13,6 +21,16 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'aws-lambda',
   },
+  devServer: {
+    host: localHttps ? 'localhost' : '127.0.0.1',
+    port: 3000,
+    https: localHttps
+      ? {
+          key: certificateKeyPath,
+          cert: certificatePath,
+        }
+      : false,
+  },
   typescript: {
     strict: true,
     typeCheck: false,
@@ -21,8 +39,14 @@ export default defineNuxtConfig({
     originSecret: '',
     originSecretPrevious: '',
     originVerify: 'false',
+    shopifyStoreDomain: '',
+    shopifyStorefrontPrivateToken: '',
+    shopifyAdminClientId: '',
+    shopifyAdminClientSecret: '',
+    shopifyCustomerClientId: '',
+    shopifySessionKey: '',
     public: {
-      siteUrl: 'http://127.0.0.1:3000',
+      siteUrl: localHttps ? 'https://localhost:3000' : 'http://127.0.0.1:3000',
       environment: 'local',
     },
   },

@@ -1,0 +1,12 @@
+{
+  "definitionName": "Hair Shade",
+  "definitionType": "hair_shade",
+  "shades": [
+    { "code": "001", "name": "Espresso", "handle": "shade-001", "displayOrder": 1 },
+    { "code": "002", "name": "Dark Chocolate", "handle": "shade-002", "displayOrder": 2 },
+    { "code": "003", "name": "Chestnut", "handle": "shade-003", "displayOrder": 3 },
+    { "code": "004", "name": "Caramel", "handle": "shade-004", "displayOrder": 4 },
+    { "code": "005", "name": "Honey Blonde", "handle": "shade-005", "displayOrder": 5 },
+    { "code": "006", "name": "Champagne Blonde", "handle": "shade-006", "displayOrder": 6 }
+  ]
+}

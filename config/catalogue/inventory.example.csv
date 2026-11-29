@@ -1,0 +1,4 @@
+# Example only. A normal catalogue plan does not read this file.
+# These rows are not launch stock and are not written unless inventory updates are explicitly requested.
+SKU,Location,Quantity
+IK-GW-20-001,Example location,0

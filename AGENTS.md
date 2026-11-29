@@ -2,7 +2,7 @@
 
 British English, `en-GB`, and GBP. Shopify is authoritative for products, prices, inventory, carts, customers, orders, and checkout. This repository renders the storefront and must not invent prices, reviews, credentials, or photography.
 
-Phase 1 is the local foundation only. Do not deploy AWS, change DNS, connect production Shopify, modify the separate signup application, or migrate its DynamoDB newsletter table.
+Phase 1 is the local foundation. Phase 1B may call an isolated Shopify development store and must not connect the production shop. Do not deploy AWS, change DNS, modify the separate signup application, or migrate its DynamoDB newsletter table. Do not treat a fixture or a mocked Shopify response as a live integration result.
 
 Do not add Pinia, DynamoDB, Storyblok, the standalone `nitro` package, or `@nuxtjs/shopify` unless a later approved phase requires it. Keep the Nitro preset on bundled Nitro 2 and `aws-lambda`, with streaming off.
 

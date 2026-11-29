@@ -1,0 +1,80 @@
+{
+  "vendor": "IKONA Hair",
+  "productType": "Hair Extensions",
+  "lengths": ["20\"", "22\"", "24\""],
+  "products": [
+    {
+      "title": "IKONA Genius Weft",
+      "handle": "genius-weft",
+      "code": "GW",
+      "hairWeightGrams": 85,
+      "applicationMethod": "Weft",
+      "prices": {
+        "20": "375.00",
+        "22": "425.00",
+        "24": "475.00"
+      },
+      "shadesByLength": {
+        "20": ["001", "002", "003", "004", "005", "006"],
+        "22": ["001", "002", "003", "004", "005", "006"],
+        "24": ["001", "002", "003", "004", "005", "006"]
+      }
+    },
+    {
+      "title": "IKONA Nanos",
+      "handle": "nano-extensions",
+      "code": "NA",
+      "hairWeightGrams": 50,
+      "applicationMethod": "Nano",
+      "prices": {
+        "20": "165.00",
+        "22": "195.00",
+        "24": "225.00"
+      },
+      "shadesByLength": {
+        "20": ["001", "002", "003", "004", "005", "006"],
+        "22": ["001", "002", "003", "004", "005", "006"],
+        "24": ["001", "002", "003", "004", "005", "006"]
+      }
+    },
+    {
+      "title": "IKONA Invisi Tapes",
+      "handle": "invisi-tapes",
+      "code": "IT",
+      "hairWeightGrams": 50,
+      "applicationMethod": "Tape",
+      "prices": {
+        "20": "195.00",
+        "22": "225.00",
+        "24": "255.00"
+      },
+      "shadesByLength": {
+        "20": ["001", "002", "003", "004", "005", "006"],
+        "22": ["001", "002", "003", "004", "005", "006"],
+        "24": ["001", "002", "003", "004", "005", "006"]
+      }
+    }
+  ],
+  "collections": [
+    {
+      "title": "All Hair Extensions",
+      "handle": "hair-extensions",
+      "productHandles": ["genius-weft", "nano-extensions", "invisi-tapes"]
+    },
+    {
+      "title": "Genius Wefts",
+      "handle": "genius-wefts",
+      "productHandles": ["genius-weft"]
+    },
+    {
+      "title": "Nano Extensions",
+      "handle": "nano-extensions",
+      "productHandles": ["nano-extensions"]
+    },
+    {
+      "title": "Invisi Tapes",
+      "handle": "invisi-tapes",
+      "productHandles": ["invisi-tapes"]
+    }
+  ]
+}

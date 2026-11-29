@@ -1,15 +1,89 @@
 # Shopify integration
 
-No Shopify client is installed in Phase 1. The later integration is direct typed GraphQL in `server/services`, generated from one pinned API version. The version to re-check at the start of Phase 1B is `2026-10`. `@nuxtjs/shopify` is not the integration boundary, because the Admin API and buyer-specific queries must stay on the server and out of the public cache.
+Phase 1B adds a server-side GraphQL client and stops before any live shop call. No development-store credentials were available, so catalogue, basket, login, and pricing results below are not live Shopify results. Do not connect the production shop for this spike.
 
-Recommended production plan: Shopify Grow with Shopify Payments, subject to the Phase 1B trade-pricing spike. Plus is not required for one headless storefront or one 10% B2B market catalogue. Basic is a poor fit because trade applications contain customer details and the team needs staff accounts.
+## API version
 
-Checkout is the Cart API `checkoutUrl`. The browser is redirected when the buyer is ready. Checkout URLs expire and are not cached. Card data never touches this application.
+The pinned version is `2026-10`. Shopify's versioning table, checked on 28 November 2026, lists it as the latest stable version, released on 1 October 2026 and accessible until 16 October 2027 at 15:00 UTC. Storefront and Admin requests use that version in the URL. The Customer Account API GraphQL URL is taken from `/.well-known/customer-account-api` and is accepted only when it uses API version `2026-10`. The path may be `/customer/api/2026-10/graphql` or `/{shopId}/account/customer/api/2026-10/graphql`.
 
-The proposed trade price is one catalogue-wide 10% adjustment on a single B2B market. Approved stylists are company contacts. The cart is updated with the customer access token and company location ID. Shopify calculates the price. A shared discount code is not the control. If Grow cannot administer companies through the API, staff create the company in Shopify admin. That limitation has to be recorded in Phase 1B before the storefront is built.
+Operation result types in `shared/shopify/types.ts` are written to match those documents. Generating types from an introspected schema needs a development-store token, so a codegen package is not installed.
 
-Customer login will be Shopify-hosted OAuth with `state` and PKCE. The callback path is `/account/callback`. CloudFront forwards only `code`, `state`, and `error`, and only on that path. Allowed methods are GET and HEAD. Tokens will be encrypted HttpOnly cookies. There is no local password database.
+`@nuxtjs/shopify` is not used. The browser never receives the private Storefront token, the Admin client secret, an Admin access token, or a customer access token.
 
-Cookie-authenticated browser mutations in Phase 4 use CSRF protection. Shopify webhooks are not CSRF flows. They are authenticated with the HMAC of the raw body, and handlers must be idempotent.
+## Responsibilities
 
-Public product HTML shows the retail price. Professional prices are requested on an uncached route after login.
+| API | Module | Credential | Use |
+| --- | --- | --- | --- |
+| Storefront | `server/services/shopify/storefront.ts` | `Shopify-Storefront-Private-Token` | Products, collections, baskets, buyer-context prices |
+| Customer Account | `server/services/shopify/customer-account.ts` | Public client ID and PKCE | Login, identity, refresh, logout |
+| Admin | `server/services/shopify/admin.ts` | Client credentials grant, then `X-Shopify-Access-Token` | Read-only company probe |
+
+Requests time out after 8 seconds. GraphQL and token errors keep the HTTP status and Shopify request ID. Response bodies from the token endpoint are not copied into errors. The client secret and access token are not logged. Messages that contain either value are redacted before they can be logged.
+
+## Admin access token
+
+The organisation-owned Dev Dashboard application has no long-lived Admin API token. `shared/shopify/admin-token.ts` posts `grant_type=client_credentials` with the client ID and client secret to `https://{storeDomain}/admin/oauth/access_token`. The scopes stay on the installed application: `read_products`, `read_inventory`, `read_customers`, and `read_companies`. They are not sent in the token request.
+
+The returned `expires_in` value, in seconds, sets the cache expiry. The cache is in memory for the current server process. A token is renewed when less than five minutes of its life remains. Concurrent callers share one token exchange. An Admin GraphQL response with HTTP 401 drops the cached token and retries the query once. A second 401 is returned as a failure. A token-endpoint failure keeps Shopify's error code and a redacted error description. It never includes the client secret or access token.
+
+## Development store setup
+
+Use a Shopify development store. Do not install the app on the production shop and do not buy a subscription as part of this spike.
+
+1. Create the development store and set a United Kingdom market so `@inContext(country: GB)` can return GBP. A store that answers in another currency fails the catalogue check.
+2. Add the Headless sales channel and create one storefront.
+3. Copy the private Storefront API token. Do not put the public token in this server. The private token needs to read products, inventory, and metafields, and to create carts.
+4. In the Customer Account API settings for the Headless storefront `ikona-website-dev`, copy the client ID. Use these public URLs exactly: callback `https://splashing-enforced-jittery.ngrok-free.dev/account/callback`, JavaScript origin `https://splashing-enforced-jittery.ngrok-free.dev`, logout `https://splashing-enforced-jittery.ngrok-free.dev/`. Use the Headless client, not an app client that does not receive a refresh token.
+5. In the Shopify Dev Dashboard, create an application owned by the IKONA Hair organisation. Release a version whose Admin API scopes are `read_products`, `read_inventory`, `read_customers`, and `read_companies`, then install that version on the IKONA Development store in the same organisation. Open the app, choose Settings, and copy the Client ID and the Client secret into separate environment variables. The Client secret is not the Client ID. If the secret is hidden, reveal it or rotate it, then copy the new value. Shopify does not show an Admin API access token for this application. The application exchanges the two credentials for a short-lived token. The company query is only a probe. This application does not call `companyCreate`.
+6. Generate the session key with `openssl rand -base64 32`. The value must be at least 32 characters. The application hashes it with SHA-256 and uses the digest as an AES-256-GCM key. It is not sent to Shopify.
+
+Local HTTPS uses mkcert. Run `npm run certs:local` once and allow the system trust prompt. The development server still binds to `https://localhost:3000`. ngrok forwards `https://splashing-enforced-jittery.ngrok-free.dev` to that address, and `NUXT_PUBLIC_SITE_URL` uses the ngrok origin so Shopify can call back. A free ngrok tunnel assigns a new hostname when it restarts; update the site URL and the Customer Account API URLs when that happens. The development store domain is `ikona-development.myshopify.com`.
+
+## Environment variables
+
+Names only. Values stay in the local environment or the Lambda secret parameters. None belong in git.
+
+```text
+NUXT_PUBLIC_SITE_URL=https://splashing-enforced-jittery.ngrok-free.dev
+NUXT_SHOPIFY_STORE_DOMAIN=ikona-development.myshopify.com
+NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN=
+NUXT_SHOPIFY_ADMIN_CLIENT_ID=
+NUXT_SHOPIFY_ADMIN_CLIENT_SECRET=
+NUXT_SHOPIFY_CUSTOMER_CLIENT_ID=
+NUXT_SHOPIFY_SESSION_KEY=
+NUXT_SHOPIFY_PRODUCT_HANDLE=
+NUXT_SHOPIFY_COLLECTION_HANDLE=
+NUXT_SHOPIFY_METAFIELD_IDENTIFIERS=namespace.key
+NUXT_SHOPIFY_VARIANT_ID=
+NUXT_SHOPIFY_LIVE_WRITE=
+```
+
+The domain must be a `*.myshopify.com` hostname. `LIVE_WRITE` is required before the validator creates, updates, or removes a basket. Leave it unset until that write is intended.
+
+`npm run validate:shopify` runs `node --env-file-if-exists=.env scripts/validate-shopify.ts`. Node fills only the names that are absent from the process, so a variable already set by CircleCI or AWS takes precedence over `.env`. No dotenv package is involved. The command refuses a domain other than `ikona-development.myshopify.com`. It prints a readiness report and exits 2 until every check has passed. A missing credential does not call Shopify. A missing product or collection handle is reported as outstanding configuration, separately from an authentication failure. An injected test client is labelled `injected-client` and cannot mark the report complete.
+
+## Catalogue
+
+`PRODUCT_BY_HANDLE` and `COLLECTION_BY_HANDLE` request the product, its variants, shade and length options, metafields, GBP prices, `availableForSale`, `quantityAvailable`, and images. A Colour option is read as the shade. Shopify remains the source. The mapper does not invent a price, a shade code, or a stock count. A variant page that is truncated at 100 is a failed check, not a complete catalogue. Missing photography is reported as outstanding content, separately from an API failure.
+
+`npm run shopify:catalogue:plan` reads the IKONA development store and writes a gitignored plan. It does not change Shopify. `npm run shopify:catalogue:apply -- --confirm` applies that unchanged plan and is not part of a normal check. `npm run shopify:imagery:plan` and `npm run shopify:imagery:apply -- --confirm` add development imagery and publish the managed catalogue to Ikona Development Headless only. The catalogue files in `config/catalogue/` contain no credentials. A development-store catalogue is not proof of Shopify Grow.
+
+## Basket
+
+The Storefront cart mutations create a cart, add a variant, change the quantity, remove the line, and read `cost.subtotalAmount`, `cost.totalAmount`, and `checkoutUrl`. A line that is not for sale, a user error, or a checkout URL that is not `https` marks the basket unavailable. Checkout URLs are not cached. Card data is not collected.
+
+## Customer authentication
+
+`GET /account/login` discovers the OpenID endpoints, stores `state` and an encrypted PKCE verifier in HttpOnly cookies, and redirects to Shopify. The callback is `GET /account/callback`. It allows only `code`, `state`, and `error`, checks `state` with a hash comparison, exchanges the code with the verifier, and checks the nonce in the ID token. The ID token signature is not verified in this spike; the customer ID comes from the Customer Account API, not from unverified token claims.
+
+Tokens are encrypted into `ikona_session`, `ikona_refresh`, `ikona_id_token`, and `ikona_customer`. Those names already force `private, no-store`. `GET /account/session` refreshes an expired access token when a refresh token exists. A Headless client receives that refresh token. An app client does not, and the session route then asks the browser to sign in again. `GET /account/logout` clears the cookies and redirects to Shopify's end-session endpoint. The logout URL contains `id_token_hint` because Shopify requires it. Do not log that URL.
+
+API Gateway HTTP APIs reject a request when the request line and headers together exceed 10 KB. Session cookies must fit in 8 KB so the remaining headers have room. A session that does not fit is discarded. No real login has been completed, so the live cookie size has not been measured.
+
+## Trade pricing
+
+Public pages show the retail price. `priceForAudience` returns a professional amount only when the audience is an approved company location and Shopify supplied that amount. It does not multiply the retail price by 0.9. A retail customer cannot opt into the professional amount. `classifyCache` marks trade responses `private, no-store`. Forgetting that flag is treated as a failed isolation check.
+
+The proposed control is one B2B market catalogue with a 10% adjustment, using the cart buyer identity (`customerAccessToken` and `companyLocationId`). A shared discount code is not the control. The fallback is an automatic discount for an approved customer segment, applied by Shopify at cart and checkout rather than as the product price. Neither approach has been executed.
+
+A development store cannot prove Shopify Payments, buyer-contextual checkout on the paid Grow plan, or `companyCreate` on a production Grow shop. `companyCreate` remains an admin task if the production plan cannot call it. Grow is still the proposed plan, not a confirmed one.

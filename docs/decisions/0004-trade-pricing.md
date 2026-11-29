@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted as the approach to validate in Phase 1B. Not yet proven.
+Accepted as the approach to validate. The Phase 1B client refuses a professional price that Shopify did not return for an approved company location. No development-store or Grow checkout has been observed, so the approach is not yet proven.
 
 ## Context
 

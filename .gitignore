@@ -8,12 +8,17 @@ dist/
 .cache/
 *.tsbuildinfo
 
+# Generated catalogue plan
+.catalogue/
+
 # Local environment and credentials
 .env
 .env.*
 !.env.example
+.certs/
 *.pem
 *.key
+*.crt
 *.p12
 *.pfx
 credentials

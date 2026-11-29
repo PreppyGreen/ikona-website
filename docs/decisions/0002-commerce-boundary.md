@@ -20,7 +20,7 @@ Shopify remains the system of record. This application will use direct typed Gra
 
 ## Consequences
 
-No card data, no local price overrides, and no second product database. Phase 1 does not install a Shopify client. Phase 1B must show that trade pricing works on the production plan, not only on a development store.
+No card data, no local price overrides, and no second product database. Phase 1B adds direct server-side GraphQL for API `2026-10` and does not install `@nuxtjs/shopify`. Trade pricing on the production plan is still unproven: the development-store credentials required to run the spike were not available.
 
 ## Dependencies
 

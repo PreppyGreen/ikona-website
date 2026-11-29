@@ -13,7 +13,7 @@ npm run invoke:lambda
 npm run validate:infra
 ```
 
-`npm run test` covers cache isolation, nonce handling, origin-secret rotation, log redaction, the provisional palette, and the CloudFront template paths. `npm run test:e2e` opens the draft homepage, uses the skip link, and opens the mobile menu. `npm run invoke:lambda` calls the built handler with an API Gateway payload 2.0 event.
+`npm run test` covers cache isolation, nonce handling, origin-secret rotation, log redaction, the provisional palette, the CloudFront template paths, and the Phase 1B Shopify client. Those Shopify tests use fixtures and an injected HTTP client. They are not live development-store results. `npm run validate:shopify` loads `.env` with Node's `--env-file-if-exists` and does not replace variables already present in the process. It is the live development-store check and exits 2 when credentials are absent or a check has not passed. `npm run test:e2e` opens the draft homepage on `http://127.0.0.1:3001`, uses the skip link, and opens the mobile menu. That server has HTTPS turned off so the test does not depend on the local mkcert certificate. Shopify login uses `https://splashing-enforced-jittery.ngrok-free.dev`, the ngrok tunnel in front of the local HTTPS server. `npm run invoke:lambda` calls the built handler with an API Gateway payload 2.0 event.
 
 The infrastructure command lints all three templates. It does not deploy them.
 

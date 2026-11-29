@@ -5,10 +5,22 @@ import { readFileSync } from 'node:fs'
 
 describe('logging and health', () => {
   it('redacts secrets and leaves ordinary fields', () => {
-    expect(redact({ path: '/api/health', originSecret: 'hidden', cookie: 'a=b' })).toEqual({
+    expect(redact({
+      path: '/api/health',
+      originSecret: 'hidden',
+      cookie: 'a=b',
+      codeVerifier: 'verifier',
+      emailAddress: 'person@example.com',
+      clientSecret: 'hidden-client-secret',
+      accessToken: 'hidden-access-token',
+    })).toEqual({
       path: '/api/health',
       originSecret: '[redacted]',
       cookie: '[redacted]',
+      codeVerifier: '[redacted]',
+      emailAddress: '[redacted]',
+      clientSecret: '[redacted]',
+      accessToken: '[redacted]',
     })
   })
 

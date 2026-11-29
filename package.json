@@ -6,7 +6,8 @@
     "node": ">=24.11 <25"
   },
   "scripts": {
-    "dev": "nuxt dev",
+    "dev": "node scripts/dev.mjs",
+    "certs:local": "mkdir -p .certs && mkcert -install && mkcert -key-file .certs/localhost-key.pem -cert-file .certs/localhost.pem localhost",
     "build": "nuxt build",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
@@ -14,6 +15,11 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "invoke:lambda": "node scripts/invoke-lambda.mjs",
+    "validate:shopify": "node --env-file-if-exists=.env scripts/validate-shopify.ts",
+    "shopify:catalogue:plan": "node --env-file-if-exists=.env scripts/provision-shopify-catalogue.ts plan",
+    "shopify:catalogue:apply": "node --env-file-if-exists=.env scripts/provision-shopify-catalogue.ts apply",
+    "shopify:imagery:plan": "node --env-file-if-exists=.env scripts/provision-shopify-imagery.ts plan",
+    "shopify:imagery:apply": "node --env-file-if-exists=.env scripts/provision-shopify-imagery.ts apply",
     "validate:infra": "sam validate --lint --template infrastructure/templates/website.yaml && sam validate --lint --template infrastructure/templates/certificate.yaml && sam validate --lint --template infrastructure/templates/cloudfront-alarms.yaml"
   },
   "dependencies": {

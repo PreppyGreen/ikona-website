@@ -1,0 +1,203 @@
+const MONEY = `
+  fragment MoneyFields on MoneyV2 {
+    amount
+    currencyCode
+  }
+`
+
+const CART = `
+  fragment CartFields on Cart {
+    id
+    checkoutUrl
+    totalQuantity
+    cost {
+      subtotalAmount { ...MoneyFields }
+      totalAmount { ...MoneyFields }
+    }
+    lines(first: 50) {
+      nodes {
+        id
+        quantity
+        cost { totalAmount { ...MoneyFields } }
+        merchandise {
+          ... on ProductVariant {
+            id
+            availableForSale
+          }
+        }
+      }
+    }
+  }
+  ${MONEY}
+`
+
+export const PRODUCT_BY_HANDLE = `
+  query ProductByHandle($handle: String!, $identifiers: [HasMetafieldsIdentifier!]!)
+    @inContext(country: GB, language: EN) {
+    product(handle: $handle) {
+      id
+      title
+      handle
+      description
+      featuredImage { url altText width height }
+      options { name values }
+      priceRange { minVariantPrice { ...MoneyFields } }
+      metafields(identifiers: $identifiers) { namespace key value type }
+      variants(first: 100) {
+        pageInfo { hasNextPage }
+        nodes {
+          id
+          title
+          sku
+          availableForSale
+          quantityAvailable
+          selectedOptions { name value }
+          price { ...MoneyFields }
+          image { url altText width height }
+        }
+      }
+    }
+  }
+  ${MONEY}
+`
+
+export const PRODUCT_PRICE_FOR_BUYER = `
+  query ProductPriceForBuyer($handle: String!, $customerAccessToken: String!, $companyLocationId: ID!)
+    @inContext(country: GB, language: EN, buyer: { customerAccessToken: $customerAccessToken, companyLocationId: $companyLocationId }) {
+    product(handle: $handle) {
+      id
+      handle
+      priceRange { minVariantPrice { ...MoneyFields } }
+      variants(first: 100) {
+        nodes { id price { ...MoneyFields } }
+      }
+    }
+  }
+  ${MONEY}
+`
+
+export const COLLECTION_BY_HANDLE = `
+  query CollectionByHandle($handle: String!) @inContext(country: GB, language: EN) {
+    collection(handle: $handle) {
+      id
+      title
+      handle
+      description
+      image { url altText }
+      products(first: 50) {
+        pageInfo { hasNextPage }
+        nodes {
+          id
+          handle
+          title
+          featuredImage { url altText }
+          priceRange { minVariantPrice { ...MoneyFields } }
+        }
+      }
+    }
+  }
+  ${MONEY}
+`
+
+export const CART_CREATE = `
+  mutation CartCreate($input: CartInput!) {
+    cartCreate(input: $input) {
+      cart { ...CartFields }
+      userErrors { field message code }
+    }
+  }
+  ${CART}
+`
+
+export const CART_LINES_ADD = `
+  mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {
+    cartLinesAdd(cartId: $cartId, lines: $lines) {
+      cart { ...CartFields }
+      userErrors { field message code }
+    }
+  }
+  ${CART}
+`
+
+export const CART_LINES_UPDATE = `
+  mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+    cartLinesUpdate(cartId: $cartId, lines: $lines) {
+      cart { ...CartFields }
+      userErrors { field message code }
+    }
+  }
+  ${CART}
+`
+
+export const CART_LINES_REMOVE = `
+  mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
+    cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
+      cart { ...CartFields }
+      userErrors { field message code }
+    }
+  }
+  ${CART}
+`
+
+export const CART_QUERY = `
+  query CartQuery($cartId: ID!) {
+    cart(id: $cartId) { ...CartFields }
+  }
+  ${CART}
+`
+
+export const CART_BUYER_IDENTITY = `
+  mutation CartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+      cart { ...CartFields }
+      userErrors { field message code }
+    }
+  }
+  ${CART}
+`
+
+export const CUSTOMER_IDENTITY = `
+  query CustomerIdentity {
+    customer {
+      id
+      emailAddress { emailAddress }
+    }
+  }
+`
+
+export const STOREFRONT_SHOP = `
+  query StorefrontShop @inContext(country: GB, language: EN) {
+    shop {
+      paymentSettings { currencyCode }
+    }
+    localization {
+      country { isoCode currency { isoCode } }
+      availableCountries { isoCode }
+    }
+  }
+`
+
+export const ADMIN_SHOP = `
+  query AdminShop {
+    shop { currencyCode }
+  }
+`
+
+export const ADMIN_SCOPES = `
+  query AdminAccessScopes {
+    currentAppInstallation {
+      accessScopes { handle }
+    }
+  }
+`
+
+export const COMPANY_PROBE = `
+  query CompanyAdministrationProbe {
+    companies(first: 10) {
+      nodes {
+        id
+        locations(first: 10) { nodes { id } }
+      }
+    }
+  }
+`

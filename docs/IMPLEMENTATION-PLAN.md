@@ -8,7 +8,7 @@ Documentation, Cursor rules, Nuxt 4.7 shell, design tokens, health endpoint, cac
 
 ## Phase 1B
 
-A development-store spike, before catalogue pages are built. Record Storefront authentication, product and variant reads, basket changes, the hosted checkout URL, Customer Account authentication, professional identification, Shopify-enforced 10% trade pricing, retail pricing, and whether company administration works on Shopify Grow. A development store result is not proof of the production subscription. Do not connect the production store for this spike.
+The server-side client, OAuth routes, cache isolation, and `npm run validate:shopify` are in place. The command loads `.env` without overriding variables already in the process. A read-only call to the IKONA development store accepted the Storefront token, confirmed GBP for GB, and accepted Customer Account API discovery. Admin client-credentials authentication has not succeeded, so company and scope checks have not run. No product, collection, basket, login, or trade-price check has been completed. Mocked responses are not recorded as live results. A development store result is not proof of Shopify Grow. Do not connect the production store for this spike.
 
 ## Phase 2
 

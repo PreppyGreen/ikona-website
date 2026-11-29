@@ -1,0 +1,356 @@
+{
+  "provisional": true,
+  "source": "Original development placeholder created for the IKONA development store. Not a commercial colour reference.",
+  "products": [
+    {
+      "handle": "genius-weft",
+      "images": [
+        {
+          "role": "primary",
+          "file": "genius-weft-primary.jpg",
+          "alt": "Development placeholder. IKONA Genius Weft hair extensions, showing the stitched weft. Not a commercial colour reference."
+        },
+        {
+          "role": "application",
+          "file": "genius-weft-application.jpg",
+          "alt": "Development placeholder. Close-up of a Genius Weft weft track. Not a commercial colour reference."
+        },
+        {
+          "role": "texture",
+          "file": "genius-weft-texture.jpg",
+          "alt": "Development placeholder. Genius Weft hair texture. Not a commercial colour reference."
+        }
+      ],
+      "detachAlts": [
+        "",
+        "Development placeholder. All IKONA hair-extension application methods. Not a commercial colour reference."
+      ]
+    },
+    {
+      "handle": "nano-extensions",
+      "images": [
+        {
+          "role": "primary",
+          "file": "nano-extensions-primary.jpg",
+          "alt": "Development placeholder. IKONA Nanos hair extensions, showing nano rings. Not a commercial colour reference."
+        },
+        {
+          "role": "application",
+          "file": "nano-extensions-application.jpg",
+          "alt": "Development placeholder. Close-up of a nano ring. Not a commercial colour reference."
+        },
+        {
+          "role": "texture",
+          "file": "nano-extensions-texture.jpg",
+          "alt": "Development placeholder. Nanos hair texture. Not a commercial colour reference."
+        }
+      ]
+    },
+    {
+      "handle": "invisi-tapes",
+      "images": [
+        {
+          "role": "primary",
+          "file": "invisi-tapes-primary.jpg",
+          "alt": "Development placeholder. IKONA Invisi Tapes hair extensions, showing tape tabs. Not a commercial colour reference."
+        },
+        {
+          "role": "application",
+          "file": "invisi-tapes-application.jpg",
+          "alt": "Development placeholder. Close-up of an Invisi Tape tab. Not a commercial colour reference."
+        },
+        {
+          "role": "texture",
+          "file": "invisi-tapes-texture.jpg",
+          "alt": "Development placeholder. Invisi Tapes hair texture. Not a commercial colour reference."
+        }
+      ]
+    }
+  ],
+  "shades": [
+    {
+      "handle": "shade-001",
+      "name": "Espresso",
+      "file": "shade-001.jpg",
+      "alt": "Development swatch for Espresso. Provisional colour only, not a commercial colour reference."
+    },
+    {
+      "handle": "shade-002",
+      "name": "Dark Chocolate",
+      "file": "shade-002.jpg",
+      "alt": "Development swatch for Dark Chocolate. Provisional colour only, not a commercial colour reference."
+    },
+    {
+      "handle": "shade-003",
+      "name": "Chestnut",
+      "file": "shade-003.jpg",
+      "alt": "Development swatch for Chestnut. Provisional colour only, not a commercial colour reference."
+    },
+    {
+      "handle": "shade-004",
+      "name": "Caramel",
+      "file": "shade-004.jpg",
+      "alt": "Development swatch for Caramel. Provisional colour only, not a commercial colour reference."
+    },
+    {
+      "handle": "shade-005",
+      "name": "Honey Blonde",
+      "file": "shade-005.jpg",
+      "alt": "Development swatch for Honey Blonde. Provisional colour only, not a commercial colour reference."
+    },
+    {
+      "handle": "shade-006",
+      "name": "Champagne Blonde",
+      "file": "shade-006.jpg",
+      "alt": "Development swatch for Champagne Blonde. Provisional colour only, not a commercial colour reference."
+    }
+  ],
+  "collections": [
+    {
+      "handle": "hair-extensions",
+      "file": "hair-extensions-collection.jpg",
+      "alt": "Development placeholder. All IKONA hair-extension application methods. Not a commercial colour reference.",
+      "reuseProductHandle": null,
+      "reuseRole": null
+    },
+    {
+      "handle": "genius-wefts",
+      "file": null,
+      "alt": "Development placeholder. IKONA Genius Wefts collection. Not a commercial colour reference.",
+      "reuseProductHandle": "genius-weft",
+      "reuseRole": "primary"
+    },
+    {
+      "handle": "nano-extensions",
+      "file": null,
+      "alt": "Development placeholder. IKONA Nano Extensions collection. Not a commercial colour reference.",
+      "reuseProductHandle": "nano-extensions",
+      "reuseRole": "primary"
+    },
+    {
+      "handle": "invisi-tapes",
+      "file": null,
+      "alt": "Development placeholder. IKONA Invisi Tapes collection. Not a commercial colour reference.",
+      "reuseProductHandle": "invisi-tapes",
+      "reuseRole": "primary"
+    }
+  ],
+  "variantImages": [
+    {
+      "productHandle": "genius-weft",
+      "shadeHandle": "shade-001",
+      "shadeName": "Espresso",
+      "file": "genius-weft-shade-001.jpg",
+      "alt": "Development placeholder. IKONA Genius Weft in Espresso. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-GW-20-001",
+        "IK-GW-22-001",
+        "IK-GW-24-001"
+      ]
+    },
+    {
+      "productHandle": "genius-weft",
+      "shadeHandle": "shade-002",
+      "shadeName": "Dark Chocolate",
+      "file": "genius-weft-shade-002.jpg",
+      "alt": "Development placeholder. IKONA Genius Weft in Dark Chocolate. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-GW-20-002",
+        "IK-GW-22-002",
+        "IK-GW-24-002"
+      ]
+    },
+    {
+      "productHandle": "genius-weft",
+      "shadeHandle": "shade-003",
+      "shadeName": "Chestnut",
+      "file": "genius-weft-shade-003.jpg",
+      "alt": "Development placeholder. IKONA Genius Weft in Chestnut. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-GW-20-003",
+        "IK-GW-22-003",
+        "IK-GW-24-003"
+      ]
+    },
+    {
+      "productHandle": "genius-weft",
+      "shadeHandle": "shade-004",
+      "shadeName": "Caramel",
+      "file": "genius-weft-shade-004.jpg",
+      "alt": "Development placeholder. IKONA Genius Weft in Caramel. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-GW-20-004",
+        "IK-GW-22-004",
+        "IK-GW-24-004"
+      ]
+    },
+    {
+      "productHandle": "genius-weft",
+      "shadeHandle": "shade-005",
+      "shadeName": "Honey Blonde",
+      "file": "genius-weft-shade-005.jpg",
+      "alt": "Development placeholder. IKONA Genius Weft in Honey Blonde. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-GW-20-005",
+        "IK-GW-22-005",
+        "IK-GW-24-005"
+      ]
+    },
+    {
+      "productHandle": "genius-weft",
+      "shadeHandle": "shade-006",
+      "shadeName": "Champagne Blonde",
+      "file": "genius-weft-shade-006.jpg",
+      "alt": "Development placeholder. IKONA Genius Weft in Champagne Blonde. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-GW-20-006",
+        "IK-GW-22-006",
+        "IK-GW-24-006"
+      ]
+    },
+    {
+      "productHandle": "nano-extensions",
+      "shadeHandle": "shade-001",
+      "shadeName": "Espresso",
+      "file": "nano-extensions-shade-001.jpg",
+      "alt": "Development placeholder. IKONA Nanos in Espresso. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-NA-20-001",
+        "IK-NA-22-001",
+        "IK-NA-24-001"
+      ]
+    },
+    {
+      "productHandle": "nano-extensions",
+      "shadeHandle": "shade-002",
+      "shadeName": "Dark Chocolate",
+      "file": "nano-extensions-shade-002.jpg",
+      "alt": "Development placeholder. IKONA Nanos in Dark Chocolate. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-NA-20-002",
+        "IK-NA-22-002",
+        "IK-NA-24-002"
+      ]
+    },
+    {
+      "productHandle": "nano-extensions",
+      "shadeHandle": "shade-003",
+      "shadeName": "Chestnut",
+      "file": "nano-extensions-shade-003.jpg",
+      "alt": "Development placeholder. IKONA Nanos in Chestnut. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-NA-20-003",
+        "IK-NA-22-003",
+        "IK-NA-24-003"
+      ]
+    },
+    {
+      "productHandle": "nano-extensions",
+      "shadeHandle": "shade-004",
+      "shadeName": "Caramel",
+      "file": "nano-extensions-shade-004.jpg",
+      "alt": "Development placeholder. IKONA Nanos in Caramel. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-NA-20-004",
+        "IK-NA-22-004",
+        "IK-NA-24-004"
+      ]
+    },
+    {
+      "productHandle": "nano-extensions",
+      "shadeHandle": "shade-005",
+      "shadeName": "Honey Blonde",
+      "file": "nano-extensions-shade-005.jpg",
+      "alt": "Development placeholder. IKONA Nanos in Honey Blonde. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-NA-20-005",
+        "IK-NA-22-005",
+        "IK-NA-24-005"
+      ]
+    },
+    {
+      "productHandle": "nano-extensions",
+      "shadeHandle": "shade-006",
+      "shadeName": "Champagne Blonde",
+      "file": "nano-extensions-shade-006.jpg",
+      "alt": "Development placeholder. IKONA Nanos in Champagne Blonde. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-NA-20-006",
+        "IK-NA-22-006",
+        "IK-NA-24-006"
+      ]
+    },
+    {
+      "productHandle": "invisi-tapes",
+      "shadeHandle": "shade-001",
+      "shadeName": "Espresso",
+      "file": "invisi-tapes-shade-001.jpg",
+      "alt": "Development placeholder. IKONA Invisi Tapes in Espresso. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-IT-20-001",
+        "IK-IT-22-001",
+        "IK-IT-24-001"
+      ]
+    },
+    {
+      "productHandle": "invisi-tapes",
+      "shadeHandle": "shade-002",
+      "shadeName": "Dark Chocolate",
+      "file": "invisi-tapes-shade-002.jpg",
+      "alt": "Development placeholder. IKONA Invisi Tapes in Dark Chocolate. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-IT-20-002",
+        "IK-IT-22-002",
+        "IK-IT-24-002"
+      ]
+    },
+    {
+      "productHandle": "invisi-tapes",
+      "shadeHandle": "shade-003",
+      "shadeName": "Chestnut",
+      "file": "invisi-tapes-shade-003.jpg",
+      "alt": "Development placeholder. IKONA Invisi Tapes in Chestnut. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-IT-20-003",
+        "IK-IT-22-003",
+        "IK-IT-24-003"
+      ]
+    },
+    {
+      "productHandle": "invisi-tapes",
+      "shadeHandle": "shade-004",
+      "shadeName": "Caramel",
+      "file": "invisi-tapes-shade-004.jpg",
+      "alt": "Development placeholder. IKONA Invisi Tapes in Caramel. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-IT-20-004",
+        "IK-IT-22-004",
+        "IK-IT-24-004"
+      ]
+    },
+    {
+      "productHandle": "invisi-tapes",
+      "shadeHandle": "shade-005",
+      "shadeName": "Honey Blonde",
+      "file": "invisi-tapes-shade-005.jpg",
+      "alt": "Development placeholder. IKONA Invisi Tapes in Honey Blonde. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-IT-20-005",
+        "IK-IT-22-005",
+        "IK-IT-24-005"
+      ]
+    },
+    {
+      "productHandle": "invisi-tapes",
+      "shadeHandle": "shade-006",
+      "shadeName": "Champagne Blonde",
+      "file": "invisi-tapes-shade-006.jpg",
+      "alt": "Development placeholder. IKONA Invisi Tapes in Champagne Blonde. Provisional shade, not a commercial colour reference.",
+      "skus": [
+        "IK-IT-20-006",
+        "IK-IT-22-006",
+        "IK-IT-24-006"
+      ]
+    }
+  ]
+}

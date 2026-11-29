@@ -15,7 +15,7 @@ The certificate and the CloudFront alarms are separate stacks in `us-east-1`. Th
 
 Public pages are anonymous. Account, basket, search, preview, and `/api` responses are `private, no-store`. A content-security-policy nonce makes a response uncacheable, because a shared CloudFront object would publish that nonce. Hashed assets do not need a nonce and can be cached for a year.
 
-Shopify is reached only from server services, which are not part of Phase 1. Customer tokens stay in encrypted HttpOnly cookies when accounts are added. Checkout is Shopify-hosted.
+Shopify is reached only from `server/services/shopify`. Storefront, Customer Account, and Admin calls are separate modules. The pinned API version is `2026-10`. Customer tokens are encrypted into HttpOnly cookies. Checkout is the Shopify `checkoutUrl`. Phase 1B does not call a shop until development-store credentials are supplied, and a development store does not prove the Grow subscription.
 
 Nuxt Content and Nuxt Studio are the approved editorial tools. They are not installed yet. Storyblok is deferred. DynamoDB is not part of this system. The signup newsletter table is an existing system and is left alone.
 
