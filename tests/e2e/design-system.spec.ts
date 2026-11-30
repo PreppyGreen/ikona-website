@@ -4,7 +4,7 @@ test('development design system can be reviewed without leaving the draft shop',
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    if (message.type() === 'error' && !message.text().includes('/__devtools/embedded.js')) {
       errors.push(message.text())
     }
   })
@@ -34,7 +34,8 @@ test('development design system can be reviewed without leaving the draft shop',
     transform: 'none',
   })
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
-  await expect(page.locator('a[href="/shop"]')).toHaveCount(0)
+  await expect(page.locator('.ikona-header a[href="/shop"]')).toHaveCount(2)
+  await expect(page.locator('article a[href="/shop"]')).toHaveCount(0)
 
   await page.setViewportSize({ width: 1280, height: 900 })
   const desktopHero = page.locator('[data-hero="desktop"] .ikona-hero')

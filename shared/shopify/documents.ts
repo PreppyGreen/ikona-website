@@ -111,6 +111,38 @@ export const PRODUCT_PRICE_FOR_BUYER = `
   ${MONEY}
 `
 
+export const RETAIL_COLLECTION_BY_HANDLE = `
+  query RetailCollectionByHandle($handle: String!) @inContext(country: GB, language: EN) {
+    collection(handle: $handle) {
+      id
+      title
+      handle
+      description
+      products(first: 12) {
+        pageInfo { hasNextPage }
+        nodes {
+          id
+          handle
+          title
+          description
+          options { name values }
+          metafield(namespace: "custom", key: "hair_weight") { value type }
+          variants(first: 100) {
+            pageInfo { hasNextPage }
+            nodes {
+              id
+              availableForSale
+              selectedOptions { name value }
+              price { ...MoneyFields }
+            }
+          }
+        }
+      }
+    }
+  }
+  ${MONEY}
+`
+
 export const COLLECTION_BY_HANDLE = `
   query CollectionByHandle($handle: String!) @inContext(country: GB, language: EN) {
     collection(handle: $handle) {

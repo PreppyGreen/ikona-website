@@ -42,9 +42,9 @@ export const homepage = {
 } as const
 
 export const homepageCollections = [
-  { id: 'genius-wefts', title: 'Genius Wefts', detail: 'Beautiful length. Statement volume.' },
-  { id: 'nanos', title: 'Nanos', detail: 'A discreet approach to transformation.' },
-  { id: 'invisi-tapes', title: 'Invisi Tapes', detail: 'Understated beauty. Effortless style.' },
+  { id: 'genius-wefts', title: 'Genius Wefts', detail: 'Beautiful length. Statement volume.', href: '/collections/genius-wefts' },
+  { id: 'nanos', title: 'Nanos', detail: 'A discreet approach to transformation.', href: '/collections/nano-extensions' },
+  { id: 'invisi-tapes', title: 'Invisi Tapes', detail: 'Understated beauty. Effortless style.', href: '/collections/invisi-tapes' },
 ] as const
 
 export const homepageDifferences = [

@@ -1,6 +1,6 @@
 # Implementation plan
 
-Phase 2B is complete. The homepage design is frozen. Phase 3 is amended below and is not approved. Phase 3A has not started. Each later milestone starts only after the one before it is approved.
+Phase 2B is complete. The homepage design is frozen. Phase 3A has had its final visual polish. The refined direction is approved in principle. Final screenshots are in `docs/design/review/phase-3a-final/`. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Await explicit sign-off before Phase 3B. Do not start 3C or 3D until the preceding milestone is approved.
 
 ## Phase 1
 
@@ -22,7 +22,7 @@ Development-store professional pricing was also exercised on 29 November 2026: c
 
 ## Phase 2
 
-Phase 2A is the design system. Phase 2B is complete. It freezes the homepage and the shared header and footer. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references for 320, 390, 768 and 1440 pixels. They stay in place. A later visual change needs a new approval before those files are replaced. The official commercial photography, verified shade names, legal pages, and newsletter integration are still outstanding. Shop, product, journal, basket, and account routes stay unpublished.
+Phase 2A is the design system. Phase 2B is complete. It freezes the homepage and the shared header and footer. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references for 320, 390, 768 and 1440 pixels. They stay in place. A later visual change needs a new approval before those files are replaced. The official commercial photography, verified shade names, legal pages, and newsletter integration are still outstanding. Product, journal, basket, and account routes stay unpublished. Shop and collection routes are implemented in Phase 3A and are awaiting visual approval.
 
 Phase 2B does not launch the site. It does not deploy, change AWS, or change Shopify.
 
@@ -34,11 +34,11 @@ Technical acceptance, 30 November 2026:
 - Header utility icons are 30 pixels inside 44 pixel buttons. Primary actions and the focused skip link meet 44 pixels. Desktop navigation labels are 44 pixels high. The shortest label, Shop, is narrower than 44 pixels and remains as approved.
 - Hover is limited to a fine pointer: navigation underline, champagne button lightening, collection image scale, and footer social fill.
 - Every homepage image has width and height. The hero uses `picture` and `fetchpriority="high"`. Shade images are WebP with `srcset` and `sizes`. Later images are lazy. Display ratios are reserved, so the layout does not wait on the file.
-- Public HTML does not link to `/shop`, `/journal`, `/account`, or `/basket`.
+- On 30 November 2026, public HTML did not link to `/shop`, `/journal`, `/account`, or `/basket`. Phase 3A later added links to `/shop` and the published collection routes. Journal, account, and basket stay unpublished.
 
 ## Phase 3
 
-Amended commerce plan, awaiting approval. Do not start Phase 3A until it is explicitly approved. Do not start 3B, 3C, or 3D until the preceding milestone is approved. Do not deploy, change AWS, or change production Shopify.
+Phase 3A is implemented against the development store and is awaiting visual approval. Do not start 3B, 3C, or 3D until the preceding milestone is approved. Do not deploy, change AWS, or change production Shopify.
 
 The homepage visual design stays frozen. Shop and collection links may be added to the existing header and homepage cards once those routes exist. Layout, photography, colour, and typography on the homepage stay as approved.
 
@@ -48,7 +48,7 @@ A missing Shopify record and a Shopify API failure are different outcomes. A han
 
 ### Phase 3A — Shop and collection pages
 
-For approval. This milestone publishes the retail catalogue listing only.
+The first implementation was visually reviewed. Its direction is accepted. The refinements are implemented and the new screenshots are in `docs/design/review/phase-3a-refinement/`. The earlier images in `docs/design/review/phase-3a/` are kept. This milestone publishes the retail catalogue listing only. Phase 3B has not started.
 
 #### Routes
 
@@ -62,7 +62,7 @@ For approval. This milestone publishes the retail catalogue listing only.
 
 The first implementation reads these handles from the Storefront API before the routes are published. The read-only catalogue plan already found them present. A later read that does not find a handle omits that route.
 
-Product URLs are `/products/genius-weft`, `/products/nano-extensions`, and `/products/invisi-tapes`. Phase 3A links to them. Phase 3B publishes the pages. Until 3B is approved those links fail closed, so 3A is not a finished shopping journey on its own.
+Product URLs will be `/products/genius-weft`, `/products/nano-extensions`, and `/products/invisi-tapes`. Phase 3A does not link to them. View product is a button that opens a dialog, using the same fail-closed pattern as the other unpublished destinations. Phase 3B publishes the pages. 3A is not a finished shopping journey on its own.
 
 #### Canonical URLs
 
@@ -81,21 +81,21 @@ Shared chrome stays the frozen header and footer. Pages use `ikona-container`, i
 `/shop`, desktop and mobile:
 
 - Eyebrow “The collection”.
-- H1 “Shop”.
-- One short introduction in the reading width. It uses the existing homepage collection tone and adds no sourcing, longevity, or delivery claim.
-- Three editorial collection cards, the same photography and titles as the homepage: Genius Wefts, Nanos, Invisi Tapes. Each card links to its method collection.
-- One text link, “Shop all hair extensions”, to `/collections/hair-extensions`.
-- Below 48rem the cards are the homepage row. From 48rem they are three columns.
+- H1 “Discover your perfect extensions”. The page is an entrance, not a second catalogue and not a copy of the homepage card row.
+- Introduction: “Three signature extension methods. Beautiful length, effortless volume and a look that's unmistakably yours.”
+- A burgundy “Shop all extensions” button to `/collections/hair-extensions`.
+- Three method bands. Each uses the homepage photograph, the approved one-line introduction, and a text link. The photograph is also a link to that collection. There is no “Method” eyebrow. From 48rem the photograph and text sit side by side and alternate. Below 48rem they stack. Photographs keep a 4:5 frame. Their width is capped at 27.2rem so the desktop height stays about 544 pixels without a fixed-height crop.
 
 `/collections/hair-extensions`:
 
-- Eyebrow “Shop”.
-- H1 from the Shopify collection title, with the editorial fallback “All hair extensions”.
-- A short introduction, then three product cards.
-- One column below 48rem, two from 48rem, three from 64rem.
+- Eyebrow “Shop”, with a small breadcrumb.
+- H1 “All hair extensions”. The approved customer-facing name is used. The Shopify collection title stays in the data.
+- Introduction: “Discover the IKONA collection. Three signature extension methods, each designed to bring beautiful length, volume and effortless confidence.” The development store’s Genius Wefts collection description is the placeholder “Genius weft collection description”, so it is not shown as the introduction.
+- Three product cards in the homepage method order.
+- One column below 48rem, two columns from 48rem, and three columns from 64rem. Card titles, descriptions, prices and actions share a consistent row height.
 - No filter bar, sort control, or pagination. The card data can later accept a shade or length constraint without adding that interface now.
 
-Each method collection uses the same product card and a method-specific H1 and introduction. It renders the one product Shopify returns for that handle. It does not repeat the other two products.
+A method collection with one product uses an editorial introduction and a 4:5 photograph beside the product details from 48rem. The same 27.2rem width cap keeps it from becoming a full-width banner. Below 48rem the photograph stacks above the details. The product heading uses the H2 size. The collection introduction is not repeated in the product details when it is the same sentence. If Shopify later returns more than one product, that page uses the same grid as the all-extensions collection.
 
 #### Product card
 
@@ -106,25 +106,31 @@ Each card contains:
 - The existing development lifestyle photograph at 4:5, with square corners. Alternative text keeps the provisional wording. A missing photograph uses the design-system empty frame, “Photograph to be supplied”.
 - Product name from Shopify.
 - Short description. Use the Shopify description when it exists. Until then, the method collections may reuse the three approved homepage lines. Do not write a new specification.
-- Starting price through `IkonaPrice`: the lowest retail variant amount Shopify returned, introduced as “From”. No amount from `config/catalogue/products.json` is rendered.
-- Shade previews for the distinct shades on that product, using `IkonaShadeImage`. Names stay available to assistive technology. The row does not become a variant list.
-- Lengths as one line of the distinct Shopify length values, “20, 22 and 24 inch” while those are the values returned.
-- Pack weight as one line. The Shopify metafields for this are empty, so the card uses the configured pack weight, 85 g or 50 g, and the page does not present it as a measured laboratory result.
-- One link, “View product”, to `/products/{handle}`. When the product route exists, the whole card is that link and there is no second anchor.
+- Starting price on one line, “From £375.00” when that is the amount Shopify returned. If any variant can be bought, the amount is the lowest available GBP variant. If every variant is unavailable, the amount is still the lowest GBP variant Shopify returned, and “Currently unavailable” is a separate line. A truncated variant list does not set the price. No amount from `config/catalogue/products.json` is rendered.
+- Shade previews for the distinct shades, using `IkonaShadeImage`. All six share one equal-width row from 320 pixels upward. An unavailable shade keeps its texture and is marked with a diagonal line. Its accessible name includes “unavailable”. The summary is “6 shades”, “6 shades · 2 currently available”, or “6 shades · All currently unavailable”, using the live counts. An unavailable swatch uses an ivory and espresso diagonal line. The summary sits under the row. The previews are not selection controls.
+- Lengths as one line, “20″ · 22″ · 24″”, with an accessible “20 inch, 22 inch and 24 inch”. The line does not repeat “unavailable”.
+- Pack weight as “85 g per pack” or “50 g per pack”.
+- One burgundy “View product” button. It opens a dialog until the product route is published. The card is not a link to `/products/{handle}`. On a desktop row the buttons align.
 
-The card is quiet: ivory, no shadow, no radius, and the homepage hover treatment on the image, title, and link. It reuses `IkonaPrice`, `IkonaShadeImage`, and `IkonaTextLink`. `IkonaProductCard` supplies the structure where it already matches. It does not gain a hard-coded price.
+The card is quiet: ivory, no shadow, no radius. It reuses `IkonaShadeImage` and the burgundy `IkonaButton`. It does not gain a hard-coded price.
+
+Pack weight is the Shopify product metafield `custom.hair_weight`, type `weight`, storefront access `PUBLIC_READ`. A read-only Storefront query on 30 November 2026 returned it for all three products: Genius Weft `{"value":85.0,"unit":"GRAMS"}`, Nanos and Invisi Tapes `{"value":50.0,"unit":"GRAMS"}`. The first collection query did not ask for this field, which is why the weight looked missing. The retail query now requests it. `config/catalogue/products.json` is used only when Shopify does not return a readable whole-gram weight. That fallback is labelled `catalogue` on the catalogue response and is not a price. Shopify configuration was not changed.
 
 #### Visual acceptance
 
 Review at 320, 390, 768, and 1440 pixels before 3A is accepted:
 
-- `/shop` reads as an editorial entrance. It contains three collection cards and no product prices.
-- `/collections/hair-extensions` shows three product cards. A phone shows one column, a tablet two, and 1440 three.
-- Each method collection shows one card.
+- `/shop` reads as an editorial entrance. It contains three method bands and no product prices.
+- `/collections/hair-extensions` shows three product cards. Below 48rem there is one column, from 48rem two, and from 64rem three.
+- Each method collection shows one prominent product, not a single card in an empty grid.
 - Shade names remain readable. Prices are the Shopify “From” amounts. No variant is given its own card.
 - No horizontal overflow. Focus outlines and 44 pixel targets match the homepage.
 - The homepage screenshots in `docs/design/review/phase-2c/` still match. Header and homepage links may be added. The frames, type, and colour do not change.
 - A missing collection is a 404. A failed Shopify request shows an error, not an empty shop.
+
+Refinement checks, 30 November 2026: lint, type checking, 117 unit tests, 4 Playwright tests, and the production build passed. Playwright confirmed six shade previews on one row at the desktop width and at 320 pixels, a Shopify price on the unavailable product, and no product-route links.
+
+Final polish checks, 30 November 2026: lint, type checking, 118 unit tests, 4 Playwright tests, and the production build passed. Shop and collection photographs use a 4:5 frame, 435 by 544 pixels at 1440. Product-card spacing matches the approved gaps. Prices, shade rows and actions align at 768 and 1440. Mobile cards use those gaps without reserved row space. Six shade previews stay on one row. There is no horizontal overflow at 320, 390, 768 or 1440. Homepage browser checks still passed. Final images are in `docs/design/review/phase-3a-final/`.
 
 ### Phase 3B — Product detail pages
 

@@ -28,10 +28,19 @@ describe('footer configuration', () => {
   })
 
   it('renders published homepage sections and keeps planned routes out of the markup', () => {
+    const publishedCollections = new Set([
+      '/collections/hair-extensions',
+      '/collections/genius-wefts',
+      '/collections/nano-extensions',
+      '/collections/invisi-tapes',
+    ])
     for (const link of published) {
       if (link.href) {
-        expect(link.href === '/' || link.href.startsWith('/#'), link.label).toBe(true)
-        expect(link.href, link.label).not.toBe(link.plannedPath)
+        const allowed = link.href === '/' || link.href.startsWith('/#') || publishedCollections.has(link.href)
+        expect(allowed, link.label).toBe(true)
+        if ('plannedPath' in link && link.plannedPath) {
+          expect(link.href, link.label).not.toBe(link.plannedPath)
+        }
       }
     }
     const footer = readFileSync('app/components/SiteFooter.vue', 'utf8')

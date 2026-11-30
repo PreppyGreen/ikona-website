@@ -20,6 +20,7 @@ import { homePhotographs } from './photography'
             :alt="homePhotographs.collections[collection.id].alt"
             :width="homePhotographs.collections[collection.id].width"
             :height="homePhotographs.collections[collection.id].height"
+            :href="collection.href"
           />
         </li>
       </ul>

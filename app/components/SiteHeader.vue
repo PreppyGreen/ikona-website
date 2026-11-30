@@ -2,7 +2,7 @@
 import { homepage } from '#shared/content/homepage'
 
 const destinations = [
-  { href: '/#collections', label: 'Shop' },
+  { href: '/shop', label: 'Shop' },
   { href: '/#shade-match', label: 'Shade match' },
   { href: '/#journal', label: 'Journal' },
   { href: '/#story', label: 'Our story' },
@@ -29,6 +29,9 @@ const noticeCopy = {
 } as const
 
 function isCurrent(href: string) {
+  if (href === '/shop') {
+    return route.path === '/shop' || route.path.startsWith('/collections/')
+  }
   const hash = href.slice(href.indexOf('#'))
   return hash.length > 1 && route.hash === hash
 }

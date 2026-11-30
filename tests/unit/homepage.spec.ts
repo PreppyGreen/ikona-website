@@ -24,7 +24,8 @@ describe('homepage', () => {
   it('does not link to unpublished routes or publish unapproved claims', () => {
     for (const file of homepageFiles) {
       const source = readFileSync(file, 'utf8').toLowerCase()
-      expect(source, file).not.toMatch(/href="\/(shop|journal|account|basket)/)
+      expect(source, file).not.toMatch(/href=["']\/(journal|account|basket)/)
+      expect(source, file).not.toMatch(/href=["']\/products\//)
       expect(source, file).not.toContain('shopify')
       for (const phrase of forbidden) {
         expect(source, `${file} contains ${phrase}`).not.toContain(phrase)
@@ -36,7 +37,8 @@ describe('homepage', () => {
     const section = readFileSync('app/components/home/HomeCollections.vue', 'utf8')
     const card = readFileSync('app/components/ui/IkonaCollectionCard.vue', 'utf8')
     expect(section).toContain('IkonaCollectionCard')
-    expect(section).not.toContain('href=')
+    expect(section).toContain(':href="collection.href"')
+    expect(readFileSync('shared/content/homepage.ts', 'utf8')).toContain("href: '/collections/genius-wefts'")
     expect(card).toContain('View collection')
     expect(card).toContain("props.href ? 'a' : 'div'")
     expect(card).not.toMatch(/href="\//)

@@ -4,8 +4,10 @@ import { shadePhotographs } from '#shared/content/shade-photography'
 const props = withDefaults(defineProps<{
   handle: string
   sizes?: string
+  alt?: string
 }>(), {
   sizes: '(min-width: 64rem) 14rem, (min-width: 24rem) 30vw, 46vw',
+  alt: undefined,
 })
 
 const photo = computed(() => {
@@ -24,7 +26,7 @@ const photo = computed(() => {
     :sizes="sizes"
     :width="photo.width"
     :height="photo.height"
-    :alt="photo.alt"
+    :alt="alt ?? photo.alt"
     class="block w-full"
     loading="lazy"
     decoding="async"

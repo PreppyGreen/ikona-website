@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test'
+
+test('shop entrance and collections use retail catalogue data', async ({ page }) => {
+  await page.goto('/shop')
+  await expect(page.getByRole('heading', { level: 1, name: 'Discover your perfect extensions' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Explore Genius Wefts' }).first()).toHaveAttribute('href', '/collections/genius-wefts')
+  await expect(page.locator('#main').getByRole('link', { name: 'Shop all extensions' })).toHaveAttribute('href', '/collections/hair-extensions')
+  await expect(page.getByRole('heading', { name: 'Genius Wefts' })).toBeVisible()
+  await expect(page.locator('a[href^="/products/"]')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+
+  await page.goto('/collections/hair-extensions')
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  const cards = page.locator('.ikona-shop-card')
+  await expect(cards).toHaveCount(3)
+  await expect(cards.first().getByRole('button', { name: 'View product' })).toBeVisible()
+  await expect(page.locator('a[href^="/products/"]')).toHaveCount(0)
+  const price = cards.first().locator('.ikona-price')
+  await expect(price).toHaveText(/From £\d/)
+  await expect(cards.nth(1)).toContainText('Currently unavailable')
+  await expect(cards.nth(1).locator('.ikona-price')).toHaveText(/From £\d/)
+  const shadeTops = await cards.first().locator('.ikona-shade-preview').evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)))
+  expect(shadeTops).toHaveLength(6)
+  expect(new Set(shadeTops).size).toBe(1)
+  await page.setViewportSize({ width: 320, height: 700 })
+  const narrowTops = await cards.first().locator('.ikona-shade-preview').evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)))
+  expect(new Set(narrowTops).size).toBe(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+
+  await page.goto('/collections/genius-wefts')
+  await expect(page.locator('.ikona-shop-card')).toHaveCount(0)
+  await expect(page.locator('.ikona-shop-facts')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'View product' })).toBeVisible()
+
+  await page.goto('/collections/not-a-collection')
+  await expect(page.getByRole('heading', { name: 'This page is not available.' })).toBeVisible()
+})

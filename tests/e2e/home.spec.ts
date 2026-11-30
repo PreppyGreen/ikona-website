@@ -4,7 +4,7 @@ test('homepage is usable on a phone and with a keyboard', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    if (message.type() === 'error' && !message.text().includes('/__devtools/embedded.js')) {
       errors.push(message.text())
     }
   })
@@ -14,7 +14,8 @@ test('homepage is usable on a phone and with a keyboard', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Where hair becomes iconic.' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Where hair becomes iconic.' }).getByText('Discover a new era of hair.')).toBeVisible()
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
-  await expect(page.locator('a[href="/shop"]')).toHaveCount(0)
+  await expect(page.locator('a[href="/shop"]')).toHaveCount(2)
+  await expect(page.locator('a[href^="/products/"]')).toHaveCount(0)
   await expect(page.locator('a[href^="/journal"], a[href^="/account"], a[href^="/basket"]')).toHaveCount(0)
 
   await page.keyboard.press('Tab')
@@ -37,7 +38,7 @@ test('homepage is usable on a phone and with a keyboard', async ({ page }) => {
   const collections = page.locator('#collections')
   await expect(collections.getByRole('heading', { name: 'Genius Wefts' })).toBeVisible()
   await expect(collections.getByText('View collection')).toHaveCount(3)
-  await expect(collections.locator('a')).toHaveCount(0)
+  await expect(collections.locator('a')).toHaveCount(3)
   const collectionCard = collections.locator('.ikona-collection-card').first()
   await collectionCard.hover()
   await expect.poll(() => collectionCard.evaluate((element) => {
@@ -278,7 +279,7 @@ test('shared footer stays compact and keeps unpublished pages closed', async ({ 
   const legalTops = await footer.locator('.ikona-footer-legal-link').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top))
   expect(Math.max(...legalTops) - Math.min(...legalTops)).toBeLessThan(2)
   await expect(footer.getByText(/VAT/)).toHaveCount(0)
-  await expect(page.locator('a[href="/shop"], a[href="/account"], a[href="/privacy-policy"], a[href="/terms"]')).toHaveCount(0)
+  await expect(page.locator('a[href="/account"], a[href="/privacy-policy"], a[href="/terms"], a[href^="/products/"]')).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Your iconic era starts here.' })).toBeVisible()
 
   const logo = await footer.locator('.ikona-brand-logo').boundingBox()
