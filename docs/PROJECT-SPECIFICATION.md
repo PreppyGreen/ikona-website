@@ -8,7 +8,7 @@ The existing signup website stays in its own repository and remains operational.
 
 Phase 1 delivers a local foundation only: documentation, a Nuxt shell, tests, and infrastructure templates. It does not publish the catalogue, accounts, journal, or a production site.
 
-Phase 2B is complete. The homepage and the shared header and footer are frozen at the approved layout. Catalogue, account, journal, and basket routes stay unpublished. Phase 3, the commerce implementation, is written for approval and has not started.
+Phase 2B is complete. The homepage and the shared header and footer are frozen at the approved layout. Phase 3A is approved. The shop entrance and collection pages are frozen, with `docs/design/review/phase-3a-final/` as their visual baseline. Phase 3B is the product detail page. Account, journal, and basket routes stay unpublished.
 
 Provisional retail prices, including VAT, are Genius Weft £375/£425/£475, Nanos £165/£195/£225, and Invisi Tapes £195/£225/£255 for 20, 22, and 24 inch. Shopify will be authoritative for the live figures. The proposed homepage line is "Where hair becomes iconic." It is draft copy.
 

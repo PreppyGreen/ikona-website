@@ -1,6 +1,6 @@
 # Implementation plan
 
-Phase 2B is complete. The homepage design is frozen. Phase 3A has had its final visual polish. The refined direction is approved in principle. Final screenshots are in `docs/design/review/phase-3a-final/`. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Await explicit sign-off before Phase 3B. Do not start 3C or 3D until the preceding milestone is approved.
+Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B may proceed. Do not start 3C or 3D until the preceding milestone is approved.
 
 ## Phase 1
 
@@ -22,7 +22,7 @@ Development-store professional pricing was also exercised on 29 November 2026: c
 
 ## Phase 2
 
-Phase 2A is the design system. Phase 2B is complete. It freezes the homepage and the shared header and footer. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references for 320, 390, 768 and 1440 pixels. They stay in place. A later visual change needs a new approval before those files are replaced. The official commercial photography, verified shade names, legal pages, and newsletter integration are still outstanding. Product, journal, basket, and account routes stay unpublished. Shop and collection routes are implemented in Phase 3A and are awaiting visual approval.
+Phase 2A is the design system. Phase 2B is complete. It freezes the homepage and the shared header and footer. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references for 320, 390, 768 and 1440 pixels. They stay in place. A later visual change needs a new approval before those files are replaced. The official commercial photography, verified shade names, legal pages, and newsletter integration are still outstanding. Journal, basket, and account routes stay unpublished. Shop and collection routes are published in Phase 3A and are frozen. Product routes are Phase 3B.
 
 Phase 2B does not launch the site. It does not deploy, change AWS, or change Shopify.
 
@@ -38,7 +38,7 @@ Technical acceptance, 30 November 2026:
 
 ## Phase 3
 
-Phase 3A is implemented against the development store and is awaiting visual approval. Do not start 3B, 3C, or 3D until the preceding milestone is approved. Do not deploy, change AWS, or change production Shopify.
+Phase 3A is approved and frozen. Phase 3B may proceed. Do not start 3C or 3D until the preceding milestone is approved. Do not deploy, change AWS, or change production Shopify.
 
 The homepage visual design stays frozen. Shop and collection links may be added to the existing header and homepage cards once those routes exist. Layout, photography, colour, and typography on the homepage stay as approved.
 
@@ -48,7 +48,7 @@ A missing Shopify record and a Shopify API failure are different outcomes. A han
 
 ### Phase 3A — Shop and collection pages
 
-The first implementation was visually reviewed. Its direction is accepted. The refinements are implemented and the new screenshots are in `docs/design/review/phase-3a-refinement/`. The earlier images in `docs/design/review/phase-3a/` are kept. This milestone publishes the retail catalogue listing only. Phase 3B has not started.
+Approved on 30 November 2026. The shop entrance and the four collection pages are frozen. `docs/design/review/phase-3a-final/` is the visual baseline. The earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. This milestone publishes the retail catalogue listing only.
 
 #### Routes
 
@@ -134,7 +134,7 @@ Final polish checks, 30 November 2026: lint, type checking, 118 unit tests, 4 Pl
 
 ### Phase 3B — Product detail pages
 
-Starts only after 3A is approved.
+In progress.
 
 Publish `/products/genius-weft`, `/products/nano-extensions`, and `/products/invisi-tapes`, confirmed against the Storefront handles.
 

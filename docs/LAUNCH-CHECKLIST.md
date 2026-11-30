@@ -10,9 +10,9 @@ Phase 2B leaves these dependencies in place:
 - Homepage sentences in `shared/content/homepage.ts` are proposed copy.
 - The newsletter form does not submit, does not store an address, and is not connected to the separate signup application.
 - Privacy policy, terms, cookie policy, and cookie preferences are unpublished. Cookie preferences says consent settings are not available.
-- Search, account, basket, collections, journal, Our Story, and professional applications are unpublished. The pages explain that and do not link to the missing routes.
+- The shop entrance and the four collection routes are published and frozen. Product, search, account, basket, journal, Our Story, and professional application pages are unpublished.
 - The VAT registration number is omitted. The registered office address is not shown.
-- The approved homepage screenshots in `docs/design/review/phase-2c/` are the visual regression references. Replacing them requires a new visual approval.
+- The approved homepage screenshots in `docs/design/review/phase-2c/` are the homepage visual regression references. The approved shop and collection screenshots in `docs/design/review/phase-3a-final/` are the catalogue visual baseline. Replacing either set requires a new visual approval.
 
 Launch still requires:
 

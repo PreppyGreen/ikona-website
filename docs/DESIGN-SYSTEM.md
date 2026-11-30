@@ -1,6 +1,6 @@
 # IKONA design system
 
-Phase 2A defines the visual language and the shared components. Phase 2B is complete. It freezes the homepage and the shared header and footer at the layout approved at 320, 390, 768 and 1440 pixels. Shop, product, journal, basket, and account routes stay unpublished until a later phase is approved.
+Phase 2A defines the visual language and the shared components. Phase 2B is complete. It freezes the homepage and the shared header and footer at the layout approved at 320, 390, 768 and 1440 pixels. The shop entrance and collection pages are frozen at the Phase 3A approval. `docs/design/review/phase-3a-final/` is their visual baseline. Product pages are Phase 3B. Journal, basket, and account routes stay unpublished until a later phase is approved.
 
 The storefront should feel like a luxury beauty brand with a professional heritage: photography-led, generous, and confident. It should not feel like a wholesale catalogue or a generic Shopify theme. Retail shopping comes first. Salon and stylist access is a distinct route, not a second shop.
 
