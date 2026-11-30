@@ -1,6 +1,6 @@
 # IKONA design system
 
-Phase 2A defines the visual language and the shared components. It does not publish the homepage, shop, product pages, journal, basket, or account. Those pages follow this document in a later approved phase.
+Phase 2A defines the visual language and the shared components. Phase 2B is complete. It freezes the homepage and the shared header and footer at the layout approved at 320, 390, 768 and 1440 pixels. Shop, product, journal, basket, and account routes stay unpublished until a later phase is approved.
 
 The storefront should feel like a luxury beauty brand with a professional heritage: photography-led, generous, and confident. It should not feel like a wholesale catalogue or a generic Shopify theme. Retail shopping comes first. Salon and stylist access is a distinct route, not a second shop.
 
@@ -31,7 +31,7 @@ Do:
 - Keep touch targets at least 44 by 44 pixels.
 - Keep a visible focus outline, offset from the control.
 - Give every form field a visible label and an error in text, not colour alone.
-- Use the official logo file once it is supplied.
+- Use `BrandLogo` and the outlined files in `public/brand`.
 
 Don't:
 
@@ -56,8 +56,9 @@ Checked on 29 November 2026 against WCAG 2.2 AA. Normal text needs 4.5:1. Large 
 | `--color-burgundy` | IKONA Burgundy | `#400D18` | `bg-burgundy`, `text-burgundy` |
 | `--color-burgundy-deep` | Deep Burgundy | `#28080E` | `bg-burgundy-deep` |
 | `--color-champagne` | Champagne | `#E3C99B` | `bg-champagne`, `text-champagne` |
-| `--color-champagne-hover` | Champagne hover | `#F3E6CF` | `bg-champagne-hover` |
+| `--color-champagne-hover` | Champagne hover | `#f2dfbb` | `bg-champagne-hover` |
 | `--color-ivory` | Warm Ivory | `#FAF7F2` | `bg-ivory` |
+| `--color-hero-ivory` | Hero ivory | `#F5EBDD` | Hero heading only |
 | `--color-stone` | Warm Stone | `#EBE1D5` | `bg-stone` |
 | `--color-line` | Soft Stone | `#D9CFC3` | `border-line` |
 | `--color-espresso` | Warm Black | `#241D1C` | `text-espresso` |
@@ -66,6 +67,8 @@ Checked on 29 November 2026 against WCAG 2.2 AA. Normal text needs 4.5:1. Large 
 | `--color-white` | White | `#FFFFFF` | `bg-white` |
 
 `--color-ink-soft` is the secondary text colour that passes on both ivory and stone. The original muted taupe passes on ivory at 5.13:1 and fails on stone at 4.24:1, so it is reserved for ivory-only captions.
+
+`--color-hero-ivory` is only for the homepage hero words “WHERE HAIR BECOMES”. It does not replace `--color-ivory`. “ICONIC.” uses the existing champagne token `#E3C99B`. Do not change that token for the hero.
 
 ### Semantic tokens
 
@@ -96,6 +99,7 @@ Checked on 29 November 2026 against WCAG 2.2 AA. Normal text needs 4.5:1. Large 
 | Burgundy on ivory | 15.25:1 | Primary button text is the reverse: ivory on burgundy, also 15.25:1 |
 | Burgundy on champagne | 10.16:1 | Champagne button label uses deep burgundy, 11.57:1 on champagne |
 | Ivory on burgundy | 15.25:1 | Brand-section body |
+| Hero ivory on burgundy | 13.82:1 | “WHERE HAIR BECOMES” only |
 | Ivory on deep burgundy | 17.37:1 | Text on the announcement bar |
 | Champagne on burgundy | 10.16:1 | Logo, eyebrows, and announcement text |
 | Champagne on deep burgundy | 11.57:1 | Announcement text |
@@ -118,10 +122,10 @@ The interface is light. `color-scheme: light` stops the browser from substitutin
 ### Where each colour is used
 
 - Page background: ivory. Alternate bands: stone.
-- Header, once Phase 2B replaces the draft shell: deep burgundy announcement, burgundy bar, champagne logo.
-- Footer: stone background, espresso headings, secondary text.
+- Header: deep burgundy announcement, burgundy bar, champagne logo. This is the frozen Phase 2B header.
+- Footer: stone background, burgundy brand mark and headings, espresso navigation, secondary text for the company identity.
 - Primary action on ivory: burgundy fill, ivory label. Hover: deep burgundy.
-- Primary action on burgundy: champagne fill, deep burgundy label. Hover: `#F3E6CF`.
+- Primary action on burgundy: champagne fill, deep burgundy label. Hover: `#f2dfbb`.
 - Secondary action on ivory: espresso outline, transparent fill. Hover: stone fill.
 - Secondary action on burgundy: ivory outline and ivory label.
 - Text links: burgundy, with an arrow, underline on hover.
@@ -135,26 +139,45 @@ The interface is light. `color-scheme: light` stops the browser from substitutin
 
 ## Typography
 
-Functional text uses self-hosted Montserrat, SIL Open Font License 1.1, files `app/assets/fonts/montserrat-latin-400.woff2` and `montserrat-latin-500.woff2`. The licence is beside them. Only Latin, only weights 400 and 500, and no italic. `@font-face` is in `app/assets/css/main.css`. The browser requests those files from this site. It does not call a font host. If a file is unavailable, the stack falls back to Avenir Next, then Segoe UI.
+Functional text uses self-hosted Montserrat, SIL Open Font License 1.1, files `app/assets/fonts/montserrat-latin-200.woff2`, `montserrat-latin-300.woff2`, `montserrat-latin-300-italic.woff2`, `montserrat-latin-400.woff2`, and `montserrat-latin-500.woff2`. The licence is beside them. Only Latin. Weights 200, 400, and 500 have no italic. Weight 200 is the editorial introduction. Weight 300 and its genuine italic are for the homepage hero. `@font-face` is in `app/assets/css/main.css`. The browser requests those files from this site. It does not call a font host. If a file is unavailable, the stack falls back to Avenir Next, then Segoe UI.
 
-Editorial headings and the homepage hero use self-hosted Cormorant Garamond, also SIL Open Font License 1.1, files `app/assets/fonts/cormorant-garamond-latin-400.woff2` and `cormorant-garamond-latin-500.woff2`. The licence is `app/assets/fonts/CormorantGaramond-OFL.txt`. Only Latin, only weights 400 and 500, and no italic. If a file is unavailable, the stack falls back to Iowan Old Style, then Palatino, Palatino Linotype, and Georgia.
+Editorial headings use self-hosted Cormorant Garamond, also SIL Open Font License 1.1, files `app/assets/fonts/cormorant-garamond-latin-400.woff2`, `cormorant-garamond-latin-500.woff2`, and `cormorant-garamond-latin-500-italic.woff2`. The licence is `app/assets/fonts/CormorantGaramond-OFL.txt`. Only Latin. Roman weights are 400 and 500. The italic is weight 500. Current introductions use Montserrat instead. The homepage hero does not use Cormorant Garamond. If a file is unavailable, the stack falls back to Iowan Old Style, then Palatino, Palatino Linotype, and Georgia.
 
 The content-security policy allows fonts from `'self'` only.
 
-Montserrat 400 is body, small text, prices, form labels, and captions. Montserrat 500 is navigation, eyebrows, and buttons. Cormorant Garamond 400 is the hero, so the capitals stay light. Cormorant Garamond 500 is display, H1 to H4, the editorial introduction, and product titles. No heavier weight, and no italic, is loaded.
+Montserrat 200 is the editorial introduction. Montserrat 300 is the homepage hero and its supporting description. Montserrat 300 italic is the word “ICONIC.” in that hero. Montserrat 400 is body, small text, prices, form labels, captions, and the line “Exceptional hair. Effortless confidence.” Montserrat 500 is navigation, eyebrows, and buttons. Cormorant Garamond 500 is display, H1 to H4, and product titles. No heavier weight is loaded.
 
-The homepage hero uses `.ikona-hero`: Cormorant Garamond 400, uppercase, with 0.06em tracking and a line height of 1.05. The words are “WHERE HAIR BECOMES ICONIC.” Each line is a `.ikona-hero-line`. From 64rem those lines are blocks, so the desktop heading is:
+The homepage hero uses `.ikona-hero`: Montserrat Light 300, uppercase, with 0.06em tracking and a line height of 1.05. “WHERE HAIR BECOMES” is hero ivory `#F5EBDD`. “ICONIC.” is `.ikona-hero-accent`: the same size and line height, in genuine Montserrat Light Italic 300, coloured with the champagne token. The supporting description uses `.ikona-hero-intro`: Montserrat Light 300, in the ordinary ivory token. Below 64rem it is 1.0625rem with a line height of 1.5. From 64rem it is 1.25rem with a line height of 1.6. These colours stay on the hero. Each phrase is a `.ikona-hero-line`. From 64rem those lines are blocks and the accent stays on the second line, so the desktop heading is:
 
 WHERE HAIR
 BECOMES ICONIC.
 
-Below 64rem the lines stay inline. The sentence wraps on spaces and must not overflow the container. `.ikona-hero-mobile` keeps that natural wrap so the mobile specimen can be reviewed on a wide screen. Do not force a third line, and do not set the second line to `nowrap` where it would run past the content width. Every other heading stays in sentence case.
+Below 48rem each line is a block and the accent starts its own line, so the heading is:
 
-The logo is not a text style. Phase 2B uses a burgundy header and the official champagne IKONA logo on every page. Do not redraw it with Montserrat or Cormorant Garamond, and do not use `public/favicon.svg` as the logo. The logo file has not been supplied. The showcase reserves the place with the words “Official champagne logo”.
+WHERE HAIR
+BECOMES
+ICONIC.
+
+On the homepage, below 64rem, the size is `clamp(1.875rem, 100cqi / 8.2, 2.5rem)`. That keeps “WHERE HAIR” on one line at 320 pixels. From 48rem to 64rem the heading stays on two lines at 2.5rem. `.ikona-hero-mobile` shows the three-line heading on a wide screen. The 4rem size is the ceiling. The text column is slightly wider than the portrait, and from 64rem the heading is limited through `100cqi / 10.4`, so “BECOMES ICONIC.” stays on one line and does not cross the portrait. The line height stays 1.05. Every other heading stays in sentence case and in Cormorant Garamond.
+
+The logo is not a text style. Do not redraw it with Montserrat or Cormorant Garamond, and do not use `public/favicon.svg` as the logo. The wordmarks are outlined from the landing-page brand mark, so the storefront does not request Playfair Display. IKONA uses Playfair Display 500 with 0.2em tracking. HAIR uses Montserrat 400 at one third of that size, with 0.62em tracking. The two lines share one centre, which is how the landing page balances the tracking. The outlines are the letterforms from those files. They are not a new drawing, and they are not traced from a mockup.
+
+`BrandLogo` chooses the file. The compact wordmark is IKONA alone, for the header row. The stacked lockup is IKONA over HAIR, for the footer and for brand specimens.
+
+| File | Colour | Ground |
+| --- | --- | --- |
+| `public/brand/ikona-wordmark-compact-champagne.svg` | `#E8C28F` | Burgundy header |
+| `public/brand/ikona-wordmark-compact-burgundy.svg` | `#400D18` | Ivory or stone |
+| `public/brand/ikona-wordmark-stacked-champagne.svg` | `#E8C28F` | Burgundy |
+| `public/brand/ikona-wordmark-stacked-burgundy.svg` | `#400D18` | Stone footer |
+
+`#E8C28F` is the landing-page brand-mark colour. It is not the interface champagne token `#E3C99B`. On burgundy it measures 9.73:1. Do not put a champagne wordmark on ivory or stone.
 
 | Style | Face | Mobile | Desktop | Line height | Tracking |
 | --- | --- | --- | --- | --- | --- |
-| Homepage hero | Cormorant Garamond 400, uppercase | 2.5rem | 4rem | 1.05 | 0.06em |
+| Homepage hero | Montserrat 300, uppercase | clamp(1.875rem, 100cqi / 8.2, 2.5rem) | 4rem | 1.05 | 0.06em |
+| Hero accent “ICONIC.” | Montserrat 300 italic | same as the hero | 4rem | 1.05 | 0.06em |
+| Hero description | Montserrat 300 | 1.0625rem | 1.25rem | 1.5, then 1.6 | 0 |
 | Display | Cormorant Garamond 500 | 2.5rem | 4rem | 1.1, then 1.05 | −0.02em |
 | H1 | Cormorant Garamond 500 | 2.25rem | 3rem | 1.15, then 1.1 | −0.02em |
 | H2 | Cormorant Garamond 500 | 1.75rem | 2.25rem | 1.2, then 1.15 | −0.02em |
@@ -162,10 +185,11 @@ The logo is not a text style. Phase 2B uses a burgundy header and the official c
 | H4 | Cormorant Garamond 500 | 1.25rem | 1.5rem | 1.3 | −0.02em |
 | H5 | Montserrat | 1.125rem | 1.125rem | 1.4 | 0 |
 | H6 | Montserrat | 1rem | 1rem | 1.75 | 0 |
-| Editorial introduction | Cormorant Garamond 500 | 1.25rem | 1.25rem | 1.6 | −0.02em |
+| Editorial introduction | Montserrat 200 | 1.25rem | 1.25rem | 1.6 | 0 |
+| Difference supporting line | Montserrat 400 | 1.25rem | 1.25rem | 1.6 | 0 |
 | Body | Montserrat | 1rem | 1rem | 1.75 | 0 |
 | Small | Montserrat | 0.875rem | 0.875rem | 1.45 | 0 |
-| Eyebrow | Montserrat 500 | 0.75rem | 0.75rem | 1.35 | 0.16em, uppercase |
+| Eyebrow | Montserrat 500 | 0.75rem | 0.8125rem | 1.35 | 0.08em, uppercase |
 | Navigation | Montserrat 500 | 0.875rem | 0.75rem | 1.45 | 0.06em, uppercase |
 | Button | Montserrat 500 | 0.875rem | 0.875rem | 1.25rem | 0.04em, sentence case |
 | Product title | Cormorant Garamond 500 | 1.25rem | 1.5rem | 1.3 | −0.02em |
@@ -173,9 +197,11 @@ The logo is not a text style. Phase 2B uses a burgundy header and the official c
 | Form label | Montserrat | 0.875rem | 0.875rem | 1.45 | 0 |
 | Caption | Montserrat | 0.75rem | 0.75rem | 1.5 | 0 |
 
-Classes: `ikona-hero`, `ikona-hero-line`, `ikona-hero-mobile`, `ikona-display`, `ikona-h1` through `ikona-h6`, `ikona-intro`, `ikona-body`, `ikona-small`, `ikona-eyebrow`, `ikona-nav`, `ikona-nav-professional`, `ikona-price`, `ikona-label`, and `ikona-caption`. Desktop sizes change at 64rem. Body, navigation, buttons, prices, labels, and captions use Montserrat.
+Classes: `ikona-hero`, `ikona-hero-line`, `ikona-hero-accent`, `ikona-hero-intro`, `ikona-hero-mobile`, `ikona-display`, `ikona-h1` through `ikona-h6`, `ikona-intro`, `ikona-body`, `ikona-small`, `ikona-eyebrow`, `ikona-nav`, `ikona-nav-professional`, `ikona-price`, `ikona-label`, and `ikona-caption`. Desktop sizes change at 64rem. Body, navigation, buttons, prices, labels, and captions use Montserrat. Editorial headings stay in Cormorant Garamond.
 
-The draft homepage still uses its own utilities. Phase 2B adopts these classes. Do not restyle that draft as part of a token change.
+An eyebrow is written with normal spaces between words, for example “Our philosophy”. `.ikona-eyebrow` turns it into capitals and applies 0.08em letter spacing. Do not insert spaces between the letters. The size is 12px below 64rem and 13px from 64rem.
+
+The homepage uses these classes. Do not add a parallel type style in a page.
 
 ## Layout and spacing
 
@@ -209,17 +235,20 @@ Components are presentational. They accept Shopify values. They do not fetch the
 
 ### Navigation
 
-Specified here for Phase 2B. The current `SiteHeader` and `SiteFooter` remain the draft shell so the homepage check stays valid. The draft header is sticky, so the menu button stays available after “Skip to content” and when the announcement wraps on a phone.
+`SiteHeader` and `SiteFooter` are the shared chrome on every page that uses the default layout. The header is sticky, so the menu button stays available after “Skip to content” and when the announcement wraps on a phone. Shop, Shade Match, Journal, Our Story, and Professional access link to homepage sections. They do not link to unpublished routes. Search, account, and basket explain that those pages are not published. They do not open them.
 
 - Announcement: deep burgundy, centred champagne eyebrow, one short line. No delivery or promotion claim until the copy is approved.
-- Desktop header: burgundy bar. The official champagne IKONA logo is at the left. Consumer labels follow, in order: Shop, Shade Match, Journal, Our Story. They use `.ikona-nav`: Montserrat 500, uppercase, 0.75rem from 64rem, with 0.06em tracking. Professional access follows those labels. It uses `.ikona-nav-professional`: the same type, with a champagne outline, and it is not mixed into the consumer labels. Search, account, and basket are 44 pixel icon buttons after the labels. Basket shows a quantity only when the session has a count from Shopify, and the accessible name includes that quantity when it is shown.
+- Desktop header: burgundy bar. The compact champagne IKONA wordmark is at the left and links home. Consumer labels follow, in order: Shop, Shade Match, Journal, Our Story. They use `.ikona-nav`: Montserrat 500, uppercase, 0.75rem from 64rem, with 0.06em tracking. Professional access follows those labels. It uses `.ikona-nav-professional`: the same type, with a champagne outline, and it is not mixed into the consumer labels. Search, account, and basket are 44 pixel icon buttons after the labels. The icon box is 1.875rem, so the drawn mark reads at about 18–20 pixels. The button stays 44 pixels. Basket shows a quantity only when the session has a count from Shopify, and the accessible name includes that quantity when it is shown.
+- Link interaction: champagne text stays the resting colour. On a device that can hover, the text brightens to `#FFF1D8` and a 1 pixel champagne line draws from left to right, about 5 pixels below the lettering. The line does not change the 44 pixel target. The link for the current homepage section keeps that line. Keyboard focus uses the champagne outline, 2 pixels with a 3 pixel offset.
+- Professional access interaction: resting state is a transparent fill, a champagne border, and champagne text, with square corners. On hover the fill becomes champagne and the text becomes burgundy. The border width and the control size stay the same.
+- Header icon interaction: the icon changes from champagne to ivory on hover. It does not scale, gain a shadow, or gain a background. Focus remains the champagne outline.
 - Shop disclosure: a panel listing published collections only. Genius Wefts, Nanos, and Invisi Tapes are the intended entries once those routes exist.
-- Mobile header: the same burgundy bar, compressed. A 44 pixel button opens and closes the menu and exposes `aria-expanded`.
-- Mobile navigation: full screen, burgundy, the same consumer order, then the outlined Professional access control, then search, account, and basket. Labels stay at 0.875rem. Escape closes it. Focus returns to the button. Focus on the burgundy header is champagne.
-- Search, account, and basket: `IkonaIcon` inside an icon button. The accessible names are “Search”, “Account”, and “Basket”. On burgundy the button uses `.ikona-button-icon-brand`, so the icon is champagne. Results are a later phase and stay out of the index while they are drafts.
+- Mobile header: the same burgundy bar, compressed. Search, account, and basket stay in the bar as 44 pixel icon buttons, in that order, so they do not depend on opening the menu. The same 1.875rem icon size applies. Beside them, a 44 pixel button shows a menu icon, or a close icon while the menu is open. It exposes `aria-expanded`. The accessible names are “Open menu” and “Close menu”. Footer social icons stay 22 pixels, and the philosophy drawings stay 44 pixels. Those sizes are not the header utility size.
+- Mobile navigation: full screen, burgundy, the same consumer order, then Account as a text item, then the outlined Professional access control. It does not repeat the search, account, or basket icons. Labels stay at 0.875rem. Account explains that the page is not published. Escape closes the menu. Focus returns to the button. Focus on the burgundy header is champagne.
+- Search, account, and basket: `IkonaIcon` inside an icon button. The accessible names are “Search”, “Account”, and “Basket”. On burgundy the button uses `.ikona-button-icon-brand`, so the icon is champagne and turns ivory on hover. Results are a later phase and stay out of the index while they are drafts.
 - Account: “Account” for a retail customer. Professional eligibility is not shown in the header.
 - Breadcrumbs: small text, espresso, separators are decorative.
-- Footer: stone, four groups, secondary text, no newsletter capture in the draft. The wordmark in the draft footer is temporary type, not the logo.
+- Footer: stone `#EBE1D5`, inside the shared content width. From 64rem it is four columns. The first is the stacked burgundy wordmark at about 170 pixels, the strapline “Where hair becomes iconic.”, then Instagram, Facebook, and TikTok. The profile URLs live in `shared/brand/social.ts`. The accessible names are “Follow IKONA on Instagram”, “Follow IKONA on Facebook”, and “Follow IKONA on TikTok”. Each opens in a new tab. The other columns are Shop, Customer care, and Discover IKONA. A published homepage section is a link. A destination without a published page is a button that says the page is not published. It does not link to a missing route. Below 64rem the brand and social links stay open, and Shop, Customer care, and Discover IKONA are disclosures. A fine divider then separates the navigation from the legal block. Privacy policy, Terms & conditions, Cookie policy, and Cookie preferences are centred in one row, with an even gap, and wrap on a narrower screen. They are Montserrat 400 at 13 pixels and burgundy. Hover underlines them in burgundy. They remain buttons while those pages are unpublished. Cookie preferences is reserved for consent settings. Until those settings exist, it says they are not available and does not open a page. The company identity is one centred line: “IKONA Hair Limited · Registered in England and Wales · Company No. 17571770”. The copyright is the last centred line and uses the current year. That line and the copyright are Montserrat 400 at 12 pixels in the secondary text colour. Muted taupe fails on stone, so the footer uses `--color-ink-soft`. The company number is not a link. The VAT registration number stays omitted while `company.vatNumber` is null. The registered office address is not shown. The footer does not collect an email address. The homepage newsletter section stays separate. Navigation and legal copy use Montserrat. Links underline on hover. Social icons are burgundy, 22 pixels, inside a 44 pixel circle with a transparent background. On hover the circle fills burgundy and the icon turns champagne. The change takes 180 milliseconds. The icon does not move or scale. Hover applies only where the pointer can hover. Keyboard focus uses the burgundy outline. Reduced motion removes the transition. Footer text links still use the 220 millisecond interaction tokens.
 - Professional access: the outlined header control above, and a champagne or inverse action in brand sections. It returns the shopper to consumer shopping from the professional page.
 
 ### Buttons and links
@@ -229,7 +258,7 @@ Specified here for Phase 2B. The current `SiteHeader` and `SiteFooter` remain th
 | Variant | Surface | Rest | Hover | Focus | Disabled |
 | --- | --- | --- | --- | --- | --- |
 | `burgundy` | Ivory | Burgundy / ivory | Deep burgundy | Burgundy outline on the ivory around it | Ivory / muted |
-| `champagne` | Burgundy | Champagne / deep burgundy | `#F3E6CF` | Champagne outline on the burgundy around it | Ivory / muted |
+| `champagne` | Burgundy | Champagne / deep burgundy | `#f2dfbb` | Champagne outline on the burgundy around it | Ivory / muted |
 | `outline` | Ivory | Espresso border | Stone fill | Burgundy outline | Ivory / muted |
 | `inverse` | Burgundy | Ivory border and label | Deep burgundy fill | Champagne outline | Ivory / muted |
 | `text` | Any light surface | Espresso, no fill | No decoration beyond the focus outline | Burgundy outline | Ivory / muted |
@@ -237,14 +266,14 @@ Specified here for Phase 2B. The current `SiteHeader` and `SiteFooter` remain th
 
 `fullWidth` makes the action 100 percent wide. Use it for the mobile primary action. `loading` sets `aria-busy` and a visually hidden “Loading”, and disables the control. `IkonaTextLink` is a burgundy link with a decorative arrow.
 
-Transitions run for 150 milliseconds only when the user has not requested reduced motion. Hover styles apply only for fine pointers.
+Button transitions run for 150 milliseconds only when the user has not requested reduced motion. Header links, Professional access, and header icons transition for 220 milliseconds with `ease`. Reduced motion removes those header transitions. Hover styles apply only for a fine pointer that can hover. Touch targets stay 44 pixels.
 
 ### Ecommerce
 
 - `IkonaProductCard`: 4:5 media frame, product title, optional summary, pack weight, price slot, and an action. The frame says “Photograph to be supplied” until an approved asset exists. Cards do not link until the product route is published.
 - `IkonaPrice`: formats a `1234.56` string as GBP. Any other string becomes “Price unavailable”. `professional` shows the eyebrow “Professional pricing”. `retailAmount` shows “Retail” and the formatted reference. The component never derives one amount from the other.
 - `IkonaStock`: “In stock”, “Low stock”, or “Out of stock”. The parent decides the state from Shopify inventory.
-- `IkonaShadeSelector`: radio group, 44 pixel stone swatch, shade name and code. The swatch is a placeholder, not a hair-colour approximation.
+- `IkonaShadeSelector`: radio group, 44 pixel swatch, shade name and code. The swatch crops the shade photograph. It is not a CSS colour. The code stays on the selector. The homepage gallery does not show it.
 - `IkonaLengthSelector`: the same radio pattern without a swatch. Catalogue lengths are 20, 22, and 24 inch.
 - Pack weight is text, not a control. Genius Weft is 85 g. Nanos and Invisi Tapes are 50 g. Those figures come from the catalogue configuration.
 - `IkonaQuantity`: decrease, numeric field, increase. Minimum 1. Both buttons are named for assistive technology.
@@ -260,7 +289,7 @@ Transitions run for 150 milliseconds only when the user has not requested reduce
 - Hero: burgundy, display heading, one introduction inside the reading width, champagne primary action, inverse secondary action. Photography can occupy the other half on desktop and a 4:5 art-directed frame on mobile.
 - Split section: image and text, 50/50 from 64rem, stacked below that. Text keeps the reading width.
 - `IkonaSectionHeading`: eyebrow, heading, and introduction. The heading level is chosen for the page outline.
-- Journal card: 3:2 image, eyebrow category, serif title, caption. No card until an article exists.
+- Journal card: 3:2 image, eyebrow, serif title, caption. The homepage may show a proposed title. It does not link until an article exists.
 - Featured article: larger 3:2 or 16:9 image and an introduction.
 - Article type uses the reading width, H1 once, then H2 and H3. Pull quotes use the serif introduction style and quotation marks, not a gold rule.
 - A product recommendation inside an article uses `IkonaProductCard` and a Shopify price. It is not a second basket.
@@ -302,21 +331,36 @@ The direction is luxury beauty rather than catalogue clip art:
 | Mobile hero | 4:5 | A separate crop, not a centred slice of the desktop file |
 | Collection and product card | 4:5 | Cover, with the hair or product kept in the upper two thirds |
 | Product gallery | 4:5 | The first frame is the product. Later frames can be texture or worn hair |
-| Shade swatch | 1:1, 44 pixels | The approved shade photograph. Never a CSS approximation presented as the shade |
+| Shade gallery | 3:4 below 64rem, 2:3 from 64rem | Six across from 64rem, three from 24rem, two below that. Cover, square corners, no shadow or shade code |
+| Shade swatch | 1:1, 44 pixels | The same photograph, cropped. Never a CSS approximation presented as the shade |
 | Journal card | 3:2 | The subject stays inside the centre 80 percent |
 | Editorial split | 4:5 | Stacks above the copy on mobile |
 
 Every image has width, height, and alternative text that describes the picture. Decorative frames use an empty alternative. The hero image is prioritised. Other images lazy-load. Reserve the ratio so the page does not jump.
 
-`config/catalogue/imagery` contains development images used to provision the development store. They are not the design-system photography. Generated concepts are references only.
+`config/catalogue/imagery` contains development images used to provision the development store. They are not approved commercial photography. Homepage campaign frames live in `config/homepage/imagery` and are listed in `config/homepage/imagery.json`. That manifest is provisional. It is not read by the Shopify imagery upload. Generated frames are development photography, not approved commercial assets.
+
+### Shade photography
+
+The current photographs are six rectangular crops from `config/shades/source/shade-spectrum.jpg`. Each crop is edge to edge hair. The burgundy ground, the rounded panel and the printed name stay out of the file. The page renders the shade name in HTML, so the same file can be used in the gallery, a product selector, a filter or a colour guide. Names, codes, handles and display order come from `config/catalogue/shades.json`. `config/shades/imagery.json` only maps each `shade-00N` handle to files. It does not repeat the shade name or any product data.
+
+Masters in `config/shades/masters` are the unscaled 128 by 317 extracts. The supplied sheet is 1024 by 512, so that is the available detail. Website files are WebP in `public/images/shades`: the native extract, and the same crop resampled to 384 by 951 for display, for example `espresso-001.webp`. `IkonaShadeImage` serves them with `srcset` and keeps the file’s own width and height. The homepage gallery crops the display frame with `object-fit: cover`: 3:4 below 64rem and 2:3 from 64rem. Corners stay square. The gap is 0.75rem, and 1rem from 64rem. Replacing a file at the same path replaces it in the gallery, the selector, and any later filter or preview that uses the handle.
+
+These photographs are provisional. The gallery keeps a visible notice that they are not a commercial colour reference. They are not uploaded to Shopify. Supplier photography replaces the files. It does not require a new component or layout.
 
 ## Page patterns
 
 ### Homepage
 
-Order: announcement and navigation, burgundy hero with “Where hair becomes iconic.”, Shop collections, Professional access, a short benefit row, Genius Wefts, Nanos, Invisi Tapes, shade matching, the brand story, the professional network, the journal, the newsletter, and the footer.
+Order: announcement and navigation, burgundy hero with “WHERE HAIR BECOMES ICONIC.”, the three collection cards, shade matching, The IKONA difference, the professional network, journal previews, the newsletter, and the footer.
 
-The draft homepage already uses the headline and in-page links. Phase 2B replaces it. Until then it must not link to unpublished routes.
+The hero uses two development campaign frames from `config/homepage/imagery`: a 16:9 portrait from 64rem and a separate 3:4 portrait below that. The desktop frame is not cropped out of the mobile file. From 48rem to 64rem that mobile frame is displayed at a 3:2 ratio so the portrait does not fill the screen. Both sit on the burgundy field, with a short blend into `--color-burgundy`. A separate 3:2 commercial crop is still outstanding. Alternative text identifies the frames as development photographs. The shade photographs keep that provisional wording in their alternative text.
+
+Collection cards use lifestyle development frames. They do not show pack weight. On a phone each card is a row: a 7.5rem 4:5 photograph beside the title, the description, and a burgundy “View collection” line with an arrow. From 48rem the three cards are 4:5 columns with that same line beneath the description. `IkonaCollectionCard` accepts `href` only when that collection route exists. The whole card is then one link, and the action stays inside it. The homepage omits `href`, so the cards are not links while those pages are unpublished. On a fine pointer that can hover, the photograph scales to 1.035, the title turns burgundy, and “View collection” underlines while its arrow moves 4 pixels. The photograph uses the 450 millisecond editorial timing. The title and arrow use the 220 millisecond interaction timing. Keyboard focus on the link is the burgundy outline, 2 pixels with a 3 pixel offset. Reduced motion removes the zoom, the arrow movement, and the transitions. The title colour can still change. The shade gallery uses the six provisional extracts, with the shade name in the page and no internal code. Names use `.ikona-shade-name`: Montserrat 400 at 0.875rem, espresso on stone, which is about 12.8:1. A long name wraps onto a second line. It does not shrink, and it does not overflow the cell. From 64rem they sit in one row of six at 2:3. From 24rem they are three columns at 3:4, which covers a 390 pixel phone and the tablet. Below 24rem, including 320 pixels, they are two columns at 3:4. Corners stay square. The gap is 0.75rem, and 1rem from 64rem. Find your shade is a burgundy button. It explains that the guide is not published. The professional section uses the salon development frame. Below 48rem the copy uses 2rem of vertical padding and the photograph is 16:9, so the section stays compact. From 48rem to 64rem the photograph uses its native 4:3 frame, so the salon chair and its base stay in view. From 64rem the photograph fills half of the 50/50 split. Below 64rem the introduction matches the hero description: Montserrat 300, 1.0625rem, line height 1.5. From 64rem it returns to the editorial introduction. The only action is Professional access. It explains that applications are not open. The homepage does not add a return-to-shopping control. The IKONA Journal introduction is “Expert advice, beauty inspiration and the art of exceptional hair.” Explore the journal sits to the right of that introduction from 48rem and beneath the cards below that. It uses the burgundy text link. It is not a link while `/journal` is unpublished. The IKONA difference is centred on ivory. Its eyebrow is Our philosophy. The section heading and the three pillar headings are burgundy. The supporting line, “Exceptional hair. Effortless confidence.”, is Montserrat 400. The pillars are Premium quality, Seamless beauty, and Professional expertise. Their icons are 44 pixel burgundy line drawings on one thin stroke: a faceted diamond, three flowing hair strands, and hairdressing scissors. The three drawings share one optical size and centre. Descriptions are Montserrat in muted taupe, which passes on ivory at 5.13:1. They do not sit in cards, and they have no border, shadow, or gradient. This section uses 2.5rem of vertical padding on mobile and 5rem from 64rem. Discover our story uses the burgundy text link: underline on hover, and a 2 pixel burgundy outline with a 3 pixel offset on keyboard focus. It explains that the Our Story page is not published, and it does not open `/about`.
+
+Proposed sentences live in `shared/content/homepage.ts` with `homepageManifest`. They do not name Shopify, and they do not state a review, a sourcing credential, or a delivery policy. The IKONA List is centred. From 48rem the email field and the burgundy button sit on one row. The form does not submit and does not keep an address. The homepage must not link to unpublished routes.
+
+Homepage sections use 3rem of vertical padding on mobile and 6rem from 64rem. The IKONA difference is the exception, at 2.5rem and 5rem. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references. Each of 1440, 768, 390 and 320 has a full page and viewport frames of the hero, collection, and professional sections. Do not replace those files unless a new visual change is approved.
 
 ### Shop and collection
 
@@ -335,6 +379,12 @@ A burgundy or split hero with salon imagery, the benefits that have been approve
 ### Journal
 
 A landing page with one featured article, category eyebrows, and cards. An article has one H1, a short introduction, the body in the reading width, approved product cards where relevant, and related articles. Articles are server-rendered and can be indexed only when publication is approved.
+
+`IkonaArticleCard` is the editorial card for that listing and for the homepage previews. It has no border, shadow, radius, or filled button. The photograph is a 3:2 frame. The category is a Montserrat eyebrow. The title is Cormorant Garamond. The description and the “Read article” line are Montserrat. On a desktop grid the card is a full-height column, so the “Read article” lines share one baseline.
+
+Pass `href` only when that article route exists. The whole card is then one link, with the title, description, and “Read article” inside it and no second anchor. Without `href` the card is not a link. The homepage previews omit `href`.
+
+On a fine pointer that can hover, the image scales to 1.035 inside the clipped frame, the title turns burgundy, “Read article” gains an underline, and its arrow moves 4 pixels to the right. The image uses the 450 millisecond editorial timing. The title and arrow use the 220 millisecond interaction timing. `:focus-visible` on the link is the burgundy outline, 2 pixels with a 3 pixel offset. Reduced motion removes the zoom, the arrow movement, and the transitions. The title colour can still change. Explore the journal uses `IkonaTextLink` once `/journal` is published, with the same underline hover and focus outline.
 
 ### Basket
 
@@ -358,9 +408,9 @@ Public catalogue HTML stays retail. Professional responses stay `private, no-sto
 
 ## Responsive behaviour
 
-- Compact burgundy header and champagne logo on mobile, once the logo file exists.
+- Compact burgundy header and the champagne IKONA wordmark on mobile.
 - Full-screen navigation rather than a shrinking desktop bar.
-- Search, account, and basket remain available without opening the menu on desktop, and inside the full-screen menu on mobile as well as the header icons when space allows.
+- Search, account, and basket remain available without opening the menu, on desktop and in the mobile header bar. The mobile menu does not repeat those icons. Account is also a text item under Our story.
 - Shade swatches and length options wrap. They do not shrink below 44 pixels.
 - Primary actions become full width below 48rem.
 - Selectors remain native radios and inputs so keyboard and screen-reader behaviour is unchanged.
@@ -384,6 +434,35 @@ Public catalogue HTML stays retail. Professional responses stay `private, no-sto
 - The hero reserves its aspect ratio. Prices and buttons do not wait on client-only data.
 
 Core Web Vitals targets remain those in `docs/SEO-STRATEGY.md`: LCP 2.5 seconds, INP 200 milliseconds, and CLS 0.1 at the 75th percentile. The global `noindex` remains until publication is approved.
+
+## Phase 2B freeze
+
+The homepage visual design is frozen. No further visual change is required. The approved order stays: announcement and header, hero, collections, shade match, The IKONA difference, professional access, journal, newsletter, footer. Photography, colours, and typography stay as implemented. Do not restack the mobile collection rows or the shade grid. Do not replace the header, footer, or navigation treatment. The screenshots in `docs/design/review/phase-2c/` are the regression reference for that freeze.
+
+Breakpoints used by the homepage:
+
+| Width | Use |
+| --- | --- |
+| Below 21rem | Header wordmark and column gap tighten so four 44 pixel controls still fit at 320 pixels |
+| Below 24rem | Shade gallery is two columns |
+| From 24rem | Shade gallery is three columns. This covers 390 pixels and the tablet |
+| Below 48rem | Collection cards are rows. Primary buttons are full width. Hero heading is three lines |
+| From 48rem | Collection cards are columns. Hero heading is two lines. Professional photograph is 4:3 |
+| From 64rem | Desktop type, six shade columns at 2:3, hero at the 4rem ceiling, professional 50/50 split, footer columns |
+
+Reusable pieces for the next pages:
+
+- `SiteHeader`, `SiteFooter`, `BrandLogo`, and `IkonaIcon` for chrome.
+- `IkonaHeroHeading` for the homepage headline only. Other pages use one sentence-case H1.
+- `IkonaSectionHeading`, `.ikona-eyebrow`, `.ikona-intro`, and `.ikona-body` for section type.
+- `IkonaButton`, `IkonaTextLink`, and `IkonaDialog` for actions. An unpublished destination is a button that opens a dialog. It is not an `href`.
+- `IkonaCollectionCard` and `IkonaArticleCard` become one link only when `href` is passed.
+- `IkonaShadeImage` for a shade photograph. The homepage crops the frame. The file keeps its own ratio and `srcset`.
+- `IkonaProductCard`, `IkonaPrice`, `IkonaShadeSelector`, `IkonaLengthSelector`, `IkonaQuantity`, `IkonaStock`, and `IkonaBasketLine` are ready for catalogue and basket pages. They do not fetch Shopify.
+
+Every content image has width, height, and alternative text. The hero is prioritised. Later images use `loading="lazy"` and `decoding="async"`. Shade images use `srcset`. Ratios are reserved with `aspect-ratio`, so the layout does not jump when the file arrives. Public pages do not link to `/shop`, `/journal`, `/account`, or `/basket`.
+
+The homepage still depends on provisional material. Campaign and salon frames in `config/homepage/imagery` are development photographs. Shade files are provisional extracts, not a commercial colour reference. Shade names in `config/catalogue/shades.json` are the working set and still need verification against the live products. Homepage sentences in `shared/content/homepage.ts` are proposed copy. The newsletter form does not submit and does not store an address. Privacy, terms, cookies, search, account, basket, collections, journal, and professional applications explain that they are not available. They do not open those routes. The VAT number is omitted. The development site stays `noindex, nofollow`.
 
 ## Implementation
 
@@ -419,9 +498,9 @@ These references disagree with the system. The system wins:
 - The homepage and product frames state free UK delivery, ethical sourcing, and a 14-day return. Those statements wait for approved copy. They are not part of the component.
 - `desktop/product.png` repeats “85g” inside each length option. Pack weight stays a fixed label beside the selectors. It is not a second choice.
 - `desktop/homepage.png` uses an ivory header and a dark wordmark. `mobile/navigation.png` and the approved direction use a burgundy bar and the official champagne logo. Build the shared header in burgundy with that logo. The ivory desktop header is not the rule.
-- `desktop/homepage.png` stacks the hero on three lines, and `mobile/homepage.png` sets it in sentence case. The approved hero is uppercase Cormorant Garamond. Desktop breaks after “HAIR” only: “WHERE HAIR” then “BECOMES ICONIC.” Mobile wraps on spaces.
+- `desktop/homepage.png` stacks the hero on three lines, and `mobile/homepage.png` sets it in sentence case. The approved hero is uppercase Montserrat Light. Desktop breaks after “HAIR”: “WHERE HAIR” then “BECOMES ICONIC.” Below 48rem it is three lines: “WHERE HAIR”, “BECOMES”, then “ICONIC.”
 - The desktop frames track navigation labels widely. Approved desktop labels are smaller, uppercase, and tracked at 0.06em. Professional access is an outlined control after the consumer labels.
-- The homepage hero is “WHERE HAIR BECOMES ICONIC.” in Cormorant Garamond. Supporting headings stay in sentence case.
+- The homepage hero is “WHERE HAIR BECOMES ICONIC.” in Montserrat Light. “ICONIC.” is the italic. Supporting headings stay in sentence case and in Cormorant Garamond.
 
 ## Publication copy
 
@@ -439,15 +518,15 @@ Use neutral, brand-led copy until the product specification and the commercial p
 
 ## Outstanding decisions
 
-- The official champagne-on-burgundy logo file has not been supplied. `public/favicon.svg` is a placeholder and is not the logo. The mockups draw a wordmark; do not trace it. Phase 2B places that file in the burgundy header.
-- The shared header is burgundy with that logo on every page. The live draft header is still the ivory shell and waits for Phase 2B. The showcase specimens show the approved bar, the label order, the outlined Professional access control, and the icon buttons.
+- `public/favicon.svg` remains a placeholder. It is not the logo. The header and footer use the outlined wordmarks in `public/brand`.
+- The shared header is burgundy on every page. Search, account, and basket stay closed until those routes are published.
 - Approved commercial photography, including shade photographs, has not been supplied. The reference frames are not those assets.
 - Whether the retail reference price is always shown to a professional customer, or only beside a discounted amount, needs a merchandising decision. The component supports both amounts.
 - Final VAT wording depends on the outstanding VAT verification. Do not add a separate VAT line unless Shopify returns one.
 - Shopify checkout branding has not been configured, and the plan may not permit every brand element.
 - Newsletter submission remains the existing signup service. The field in this system is visual until that connection is approved.
-- Company details, the VAT number, and the registered address are unpublished.
-- Sticky add to basket is specified. Its exact scroll threshold is a Phase 2B product-page decision.
+- The registered company name, jurisdiction, and company number are published in the footer. The registered office address is not shown. The VAT registration number stays unpublished until it is confirmed. `company.vatNumber` remains null, and the footer does not render it.
+- Sticky add to basket is specified. Its exact scroll threshold is a Phase 3 product-page decision. The homepage does not use that bar.
 
 ## Maintenance
 

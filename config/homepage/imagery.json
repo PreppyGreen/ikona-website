@@ -1,0 +1,88 @@
+{
+  "provisional": true,
+  "purpose": "Homepage development photography for visual review. Not commercial photography, and not part of the Shopify catalogue upload.",
+  "notice": "Development photograph. Not a commercial colour reference.",
+  "assets": [
+    {
+      "id": "hero-desktop",
+      "file": "hero-desktop.jpg",
+      "width": 1280,
+      "height": 720,
+      "ratio": "16:9",
+      "placement": "Homepage hero, from 64rem",
+      "alt": "Development photograph. Campaign portrait with long chestnut hair on a burgundy ground. Not a commercial colour reference."
+    },
+    {
+      "id": "hero-mobile",
+      "file": "hero-mobile.jpg",
+      "width": 864,
+      "height": 1152,
+      "ratio": "3:4",
+      "placement": "Homepage hero, below 64rem. A separate frame, not a crop of the desktop file.",
+      "alt": "Development photograph. Campaign portrait with long honey-brown hair on a burgundy ground. Not a commercial colour reference."
+    },
+    {
+      "id": "collection-wefts",
+      "file": "collection-wefts.jpg",
+      "width": 864,
+      "height": 1152,
+      "ratio": "3:4",
+      "placement": "Genius Wefts collection card",
+      "alt": "Development photograph. Honey-blonde hair, seen from behind. Not a commercial colour reference."
+    },
+    {
+      "id": "collection-nanos",
+      "file": "collection-nanos.jpg",
+      "width": 864,
+      "height": 1152,
+      "ratio": "3:4",
+      "placement": "Nanos collection card",
+      "alt": "Development photograph. Straight dark brown hair over a shoulder. Not a commercial colour reference."
+    },
+    {
+      "id": "collection-tapes",
+      "file": "collection-tapes.jpg",
+      "width": 864,
+      "height": 1152,
+      "ratio": "3:4",
+      "placement": "Invisi Tapes collection card",
+      "alt": "Development photograph. Caramel blonde hair in a side wave. Not a commercial colour reference."
+    },
+    {
+      "id": "salon",
+      "file": "salon.jpg",
+      "width": 1152,
+      "height": 864,
+      "ratio": "4:3",
+      "placement": "Professional access section",
+      "alt": "Development photograph. A quiet salon interior with a burgundy chair. Not a commercial interior."
+    },
+    {
+      "id": "journal-methods",
+      "file": "journal-shade.jpg",
+      "width": 1152,
+      "height": 864,
+      "ratio": "4:3",
+      "placement": "Journal preview: Wefts, nanos or tapes: which extensions are right for you?",
+      "alt": "Development photograph. Wavy chestnut hair on ivory linen. Not a commercial colour reference."
+    },
+    {
+      "id": "journal-shade",
+      "file": "journal-care.jpg",
+      "width": 1152,
+      "height": 864,
+      "ratio": "4:3",
+      "placement": "Journal preview: Finding your perfect hair extension shade",
+      "alt": "Development photograph. Close view of caramel hair. Not a commercial colour reference."
+    },
+    {
+      "id": "journal-care",
+      "file": "journal-style.jpg",
+      "width": 1152,
+      "height": 864,
+      "ratio": "4:3",
+      "placement": "Journal preview: Your essential hair extension care routine",
+      "alt": "Development photograph. A honey-blonde chignon, seen from behind. Not a commercial colour reference."
+    }
+  ]
+}

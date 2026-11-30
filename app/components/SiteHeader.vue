@@ -1,10 +1,48 @@
 <script setup lang="ts">
+import { homepage } from '#shared/content/homepage'
+
+const destinations = [
+  { href: '/#collections', label: 'Shop' },
+  { href: '/#shade-match', label: 'Shade match' },
+  { href: '/#journal', label: 'Journal' },
+  { href: '/#story', label: 'Our story' },
+] as const
+
+const route = useRoute()
 const open = ref(false)
-const items = ['Shop', 'Shade Match', 'Professionals', 'The Journal', 'Our Story']
+const notice = ref<'search' | 'account' | 'basket' | null>(null)
+const menuButton = ref<HTMLButtonElement | null>(null)
+
+const noticeCopy = {
+  search: {
+    title: 'Search is not published yet',
+    body: 'Search does not open a results page.',
+  },
+  account: {
+    title: 'Account is not published yet',
+    body: 'Account does not open a customer page.',
+  },
+  basket: {
+    title: 'Basket is not published yet',
+    body: 'Basket does not open a basket page.',
+  },
+} as const
+
+function isCurrent(href: string) {
+  const hash = href.slice(href.indexOf('#'))
+  return hash.length > 1 && route.hash === hash
+}
+
+function closeMenu(focusButton = false) {
+  open.value = false
+  if (focusButton) {
+    menuButton.value?.focus()
+  }
+}
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    open.value = false
+  if (event.key === 'Escape' && open.value && notice.value === null) {
+    closeMenu(true)
   }
 }
 
@@ -13,51 +51,99 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 border-b border-line bg-ivory">
-    <p class="bg-burgundy-deep px-4 py-2 text-center text-xs tracking-[0.16em] text-champagne uppercase">
-      Draft preview. Copy and the catalogue are not yet approved.
+  <header class="ikona-header sticky top-0 z-30 bg-burgundy text-champagne">
+    <p class="bg-burgundy-deep px-4 py-2 text-center">
+      <span class="ikona-eyebrow">{{ homepage.announcement }}</span>
     </p>
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-5 md:px-8">
-      <a href="/" class="font-serif text-2xl tracking-[0.18em] text-burgundy uppercase">IKONA</a>
-      <nav aria-label="Primary" class="hidden md:block">
-        <ul class="flex items-center gap-8 text-sm tracking-wide">
-          <li v-for="item in items" :key="item">
-            <span>{{ item }}</span>
-          </li>
-        </ul>
-        <p class="sr-only">
-          These sections are not published yet.
-        </p>
+    <div class="ikona-container flex items-center gap-3 py-3 lg:gap-6">
+      <a href="/" class="ikona-logo-slot">
+        <BrandLogo variant="compact" tone="champagne" label="" />
+        <span class="sr-only">IKONA Hair, home</span>
+      </a>
+      <nav aria-label="Primary" class="hidden items-center gap-4 lg:flex">
+        <a
+          v-for="item in destinations"
+          :key="item.href"
+          :href="item.href"
+          class="ikona-nav"
+          :aria-current="isCurrent(item.href) ? 'page' : undefined"
+        >{{ item.label }}</a>
+        <a
+          href="/#professional"
+          class="ikona-nav-professional"
+          :aria-current="isCurrent('/#professional') ? 'page' : undefined"
+        >Professional access</a>
       </nav>
-      <div class="hidden items-center gap-6 text-sm md:flex">
-        <span>Search</span>
-        <span>Account</span>
-        <span>Basket</span>
+      <div class="ms-auto hidden items-center lg:flex">
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search" @click="notice = 'search'">
+          <IkonaIcon name="search" />
+        </IkonaButton>
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account" @click="notice = 'account'">
+          <IkonaIcon name="account" />
+        </IkonaButton>
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Basket" @click="notice = 'basket'">
+          <IkonaIcon name="basket" />
+        </IkonaButton>
       </div>
-      <button
-        type="button"
-        class="inline-flex min-h-11 min-w-11 items-center justify-center border border-line px-3 text-sm md:hidden"
-        :aria-expanded="open"
-        aria-controls="mobile-navigation"
-        @click="open = !open"
-      >
-        {{ open ? 'Close menu' : 'Open menu' }}
-      </button>
+      <div class="ms-auto flex items-center lg:hidden">
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search" @click="notice = 'search'">
+          <IkonaIcon name="search" />
+        </IkonaButton>
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account" @click="notice = 'account'">
+          <IkonaIcon name="account" />
+        </IkonaButton>
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Basket" @click="notice = 'basket'">
+          <IkonaIcon name="basket" />
+        </IkonaButton>
+        <button
+          ref="menuButton"
+          type="button"
+          class="ikona-button ikona-button-icon ikona-button-icon-brand ikona-menu-button"
+          :aria-expanded="open"
+          aria-controls="mobile-navigation"
+          :aria-label="open ? 'Close menu' : 'Open menu'"
+          @click="open = !open"
+        >
+          <IkonaIcon :name="open ? 'close' : 'menu'" />
+        </button>
+      </div>
     </div>
     <nav
       v-show="open"
       id="mobile-navigation"
       aria-label="Mobile"
-      class="border-t border-line px-4 py-4 md:hidden"
+      class="ikona-mobile-nav lg:hidden"
     >
-      <ul class="space-y-3 text-base">
-        <li v-for="item in items" :key="item">
-          <span>{{ item }}</span>
-        </li>
-        <li>Search</li>
-        <li>Account</li>
-        <li>Basket</li>
-      </ul>
+      <div class="flex flex-col">
+        <a
+          v-for="item in destinations"
+          :key="item.href"
+          :href="item.href"
+          class="ikona-nav"
+          :aria-current="isCurrent(item.href) ? 'page' : undefined"
+          @click="closeMenu()"
+        >
+          {{ item.label }}
+        </a>
+        <button type="button" class="ikona-nav" @click="closeMenu(); notice = 'account'">
+          Account
+        </button>
+        <a
+          href="/#professional"
+          class="ikona-nav-professional mt-4 w-full"
+          :aria-current="isCurrent('/#professional') ? 'page' : undefined"
+          @click="closeMenu()"
+        >
+          Professional access
+        </a>
+      </div>
     </nav>
+    <IkonaDialog
+      :open="notice !== null"
+      :title="notice ? noticeCopy[notice].title : 'Not published'"
+      @close="notice = null"
+    >
+      <p>{{ notice ? noticeCopy[notice].body : '' }}</p>
+    </IkonaDialog>
   </header>
 </template>

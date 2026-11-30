@@ -14,19 +14,61 @@ test('development design system can be reviewed without leaving the draft shop',
   await page.evaluate(() => document.fonts.load('400 16px "Cormorant Garamond"'))
   await page.evaluate(() => document.fonts.ready)
   await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Shared storefront footer' })).toBeVisible()
+  await expect(page.locator('#site-footer')).toBeVisible()
+  const socialHover = page.locator('.ikona-footer-social[data-state="hover"]')
+  await expect(socialHover).toBeVisible()
+  const socialHoverStyle = await socialHover.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      background: style.backgroundColor,
+      color: style.color,
+      radius: style.borderTopLeftRadius,
+      transform: style.transform,
+    }
+  })
+  expect(socialHoverStyle).toEqual({
+    background: 'rgb(64, 13, 24)',
+    color: 'rgb(227, 201, 155)',
+    radius: '50%',
+    transform: 'none',
+  })
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
   await expect(page.locator('a[href="/shop"]')).toHaveCount(0)
 
   await page.setViewportSize({ width: 1280, height: 900 })
   const desktopHero = page.locator('[data-hero="desktop"] .ikona-hero')
   await expect(desktopHero).toBeVisible()
-  expect(await desktopHero.evaluate(element => getComputedStyle(element).fontFamily)).toContain('Cormorant Garamond')
-  expect(await desktopHero.evaluate(element => getComputedStyle(element).fontWeight)).toBe('400')
+  expect(await desktopHero.evaluate(element => getComputedStyle(element).fontFamily)).toContain('Montserrat')
+  expect(await desktopHero.evaluate(element => getComputedStyle(element).fontWeight)).toBe('300')
+  expect(await desktopHero.evaluate(element => getComputedStyle(element).color)).toBe('rgb(245, 235, 221)')
+  const accent = desktopHero.locator('.ikona-hero-accent')
+  expect(await accent.evaluate(element => {
+    const style = getComputedStyle(element)
+    return { style: style.fontStyle, weight: style.fontWeight, color: style.color, family: style.fontFamily }
+  })).toEqual({
+    style: 'italic',
+    weight: '300',
+    color: 'rgb(227, 201, 155)',
+    family: 'Montserrat, "Avenir Next", "Segoe UI", sans-serif',
+  })
   const desktopTops = await desktopHero.locator('.ikona-hero-line').evaluateAll(lines => lines.map(line => line.getBoundingClientRect().top))
   expect(desktopTops[1]).toBeGreaterThan((desktopTops[0] ?? 0) + 8)
   expect(await desktopHero.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-  expect(await page.locator('[data-hero="mobile"] .ikona-hero-line').first().evaluate(element => getComputedStyle(element).display)).toBe('inline')
-  expect(await page.locator('[data-hero="mobile"] .ikona-hero').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+  const mobileHero = page.locator('[data-hero="mobile"] .ikona-hero')
+  const mobileTops = await mobileHero.evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const tops = [...range.getClientRects()].map(rect => rect.top).sort((a, b) => a - b)
+    const lines = []
+    for (const top of tops) {
+      if (lines.length === 0 || top - lines[lines.length - 1] > 8) lines.push(top)
+    }
+    return lines
+  })
+  expect(mobileTops).toHaveLength(3)
+  expect(await mobileHero.locator('.ikona-hero-accent').evaluate(element => getComputedStyle(element).display)).toBe('block')
+  expect(await mobileHero.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
 
   await expect(page.getByRole('navigation', { name: 'Desktop header specimen' }).locator('button')).toHaveText([
     'Shop',

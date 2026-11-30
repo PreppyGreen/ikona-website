@@ -25,5 +25,9 @@ Professional Luxe — Consumer First. Extract at repository root. These are desi
 ## Outstanding standalone screens
 Desktop collection listing, colour guide, length guide, mini basket, signed-in professional product, journal article, story, search, order confirmation, FAQ and contact. Mobile shop, collection, shade match, colour/length guides, professional application, account, journal listing, checkout, mini basket, search and confirmation. Overview tiles are conceptual only.
 
+## Approved homepage
+
+The implemented homepage is frozen. The screenshots in `review/phase-2c/` are the visual regression references at 320, 390, 768 and 1440 pixels. Those files take precedence over the homepage mockups below. Do not replace them unless a new visual change is approved.
+
 ## Implementation constraints
 Use official logo, burgundy #400D18, deep burgundy #28080E, champagne #E3C99B, ivory #FAF7F2. Serif display and existing approved sans-serif functional typography. Consumer shopping first; professional access secondary. Shopify is authoritative for prices, inventory and eligibility. Hosted checkout only. Fixed pack weights 85g weft and 50g nanos/tapes. Six provisional shades, three lengths. No invented reviews, claims, delivery promises, wishlist or unapproved products. All imagery is provisional. Do not extract commercial imagery from mockups. Keep these files outside public/. Review with owner before implementation.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = withDefaults(defineProps<{
   legend: string
-  options: { value: string, label: string, detail?: string }[]
+  options: { value: string, label: string, detail?: string, image?: string }[]
   modelValue: string
   swatch?: boolean
 }>(), {
@@ -37,7 +37,9 @@ function choose(value: string) {
           :checked="modelValue === option.value"
           @change="choose(option.value)"
         >
-        <span v-if="swatch" class="ikona-swatch" aria-hidden="true" />
+        <span v-if="swatch" class="ikona-swatch" aria-hidden="true">
+          <img v-if="option.image" :src="option.image" alt="" width="44" height="44">
+        </span>
         <span>
           <span class="ikona-small block text-espresso">{{ option.label }}</span>
           <span v-if="option.detail" class="ikona-caption block text-ink-soft">{{ option.detail }}</span>
@@ -45,7 +47,7 @@ function choose(value: string) {
       </label>
     </div>
     <p v-if="props.swatch" class="ikona-caption mt-3 text-ink-soft">
-      Shade photographs are supplied separately. This swatch is a placeholder.
+      {{ options.some(option => option.image) ? 'Provisional shade photographs. Not a commercial colour reference.' : 'Shade photographs are supplied separately. This swatch is a placeholder.' }}
     </p>
   </fieldset>
 </template>

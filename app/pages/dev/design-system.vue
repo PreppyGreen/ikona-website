@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { socialProfiles } from '#shared/brand/social'
+import { footerGroups } from '#shared/content/footer'
 import { designShowcaseEnabled } from '#shared/design/showcase'
 
 if (!designShowcaseEnabled(import.meta.dev)) {
@@ -63,12 +65,9 @@ function showLoading() {
         <p class="ikona-eyebrow text-champagne">Development preview</p>
         <h1 class="ikona-display mt-4 max-w-4xl text-ivory">Design system</h1>
         <p class="ikona-intro mt-6 max-w-3xl text-ivory">
-          Tokens and shared components for the IKONA storefront. This page is not part of the shop.
+          Shared components for the frozen Phase 2B homepage. The homepage layout itself is not changed from this page. This page is not part of the shop.
         </p>
-        <p class="ikona-hero mt-10 text-champagne" data-hero="responsive">
-          <span class="ikona-hero-line">Where hair </span>
-          <span class="ikona-hero-line">becomes iconic.</span>
-        </p>
+        <IkonaHeroHeading class="mt-10" data-hero="responsive" />
       </div>
     </header>
 
@@ -89,14 +88,23 @@ function showLoading() {
           <li class="bg-burgundy-deep p-4 text-champagne"><span class="ikona-small">Deep burgundy</span></li>
           <li class="bg-champagne p-4 text-burgundy-deep"><span class="ikona-small">Champagne</span></li>
           <li class="border border-line bg-ivory p-4 text-espresso"><span class="ikona-small">Ivory</span></li>
+          <li class="bg-burgundy p-4 text-hero-ivory"><span class="ikona-small">Hero ivory</span></li>
           <li class="bg-stone p-4 text-espresso"><span class="ikona-small">Stone</span></li>
           <li class="bg-espresso p-4 text-ivory"><span class="ikona-small">Espresso</span></li>
           <li class="border border-line bg-ivory p-4 text-ink-soft"><span class="ikona-small">Secondary text</span></li>
           <li class="border border-line bg-ivory p-4"><span class="ikona-small text-error">Not for text: champagne on ivory</span></li>
         </ul>
-        <div class="mt-6 bg-burgundy px-6 py-8">
-          <p class="ikona-eyebrow text-champagne">Logo file outstanding</p>
-          <p class="ikona-caption mt-3 text-ivory">The official champagne logo on burgundy will replace this specimen.</p>
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+          <div class="bg-burgundy px-6 py-8">
+            <p class="ikona-eyebrow text-champagne">Champagne on burgundy</p>
+            <BrandLogo class="mt-6" variant="compact" tone="champagne" />
+            <BrandLogo class="mt-8" variant="stacked" tone="champagne" />
+          </div>
+          <div class="bg-stone px-6 py-8">
+            <p class="ikona-eyebrow">Burgundy on stone</p>
+            <BrandLogo class="mt-6" variant="compact" tone="burgundy" />
+            <BrandLogo class="mt-8" variant="stacked" tone="burgundy" />
+          </div>
         </div>
       </section>
 
@@ -105,24 +113,19 @@ function showLoading() {
           id="type-heading"
           eyebrow="Type"
           title="Editorial serif, functional sans"
-          intro="Cormorant Garamond sets the hero and editorial headings. Montserrat sets body copy, navigation, buttons, and forms."
+          intro="Cormorant Garamond sets editorial headings. The homepage hero uses Montserrat Light. Montserrat also sets body copy, navigation, buttons, and forms."
         />
         <div class="mt-8 space-y-6">
           <div class="ikona-header bg-burgundy p-6 text-champagne md:p-10" data-hero="desktop">
             <p class="ikona-eyebrow">Desktop</p>
-            <p class="ikona-hero mt-6">
-              <span class="ikona-hero-line">Where hair </span>
-              <span class="ikona-hero-line">becomes iconic.</span>
-            </p>
-            <p class="ikona-caption mt-6 text-ivory">The desktop headline breaks after hair.</p>
+            <IkonaHeroHeading class="mt-6" />
+            <p class="ikona-hero-intro mt-5 max-w-[34rem] text-ivory">Discover a new era of hair. Beautiful length, effortless volume and a look that's unmistakably yours.</p>
+            <p class="ikona-caption mt-6 text-ivory">The desktop headline breaks after hair. Where hair becomes is hero ivory. Iconic. is champagne italic.</p>
           </div>
           <div class="ikona-header max-w-sm bg-burgundy p-5 text-champagne" data-hero="mobile">
             <p class="ikona-eyebrow">Mobile</p>
-            <p class="ikona-hero ikona-hero-mobile mt-4">
-              <span class="ikona-hero-line">Where hair </span>
-              <span class="ikona-hero-line">becomes iconic.</span>
-            </p>
-            <p class="ikona-caption mt-4 text-ivory">The same words wrap between words and stay inside the screen.</p>
+            <IkonaHeroHeading class="ikona-hero-mobile mt-4" />
+            <p class="ikona-caption mt-4 text-ivory">Below 48rem the headline is three lines: Where hair, becomes, then iconic.</p>
           </div>
         </div>
         <div class="mt-10 space-y-6">
@@ -132,7 +135,8 @@ function showLoading() {
           <p class="ikona-intro ikona-reading text-espresso">An editorial introduction stays within the reading measure.</p>
           <p class="ikona-body ikona-reading text-espresso">Body copy uses Montserrat. Long passages are not set in uppercase.</p>
           <p class="ikona-nav text-espresso">Navigation label</p>
-          <p class="ikona-eyebrow text-espresso">Eyebrow label</p>
+          <p class="ikona-eyebrow text-espresso">Our philosophy</p>
+          <p class="ikona-caption mt-2 text-muted">Montserrat 500. 12px below 64rem, 13px from 64rem. Uppercase, with 0.08em letter spacing and normal spaces between words.</p>
         </div>
       </section>
 
@@ -141,12 +145,12 @@ function showLoading() {
           id="nav-heading"
           eyebrow="Navigation"
           title="Header for Phase 2B"
-          intro="A burgundy bar carries the official champagne logo. Consumer destinations come first. Professional access is outlined. Search, account, and basket are icon buttons. These specimens do not open unpublished routes."
+          intro="A burgundy bar carries the official champagne logo. Consumer destinations come first. Professional access is outlined. Search, account, and basket are 44 pixel buttons with a 30 pixel icon, so the mark reads at about 18–20 pixels. These specimens do not open unpublished routes. The held states below show hover, the active route, and keyboard focus without waiting for a pointer."
         />
         <div class="ikona-header mt-8 bg-burgundy text-champagne">
           <p class="ikona-eyebrow px-6 pt-6">Desktop</p>
           <div class="flex flex-wrap items-center gap-x-8 gap-y-2 px-6 py-4">
-            <p class="ikona-caption">Official champagne logo</p>
+            <BrandLogo variant="compact" tone="champagne" label="IKONA Hair" />
             <nav aria-label="Desktop header specimen" class="flex flex-wrap items-center gap-x-4">
               <button type="button" class="ikona-nav">Shop</button>
               <button type="button" class="ikona-nav">Shade match</button>
@@ -170,31 +174,97 @@ function showLoading() {
         <div class="ikona-header ikona-nav-specimen-mobile mt-6 w-full max-w-sm bg-burgundy text-champagne">
           <p class="ikona-eyebrow px-5 pt-6">Mobile</p>
           <div class="px-5 pb-6">
-            <p class="ikona-caption">Official champagne logo</p>
+            <div class="flex items-center">
+              <BrandLogo variant="compact" tone="champagne" label="IKONA Hair" />
+              <div class="ms-auto flex items-center">
+                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search">
+                  <IkonaIcon name="search" />
+                </IkonaButton>
+                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account">
+                  <IkonaIcon name="account" />
+                </IkonaButton>
+                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Basket">
+                  <IkonaIcon name="basket" />
+                </IkonaButton>
+                <button type="button" class="ikona-button ikona-button-icon ikona-button-icon-brand" aria-label="Open menu">
+                  <IkonaIcon name="menu" />
+                </button>
+              </div>
+            </div>
             <nav aria-label="Mobile header specimen" class="mt-4 flex flex-col">
               <button type="button" class="ikona-nav">Shop</button>
               <button type="button" class="ikona-nav">Shade match</button>
               <button type="button" class="ikona-nav">Journal</button>
               <button type="button" class="ikona-nav">Our story</button>
+              <button type="button" class="ikona-nav">Account</button>
               <button type="button" class="ikona-nav-professional mt-4 w-full">Professional access</button>
             </nav>
-            <ul class="mt-6 flex items-center justify-between">
-              <li>
-                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search">
-                  <IkonaIcon name="search" />
-                </IkonaButton>
-              </li>
-              <li>
-                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account">
-                  <IkonaIcon name="account" />
-                </IkonaButton>
-              </li>
-              <li>
-                <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Basket">
-                  <IkonaIcon name="basket" />
-                </IkonaButton>
-              </li>
-            </ul>
+          </div>
+        </div>
+        <div class="ikona-header mt-8 bg-burgundy px-6 py-8 text-champagne">
+          <p class="ikona-eyebrow">States</p>
+          <div class="mt-6 grid gap-8 lg:grid-cols-3">
+            <div>
+              <p class="ikona-small text-ivory">Link</p>
+              <ul class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <li>
+                  <p class="ikona-caption text-ivory">Default</p>
+                  <button type="button" class="ikona-nav">Shop</button>
+                </li>
+                <li>
+                  <p class="ikona-caption text-ivory">Hover</p>
+                  <button type="button" class="ikona-nav" data-state="hover">Shop</button>
+                </li>
+                <li>
+                  <p class="ikona-caption text-ivory">Active</p>
+                  <button type="button" class="ikona-nav" data-state="active">Shop</button>
+                </li>
+                <li>
+                  <p class="ikona-caption text-ivory">Focus</p>
+                  <button type="button" class="ikona-nav" data-state="focus">Shop</button>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <p class="ikona-small text-ivory">Professional access</p>
+              <ul class="mt-3 flex flex-col items-start gap-3">
+                <li>
+                  <p class="ikona-caption text-ivory">Default</p>
+                  <button type="button" class="ikona-nav-professional">Professional access</button>
+                </li>
+                <li>
+                  <p class="ikona-caption text-ivory">Hover</p>
+                  <button type="button" class="ikona-nav-professional" data-state="hover">Professional access</button>
+                </li>
+                <li>
+                  <p class="ikona-caption text-ivory">Focus</p>
+                  <button type="button" class="ikona-nav-professional" data-state="focus">Professional access</button>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <p class="ikona-small text-ivory">Header icon</p>
+              <ul class="mt-3 flex items-center gap-4">
+                <li>
+                  <p class="ikona-caption text-ivory">Default</p>
+                  <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search specimen">
+                    <IkonaIcon name="search" />
+                  </IkonaButton>
+                </li>
+                <li>
+                  <p class="ikona-caption text-ivory">Hover</p>
+                  <IkonaButton variant="icon" class="ikona-button-icon-brand" data-state="hover" label="Search hover specimen">
+                    <IkonaIcon name="search" />
+                  </IkonaButton>
+                </li>
+                <li>
+                  <p class="ikona-caption text-ivory">Focus</p>
+                  <IkonaButton variant="icon" class="ikona-button-icon-brand" data-state="focus" label="Search focus specimen">
+                    <IkonaIcon name="search" />
+                  </IkonaButton>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -338,6 +408,50 @@ function showLoading() {
             <IkonaButton variant="outline" @click="drawerOpen = true">Open example drawer</IkonaButton>
           </div>
         </div>
+      </section>
+
+      <section class="mt-20" aria-labelledby="footer-heading">
+        <IkonaSectionHeading
+          id="footer-heading"
+          eyebrow="Footer"
+          title="Shared storefront footer"
+          intro="The shared footer follows this page. Social icons use the official profiles. A missing page opens a notice."
+        />
+        <div class="mt-8 bg-stone p-6">
+          <ul class="flex flex-wrap items-end gap-6">
+            <li v-for="profile in socialProfiles" :key="profile.id">
+              <p class="ikona-caption text-espresso">{{ profile.label.replace('Follow IKONA on ', '') }}</p>
+              <a class="ikona-footer-social" :href="profile.href" target="_blank" rel="noopener noreferrer">
+                <IkonaIcon :name="profile.id" />
+                <span class="sr-only">{{ profile.label }}, opens in a new tab</span>
+              </a>
+            </li>
+            <li>
+              <p class="ikona-caption text-espresso">Hover</p>
+              <a class="ikona-footer-social" data-state="hover" :href="socialProfiles[0].href" target="_blank" rel="noopener noreferrer">
+                <IkonaIcon name="instagram" />
+                <span class="sr-only">Follow IKONA on Instagram, hover specimen</span>
+              </a>
+            </li>
+            <li>
+              <p class="ikona-caption text-espresso">Focus</p>
+              <a class="ikona-footer-social" data-state="focus" :href="socialProfiles[0].href" target="_blank" rel="noopener noreferrer">
+                <IkonaIcon name="instagram" />
+                <span class="sr-only">Follow IKONA on Instagram, focus specimen</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <ul class="mt-8 grid gap-6 lg:grid-cols-3">
+          <li v-for="group in footerGroups" :key="group.id">
+            <h3 class="ikona-h6 text-burgundy">{{ group.title }}</h3>
+            <p class="ikona-small mt-2 text-espresso">{{ group.links.map(link => link.label).join(', ') }}</p>
+          </li>
+        </ul>
+        <p class="ikona-small mt-6 text-ink-soft">
+          Official profiles: {{ socialProfiles.map(profile => profile.label.replace('Follow IKONA on ', '')).join(', ') }}.
+        </p>
+        <IkonaTextLink class="mt-4" href="#site-footer">Review the shared footer</IkonaTextLink>
       </section>
     </div>
 

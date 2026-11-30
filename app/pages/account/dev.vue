@@ -182,7 +182,7 @@ await loadStatus()
 
 <template>
   <article class="mx-auto max-w-3xl px-4 py-16 md:px-8">
-    <p class="text-xs tracking-[0.2em] text-muted uppercase">Development only</p>
+    <p class="ikona-eyebrow text-muted">Development only</p>
     <h1 class="mt-4 font-serif text-4xl text-espresso">Customer account check</h1>
     <p class="mt-4 max-w-2xl leading-7">
       This page checks Shopify customer sign-in on the development store. It is not the IKONA account design, and it is unavailable in production.

@@ -1,30 +1,134 @@
 <script setup lang="ts">
-import { site } from '#shared/constants/site'
+import { socialProfiles } from '#shared/brand/social'
+import { company, footerGroups, legalLinks, strapline } from '#shared/content/footer'
+
+const year = new Date().getFullYear()
+const unpublished = ref<string | null>(null)
+const consent = ref(false)
+const openGroups = ref<string[]>([])
+const companyIdentity = computed(() => {
+  const jurisdiction = company.jurisdiction.replace(/\.$/, '')
+  return `${company.legalName} · ${jurisdiction} · Company No. ${company.companyNumber}`
+})
+
+function openCookiePreferences() {
+  consent.value = true
+}
+
+function isOpen(id: string) {
+  return openGroups.value.includes(id)
+}
+
+function toggleGroup(id: string) {
+  openGroups.value = isOpen(id)
+    ? openGroups.value.filter(group => group !== id)
+    : [...openGroups.value, id]
+}
 </script>
 
 <template>
-  <footer class="border-t border-line bg-stone">
-    <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4 md:px-8">
-      <div>
-        <p class="font-serif text-xl tracking-[0.16em] text-burgundy uppercase">{{ site.name }}</p>
-        <p class="mt-4 text-sm leading-6 text-ink-soft">
-          Company details, VAT number and registered address will be published here once approved.
-        </p>
+  <footer id="site-footer" class="ikona-footer">
+    <div class="ikona-container ikona-footer-inner">
+      <div class="ikona-footer-columns">
+        <div class="ikona-footer-brand">
+          <a href="/" class="ikona-footer-logo-link">
+            <BrandLogo variant="stacked" tone="burgundy" label="" />
+            <span class="sr-only">IKONA Hair, home</span>
+          </a>
+          <p class="ikona-footer-strapline">{{ strapline }}</p>
+          <ul class="ikona-footer-socials">
+            <li v-for="profile in socialProfiles" :key="profile.id">
+              <a
+                class="ikona-footer-social"
+                :href="profile.href"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <IkonaIcon :name="profile.id" />
+                <span class="sr-only">{{ profile.label }}, opens in a new tab</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="ikona-footer-desktop">
+          <nav v-for="group in footerGroups" :key="group.id" :aria-label="group.title">
+            <h2 class="ikona-h6 ikona-footer-heading">{{ group.title }}</h2>
+            <ul class="ikona-footer-links">
+              <li v-for="link in group.links" :key="link.label">
+                <a v-if="link.href" class="ikona-footer-link" :href="link.href">{{ link.label }}</a>
+                <button v-else type="button" class="ikona-footer-link" @click="unpublished = link.label">
+                  {{ link.label }}
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="ikona-footer-mobile">
+          <div v-for="group in footerGroups" :key="group.id" class="ikona-footer-group">
+            <h2 class="ikona-footer-heading">
+              <button
+                type="button"
+                class="ikona-footer-disclosure"
+                :aria-expanded="isOpen(group.id)"
+                :aria-controls="`footer-${group.id}`"
+                @click="toggleGroup(group.id)"
+              >
+                {{ group.title }}
+                <span aria-hidden="true">{{ isOpen(group.id) ? '−' : '+' }}</span>
+              </button>
+            </h2>
+            <ul v-show="isOpen(group.id)" :id="`footer-${group.id}`" class="ikona-footer-links">
+              <li v-for="link in group.links" :key="link.label">
+                <a v-if="link.href" class="ikona-footer-link" :href="link.href">{{ link.label }}</a>
+                <button v-else type="button" class="ikona-footer-link" @click="unpublished = link.label">
+                  {{ link.label }}
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
-      <div>
-        <h2 class="text-sm tracking-[0.14em] uppercase">Customer care</h2>
-        <p class="mt-4 text-sm leading-6 text-ink-soft">Contact, delivery and returns pages are not published yet.</p>
-      </div>
-      <div>
-        <h2 class="text-sm tracking-[0.14em] uppercase">Shopping</h2>
-        <p class="mt-4 text-sm leading-6 text-ink-soft">The collection will appear here after the catalogue is confirmed.</p>
-      </div>
-      <div>
-        <h2 class="text-sm tracking-[0.14em] uppercase">Newsletter</h2>
-        <p class="mt-4 text-sm leading-6 text-ink-soft">
-          The existing signup newsletter stays in its current system. This draft does not collect addresses.
-        </p>
+
+      <div class="ikona-footer-legal">
+        <ul class="ikona-footer-legal-links">
+          <li v-for="link in legalLinks" :key="link.id">
+            <button
+              v-if="link.id === 'consent'"
+              type="button"
+              class="ikona-footer-link ikona-footer-legal-link"
+              @click="openCookiePreferences"
+            >
+              {{ link.label }}
+            </button>
+            <button
+              v-else
+              type="button"
+              class="ikona-footer-link ikona-footer-legal-link"
+              @click="unpublished = link.label"
+            >
+              {{ link.label }}
+            </button>
+          </li>
+        </ul>
+        <div class="ikona-footer-company">
+          <p>{{ companyIdentity }}</p>
+          <p v-if="company.vatNumber">VAT registration number {{ company.vatNumber }}.</p>
+        </div>
+        <p class="ikona-footer-copy">© {{ year }} {{ company.legalName }}. All rights reserved.</p>
       </div>
     </div>
+
+    <IkonaDialog
+      :open="unpublished !== null"
+      :title="unpublished ? `${unpublished} is not published yet` : 'Not published'"
+      @close="unpublished = null"
+    >
+      <p>{{ unpublished ? `${unpublished} does not open a further page.` : '' }}</p>
+    </IkonaDialog>
+    <IkonaDialog :open="consent" title="Cookie preferences" @close="consent = false">
+      <p>Consent settings are not available yet.</p>
+    </IkonaDialog>
   </footer>
 </template>

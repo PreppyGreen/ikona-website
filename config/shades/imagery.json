@@ -1,0 +1,32 @@
+{
+  "provisional": true,
+  "purpose": "Development shade photography for the storefront. These colours are not an approved commercial reference and do not represent a supplier product.",
+  "notice": "Provisional shade photograph. Not a commercial colour reference.",
+  "shopifyUpload": false,
+  "colourSpace": "sRGB",
+  "aspectRatio": "128:317",
+  "composition": "Six edge-to-edge crops from the supplied shade spectrum. The burgundy ground, rounded panel and printed shade name are not part of the asset. Shade names are rendered in HTML.",
+  "source": {
+    "file": "config/shades/source/shade-spectrum.jpg",
+    "width": 1024,
+    "height": 512,
+    "note": "The supplied sheet is 1024 by 512. Each master is the unscaled rectangular crop, 128 by 317. The unsuffixed website file is that crop resampled to 384 by 951 for display."
+  },
+  "master": {
+    "width": 128,
+    "height": 317,
+    "directory": "config/shades/masters"
+  },
+  "derivatives": [
+    { "width": 128, "height": 317, "suffix": "-128" },
+    { "width": 384, "height": 951, "suffix": "" }
+  ],
+  "shades": [
+    { "handle": "shade-001", "file": "espresso-001", "master": "espresso-001.png" },
+    { "handle": "shade-002", "file": "dark-chocolate-002", "master": "dark-chocolate-002.png" },
+    { "handle": "shade-003", "file": "chestnut-003", "master": "chestnut-003.png" },
+    { "handle": "shade-004", "file": "caramel-004", "master": "caramel-004.png" },
+    { "handle": "shade-005", "file": "honey-blonde-005", "master": "honey-blonde-005.png" },
+    { "handle": "shade-006", "file": "champagne-blonde-006", "master": "champagne-blonde-006.png" }
+  ]
+}
