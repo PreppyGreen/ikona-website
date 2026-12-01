@@ -133,13 +133,24 @@ function storefrontReturnPath(value: string): string | null {
     return null
   }
   const pathname = url.pathname
+  const accountOrder = segments.length === 4
+    && segments[1] === 'account'
+    && segments[2] === 'orders'
+    && /^[1-9]\d{0,18}$/.test(segments[3] ?? '')
+  const accountPage = (segments.length === 2 && segments[1] === 'account')
+    || (segments.length === 3 && segments[1] === 'account' && (segments[2] === 'orders' || segments[2] === 'addresses'))
   const allowed = pathname === '/'
     || pathname === '/shop'
     || pathname === '/basket'
+    || accountPage
+    || accountOrder
     || (segments.length === 3 && segments[1] === 'collections' && isCollectionHandle(segments[2] ?? ''))
     || (segments.length === 3 && segments[1] === 'products' && isProductHandle(segments[2] ?? ''))
   if (!allowed) {
     return null
+  }
+  if (pathname.startsWith('/account')) {
+    return pathname
   }
   const params = new URLSearchParams()
   for (const key of RETURN_QUERY_KEYS) {

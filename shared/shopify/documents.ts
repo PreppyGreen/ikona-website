@@ -352,6 +352,145 @@ export const CUSTOMER_PROFILE = `
   }
 `
 
+const ACCOUNT_ADDRESS = `
+  id
+  firstName
+  lastName
+  address1
+  address2
+  city
+  zoneCode
+  zip
+  countryCode
+  phoneNumber
+`
+
+const ACCOUNT_ORDER_SUMMARY = `
+  id
+  name
+  processedAt
+  financialStatus
+  fulfillmentStatus
+  totalPrice { amount currencyCode }
+`
+
+export const CUSTOMER_ACCOUNT = `
+  query CustomerAccount {
+    customer {
+      firstName
+      lastName
+      emailAddress { emailAddress }
+      phoneNumber { phoneNumber }
+      defaultAddress { ${ACCOUNT_ADDRESS} }
+      addresses(first: 10) {
+        pageInfo { hasNextPage }
+        nodes { id }
+      }
+      orders(first: 10, sortKey: PROCESSED_AT, reverse: true) {
+        pageInfo { hasNextPage }
+        nodes { ${ACCOUNT_ORDER_SUMMARY} }
+      }
+    }
+  }
+`
+
+export const CUSTOMER_ORDERS = `
+  query CustomerOrders($after: String) {
+    customer {
+      orders(first: 10, after: $after, sortKey: PROCESSED_AT, reverse: true) {
+        pageInfo { hasNextPage endCursor }
+        nodes { ${ACCOUNT_ORDER_SUMMARY} }
+      }
+    }
+  }
+`
+
+export const CUSTOMER_ORDER = `
+  query CustomerOrder($id: ID!) {
+    order(id: $id) {
+      id
+      name
+      processedAt
+      financialStatus
+      fulfillmentStatus
+      totalPrice { amount currencyCode }
+      subtotal { amount currencyCode }
+      totalShipping { amount currencyCode }
+      totalTax { amount currencyCode }
+      shippingAddress { ${ACCOUNT_ADDRESS} }
+      lineItems(first: 20) {
+        pageInfo { hasNextPage }
+        nodes {
+          id
+          title
+          name
+          quantity
+          variantTitle
+          variantOptions { name value }
+          totalPrice { amount currencyCode }
+        }
+      }
+      fulfillments(first: 5) {
+        pageInfo { hasNextPage }
+        nodes {
+          status
+          estimatedDeliveryAt
+          latestShipmentStatus
+          trackingInformation { company number url }
+        }
+      }
+    }
+  }
+`
+
+export const CUSTOMER_ADDRESSES = `
+  query CustomerAddresses {
+    customer {
+      defaultAddress { id }
+      addresses(first: 10) {
+        pageInfo { hasNextPage }
+        nodes { ${ACCOUNT_ADDRESS} }
+      }
+    }
+  }
+`
+
+export const CUSTOMER_UPDATE = `
+  mutation CustomerUpdate($input: CustomerUpdateInput!) {
+    customerUpdate(input: $input) {
+      customer { firstName lastName }
+      userErrors { field message }
+    }
+  }
+`
+
+export const CUSTOMER_ADDRESS_CREATE = `
+  mutation CustomerAddressCreate($address: CustomerAddressInput!, $defaultAddress: Boolean) {
+    customerAddressCreate(address: $address, defaultAddress: $defaultAddress) {
+      customerAddress { id }
+      userErrors { field message }
+    }
+  }
+`
+
+export const CUSTOMER_ADDRESS_UPDATE = `
+  mutation CustomerAddressUpdate($addressId: ID!, $address: CustomerAddressInput, $defaultAddress: Boolean) {
+    customerAddressUpdate(addressId: $addressId, address: $address, defaultAddress: $defaultAddress) {
+      customerAddress { id }
+      userErrors { field message }
+    }
+  }
+`
+
+export const CUSTOMER_ADDRESS_DELETE = `
+  mutation CustomerAddressDelete($addressId: ID!) {
+    customerAddressDelete(addressId: $addressId) {
+      deletedAddressId
+      userErrors { field message }
+    }
+  }
+`
+
 export const STOREFRONT_SHOP = `
   query StorefrontShop @inContext(country: GB, language: EN) {
     shop {

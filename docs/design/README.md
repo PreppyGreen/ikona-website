@@ -47,7 +47,7 @@ The live development-store session on 1 December 2026 is recorded in `review/pha
 
 ## Phase 4B account
 
-Not started. A proposal is in `docs/IMPLEMENTATION-PLAN.md`. Visual evidence, once approved for implementation, will be saved in `review/phase-4b/` at 320, 390, 768 and 1440 pixels. Those files will not replace the retail baselines.
+Implemented on 1 December 2026 and awaiting visual approval. The screenshots in `review/phase-4b/` show the live development-store account at 320, 390, 768 and 1440 pixels. They are not a frozen baseline and do not replace the retail baselines. There is no live order-detail screenshot because the retail customer has no orders.
 
 ## Phase 4F checkout branding
 

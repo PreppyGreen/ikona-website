@@ -131,6 +131,12 @@ These results are a live Shopify customer session on the development store. They
 | Customer id on the cart | Not available. `unauthenticated_read_customers` was not added. The signed-in hosted checkout account is the association evidence. |
 | Identity after sign-out | Passed on 1 December 2026 in the same browser. Cookies were not cleared. Signed-in checkout showed the account chip for `hello@ikonahair.com`. After storefront sign-out, checkout showed an empty email field and a Sign in link, with no account menu. The Espresso 20 inch line remained at £375.00. Autocomplete did not fill the email. United Kingdom is the retail basket country. |
 
+## Phase 4B account, 1 December 2026
+
+`/account`, `/account/orders`, and `/account/addresses` read and change the signed-in customer through the Customer Account API. No new API permission was added. `customerUpdate` accepts only `firstName` and `lastName`, so email and telephone stay read-only. A UK national telephone is sent as E.164. Shopify rejected `07700 900123`. Address ids and order ids in a path are numeric. The server rebuilds the Shopify id and checks that it belongs to the signed-in customer.
+
+On the development store, the retail customer saved and then cleared both names. Address create, edit, set-as-default, and deletion of a non-default address persisted. Creating an address with the default option selected did not mark it as the default until `customerAddressUpdate` set `defaultAddress: true`. Shopify will not delete the last default address. One address remains: 3 Test Lane, London, SW1A 2AA, United Kingdom, with no telephone. The customer still has no orders. Sign-out left the basket as one Espresso 20 inch pack at £375.00, and the following sign-in restored the empty name and that remaining address.
+
 The customer authentication milestone is complete for the 29 November account flow. Retail basket integration, hosted checkout, and the customer authentication lifecycle are validated on the development store. The development-store B2B catalogue is configured and the professional test customer is associated. Professional sign-in, eligibility, basket creation, and hosted checkout passed in the browser on 29 November 2026. The first mixed basket failed before the `cartCreate` correction, as recorded under Trade pricing. That sequence was not changed again after the successful checkout.
 
 ## Trade pricing

@@ -2387,3 +2387,132 @@ dialog.ikona-dialog::backdrop {
     transition: transform 220ms ease;
   }
 }
+
+.ikona-account {
+  padding-block: 2rem 3rem;
+}
+
+.ikona-account :is(h1, a, button, input, select) {
+  scroll-margin-top: 7.5rem;
+}
+
+.ikona-account-layout,
+.ikona-account-stack,
+.ikona-account-list,
+.ikona-account-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+.ikona-account-nav,
+.ikona-account-actions,
+.ikona-account-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.ikona-account-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--color-espresso);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ikona-account-link[aria-current="page"] {
+  color: var(--color-burgundy);
+}
+
+.ikona-account-nav .ikona-button-text {
+  justify-content: flex-start;
+}
+
+.ikona-account-panel {
+  border: 1px solid var(--color-line);
+  background: var(--color-ivory);
+  padding: 1.25rem;
+}
+
+.ikona-account-details {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.ikona-account-details dt {
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.ikona-account-details dd {
+  margin-top: 0.25rem;
+}
+
+.ikona-account-order {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--color-line);
+  padding: 1rem;
+  text-decoration: none;
+}
+
+.ikona-account-line {
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 1rem;
+}
+
+.ikona-account-line:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ikona-account-skeleton {
+  height: 2.75rem;
+}
+
+@media (min-width: 48rem) {
+  .ikona-account-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ikona-account-fields .is-wide {
+    grid-column: 1 / -1;
+  }
+
+  .ikona-account-order {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .ikona-account {
+    padding-block: 2.5rem 4rem;
+  }
+
+  .ikona-account-layout {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    column-gap: 3rem;
+    row-gap: 1.5rem;
+  }
+
+  .ikona-account-heading {
+    grid-column: 1 / -1;
+  }
+
+  .ikona-account-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .ikona-account-panel {
+    padding: 1.5rem;
+  }
+}

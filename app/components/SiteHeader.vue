@@ -33,8 +33,8 @@ const accountReturn = computed(() => {
   const query = params.toString()
   return query ? `${route.path}?${query}` : route.path
 })
-const accountHref = computed(() => signedIn.value ? '/account/logout' : `/account/login?return=${encodeURIComponent(accountReturn.value)}`)
-const accountLabel = computed(() => signedIn.value ? 'Sign out' : 'Account')
+const accountHref = computed(() => signedIn.value ? '/account' : `/account/login?return=${encodeURIComponent(accountReturn.value)}`)
+const accountLabel = computed(() => signedIn.value ? 'My account' : 'Sign in')
 
 function isCurrent(href: string) {
   if (href === '/shop') {
