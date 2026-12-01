@@ -11,9 +11,11 @@ import {
   type RetailProductQuery,
 } from '../../../shared/shopify/retail-product'
 import { toShopperBasket } from '../../../shared/shopify/retail-basket'
+import { GUEST_AUDIENCE, retailBuyerIdentity, retailIdentityConfirmed, type RetailAudience } from '../../../shared/shopify/retail-identity'
 import { stockAdjustmentMessage, type ShopperBasket } from '../../../shared/shopify/shopper-basket'
 import { addDevelopmentBasketLines, createDevelopmentBasket, readDevelopmentBasket } from './basket'
 import { queueBasket } from './basket-lock'
+import { alignRetailCart } from './retail-basket'
 import { queryStorefront } from './storefront'
 
 export interface RetailAddSuccess {
@@ -43,6 +45,7 @@ export async function addRetailProductLine(input: {
   quantity: number
   cartId: string | null
   fetchImpl?: typeof fetch
+  resolveAudience?: () => Promise<RetailAudience>
 }): Promise<RetailAddSuccess | RetailAddFailure> {
   if (!Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > 99) {
     return { ok: false, status: 409, message: 'Choose a quantity from 1 to 99.' }
@@ -80,17 +83,23 @@ export async function addRetailProductLine(input: {
   const line = { merchandiseId: variant.merchandiseId, quantity: submit }
   try {
     return await queueBasket(input.cartId ?? 'new-basket', async () => {
+      const audience = await (input.resolveAudience ?? (async () => GUEST_AUDIENCE))()
+      const secrets = audience.accessToken ? [audience.accessToken] : undefined
+      const identity = retailBuyerIdentity(audience.accessToken)
       const cartId = input.cartId
       const prior = cartId
-        ? await readDevelopmentBasket(input.env, cartId, input.fetchImpl).catch(() => null)
+        ? await readDevelopmentBasket(input.env, cartId, input.fetchImpl, secrets).catch(() => null)
         : null
       const before = prior?.basket?.lines.find(item => item.merchandiseId === variant.merchandiseId)?.quantity ?? 0
+      if (cartId && prior?.basket) {
+        await alignRetailCart(input.env, cartId, audience, input.fetchImpl)
+      }
       const existing = cartId && prior?.basket
-        ? await addDevelopmentBasketLines(input.env, cartId, [line], input.fetchImpl).catch(() => null)
+        ? await addDevelopmentBasketLines(input.env, cartId, [line], input.fetchImpl, secrets).catch(() => null)
         : null
       const outcome = existing?.basket
         ? existing
-        : await createDevelopmentBasket(input.env, [line], input.fetchImpl)
+        : await createDevelopmentBasket(input.env, [line], input.fetchImpl, audience.signedIn ? identity : undefined, secrets)
       if (!outcome.basket) {
         return { ok: false as const, status: 503 as const, message: 'The line could not be added to the basket.' }
       }
@@ -100,11 +109,12 @@ export async function addRetailProductLine(input: {
         return { ok: false as const, status: 409 as const, message: sanitiseShopifyText(outcome.messages[0] || 'The line could not be added to the basket.', []) }
       }
       const adjustment = accepted < requested || limited ? stockAdjustmentMessage(saved.quantity) : null
+      const identityConfirmed = outcome.userErrors.length === 0 && retailIdentityConfirmed(outcome.basket, audience)
       return {
         ok: true as const,
         cartId: outcome.basket.id,
         adjustment,
-        basket: toShopperBasket(outcome.basket, false),
+        basket: toShopperBasket(outcome.basket, false, identityConfirmed),
         confirmation: {
           productTitle: product.title,
           shade: variant.shadeName,

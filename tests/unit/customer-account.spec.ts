@@ -68,6 +68,17 @@ describe('customer account authentication', () => {
     expect(safeReturnPath('/account/dev', false)).toBe('/')
     expect(safeReturnPath('/account/dev', true)).toBe('/account/dev')
     expect(safeReturnPath('https://evil.example', true)).toBe('/')
+    expect(safeReturnPath('/products/genius-weft?shade=espresso&length=20', false)).toBe('/products/genius-weft?shade=espresso&length=20')
+    expect(safeReturnPath('/collections/hair-extensions?sort=featured&page=2', false)).toBe('/collections/hair-extensions?sort=featured&page=2')
+    expect(safeReturnPath('/products/genius-weft?shade=espresso&next=https://evil.example', false)).toBe('/products/genius-weft?shade=espresso')
+    expect(safeReturnPath('//evil.example', false)).toBe('/')
+    expect(safeReturnPath('/%2F%2Fevil.example', false)).toBe('/')
+    expect(safeReturnPath('https%3A%2F%2Fevil.example', false)).toBe('/')
+    expect(safeReturnPath('%2F%2Fevil.example', false)).toBe('/')
+    expect(safeReturnPath('/products/%2e%2e/shop', false)).toBe('/')
+    expect(safeReturnPath('/products/not-a-product?shade=espresso', false)).toBe('/')
+    expect(safeReturnPath('/%', false)).toBe('/')
+    expect(safeReturnPath('/\\evil.example', false)).toBe('/')
   })
 
   it('maps the customer profile without using an ID token claim', () => {
@@ -132,6 +143,41 @@ describe('customer account authentication', () => {
     expect(invalid.body.status).toBe('signed-out')
     expect(invalid.cookies.length).toBeGreaterThan(0)
     expect(invalid.cookies.every(cookie => cookie.maxAge === 0)).toBe(true)
+  })
+
+  it('refreshes one expired session once when two requests overlap', async () => {
+    const expired = encryptPayload({ accessToken: 'old-access-token-value', expiresAt: Date.now() - 1000, graphqlUrl: `https://${domain}/customer/api/${SHOPIFY_API_VERSION}/graphql` }, sessionKey)
+    const refresh = encryptPayload('refresh-token-value', sessionKey)
+    const idToken = encryptPayload('id-token-value', sessionKey)
+    const customer = encryptPayload('gid://shopify/Customer/1', sessionKey)
+    let tokenCalls = 0
+    const fetchImpl: typeof fetch = async (url) => {
+      const href = String(url)
+      if (href.includes('openid-configuration')) {
+        return jsonResponse({
+          issuer: `https://${domain}`,
+          authorization_endpoint: `https://${domain}/authentication/oauth/authorize`,
+          token_endpoint: `https://${domain}/authentication/oauth/token`,
+          end_session_endpoint: `https://${domain}/authentication/logout`,
+          jwks_uri: `https://${domain}/.well-known/jwks.json`,
+        })
+      }
+      if (href.includes('/oauth/token')) {
+        tokenCalls += 1
+        await new Promise(resolve => setTimeout(resolve, 20))
+        return jsonResponse({ access_token: 'new-access-token-value', expires_in: 3600, id_token: 'new-id-token', refresh_token: 'new-refresh-token' })
+      }
+      return jsonResponse({ data: { customer: { id: 'gid://shopify/Customer/1', emailAddress: { emailAddress: 'ava@example.com' } } } })
+    }
+    const cookies = { session: expired, refresh, idToken, customer }
+    const [first, second] = await Promise.all([
+      refreshCustomerSession({ env, siteUrl: 'https://ikonahair.com', cookies, fetchImpl }),
+      refreshCustomerSession({ env, siteUrl: 'https://ikonahair.com', cookies, fetchImpl }),
+    ])
+    expect(tokenCalls).toBe(1)
+    expect(first.body.status).toBe('signed-in')
+    expect(second.body.status).toBe('signed-in')
+    expect(JSON.stringify([first.body, second.body])).not.toContain('new-access-token-value')
   })
 
   it('clears cookies on logout and does not put the ID token in the response body', async () => {

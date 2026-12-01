@@ -10,7 +10,8 @@ const destinations = [
 
 const route = useRoute()
 const open = ref(false)
-const notice = ref<'search' | 'account' | null>(null)
+const notice = ref<'search' | null>(null)
+const signedIn = ref(false)
 const basket = useBasket()
 const menuButton = ref<HTMLButtonElement | null>(null)
 
@@ -19,11 +20,21 @@ const noticeCopy = {
     title: 'Search is not published yet',
     body: 'Search does not open a results page.',
   },
-  account: {
-    title: 'Account is not published yet',
-    body: 'Account does not open a customer page.',
-  },
 } as const
+
+const accountReturn = computed(() => {
+  const params = new URLSearchParams()
+  for (const key of ['shade', 'length', 'method', 'sort', 'page'] as const) {
+    const value = route.query[key]
+    if (typeof value === 'string' && value.length > 0) {
+      params.set(key, value)
+    }
+  }
+  const query = params.toString()
+  return query ? `${route.path}?${query}` : route.path
+})
+const accountHref = computed(() => signedIn.value ? '/account/logout' : `/account/login?return=${encodeURIComponent(accountReturn.value)}`)
+const accountLabel = computed(() => signedIn.value ? 'Sign out' : 'Account')
 
 function isCurrent(href: string) {
   if (href === '/shop') {
@@ -53,7 +64,16 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
+onMounted(async () => {
+  window.addEventListener('keydown', onKeydown)
+  try {
+    const status = await $fetch<{ signedIn?: boolean }>('/account/presence')
+    signedIn.value = status.signedIn === true
+  }
+  catch {
+    signedIn.value = false
+  }
+})
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
@@ -85,7 +105,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search" @click="notice = 'search'">
           <IkonaIcon name="search" />
         </IkonaButton>
-        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account" @click="notice = 'account'">
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" :href="accountHref" :label="accountLabel">
           <IkonaIcon name="account" />
         </IkonaButton>
         <IkonaButton variant="icon" class="ikona-button-icon-brand" :label="basketLabel" @click="openBasket">
@@ -99,7 +119,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Search" @click="notice = 'search'">
           <IkonaIcon name="search" />
         </IkonaButton>
-        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account" @click="notice = 'account'">
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" :href="accountHref" :label="accountLabel">
           <IkonaIcon name="account" />
         </IkonaButton>
         <IkonaButton variant="icon" class="ikona-button-icon-brand" :label="basketLabel" @click="openBasket">
@@ -138,9 +158,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         >
           {{ item.label }}
         </a>
-        <button type="button" class="ikona-nav" @click="closeMenu(); notice = 'account'">
-          Account
-        </button>
+        <a :href="accountHref" class="ikona-nav" @click="closeMenu()">
+          {{ accountLabel }}
+        </a>
         <a
           href="/#professional"
           class="ikona-nav-professional mt-4 w-full"

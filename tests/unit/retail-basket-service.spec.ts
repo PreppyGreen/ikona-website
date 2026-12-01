@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { basketResponseDisposition, loadRetailBasket, prepareRetailCheckout } from '../../server/services/shopify/retail-basket'
+import { basketLineKey, toShopperBasket } from '../../shared/shopify/retail-basket'
+import { GUEST_AUDIENCE, retailBasketChange, retailProductSelection } from '../../shared/shopify/retail-identity'
+import { basketResponseDisposition, changeRetailBasketLine, loadRetailBasket, prepareRetailCheckout } from '../../server/services/shopify/retail-basket'
+import { resolveRetailAudience } from '../../server/services/shopify/retail-audience'
+import { retireRetailSession } from '../../server/services/shopify/retail-session'
+import type { CartPayload } from '../../shared/shopify/types'
 
 const env = {
   NUXT_SHOPIFY_STORE_DOMAIN: 'ikona-development.myshopify.com',
@@ -22,7 +27,160 @@ describe('retail basket service', () => {
   })
 
   it('clears only an expired or missing basket', () => {
-    expect(basketResponseDisposition({ cartId: null, basket: null, expired: true, unavailableMessage: 'Your basket has expired. Please add the items again.' })).toBe('clear')
-    expect(basketResponseDisposition({ cartId: null, basket: null, expired: false, unavailableMessage: null })).toBe('clear')
+    expect(basketResponseDisposition({ cartId: null, basket: null, expired: true, unavailableMessage: 'Your basket has expired. Please add the items again.', identityConfirmed: false })).toBe('clear')
+    expect(basketResponseDisposition({ cartId: null, basket: null, expired: false, unavailableMessage: null, identityConfirmed: false })).toBe('clear')
+  })
+
+  it('confirms a retail customer with the server token and ignores a browser-supplied identity', async () => {
+    const hostile = {
+      id: 'aaaaaaaaaaaaaaaaaaaaaa',
+      quantity: 1,
+      customerAccessToken: 'browser-token',
+      customerId: 'gid://shopify/Customer/9',
+      companyLocationId: 'gid://shopify/CompanyLocation/1',
+    }
+    expect(retailBasketChange(hostile)).toEqual({ id: hostile.id, quantity: 1 })
+    expect(JSON.stringify(retailProductSelection({ ...hostile, shade: 'espresso', length: '20' }))).not.toContain('browser-token')
+    const identities: unknown[] = []
+    const fetchImpl = cartFetch((query, variables) => {
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        identities.push(variables?.buyerIdentity)
+        return mutation(payload('gid://shopify/Customer/5770'))
+      }
+      return { cart: payload(null) }
+    })
+    const checkout = await prepareRetailCheckout(env, cartId, fetchImpl, async () => ({ signedIn: true, accessToken: 'server-token' }))
+    expect(identities).toEqual([{ countryCode: 'GB', customerAccessToken: 'server-token', companyLocationId: null }])
+    expect(checkout.url).toMatch(/^https:\/\/ikona-development\.myshopify\.com\//)
+    expect(checkout.result.basket?.subtotal.amount).toBe('375.00')
+    expect(checkout.result.basket?.lines).toHaveLength(1)
+    const view = toShopperBasket(checkout.result.basket, true, checkout.result.identityConfirmed)
+    expect(view.checkoutReady).toBe(true)
+    expect(JSON.stringify(view)).not.toContain('server-token')
+    expect(JSON.stringify(view)).not.toContain('gid://')
+  })
+
+  it('keeps the lines and blocks checkout when Shopify does not confirm the identity', async () => {
+    const fetchImpl = cartFetch((query) => {
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        return mutation(payload('gid://shopify/Customer/1', 'gid://shopify/CompanyLocation/1'), ['Customer is invalid'])
+      }
+      return { cart: payload('gid://shopify/Customer/1') }
+    })
+    const checkout = await prepareRetailCheckout(env, cartId, fetchImpl, async () => GUEST_AUDIENCE)
+    expect(checkout.url).toBeNull()
+    expect(checkout.result.identityConfirmed).toBe(false)
+    expect(checkout.result.basket?.lines).toHaveLength(1)
+    expect(checkout.result.basket?.subtotal.amount).toBe('375.00')
+    expect(checkout.result.unavailableMessage).toContain('still saved')
+    expect(basketResponseDisposition(checkout.result)).toBe('publish')
+  })
+
+  it('does not use a retired session and serialises identity updates', async () => {
+    retireRetailSession('retired-session')
+    let called = false
+    const retired = await resolveRetailAudience({
+      env: { ...env, NUXT_SHOPIFY_CUSTOMER_CLIENT_ID: 'customer-client', NUXT_SHOPIFY_SESSION_KEY: '0123456789abcdef0123456789abcdef' },
+      siteUrl: 'https://localhost:3000',
+      cookies: { session: 'retired-session' },
+      fetchImpl: async () => {
+        called = true
+        return new Response('{}')
+      },
+    })
+    expect(called).toBe(false)
+    expect(retired.audience).toEqual(GUEST_AUDIENCE)
+
+    let customer: string | null = 'gid://shopify/Customer/1'
+    let updates = 0
+    let updating = false
+    let overlapped = false
+    const fetchImpl = cartFetch(async (query) => {
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        if (updating) overlapped = true
+        updating = true
+        updates += 1
+        await new Promise(resolve => setTimeout(resolve, 30))
+        updating = false
+        customer = null
+        return mutation(payload(null))
+      }
+      if (query.includes('cartLinesUpdate')) {
+        return { cartLinesUpdate: { cart: payload(customer), userErrors: [], warnings: [] } }
+      }
+      return { cart: payload(customer) }
+    })
+    const guest = async () => GUEST_AUDIENCE
+    const [first, changed] = await Promise.all([
+      prepareRetailCheckout(env, cartId, fetchImpl, guest),
+      changeRetailBasketLine(env, cartId, basketLineKey('gid://shopify/CartLine/1'), 2, fetchImpl, guest),
+    ])
+    expect(updates).toBe(2)
+    expect(overlapped).toBe(false)
+    expect(first.url).toMatch(/^https:\/\//)
+    expect(changed.basket?.lines[0]?.quantity).toBe(1)
+    expect(changed.identityConfirmed).toBe(true)
   })
 })
+
+function payload(customerId: string | null, locationId: string | null = null): CartPayload {
+  return {
+    id: cartId,
+    checkoutUrl: 'https://ikona-development.myshopify.com/cart/c/secret',
+    totalQuantity: 1,
+    buyerIdentity: {
+      countryCode: 'GB',
+      customer: customerId ? { id: customerId } : null,
+      purchasingCompany: locationId ? { location: { id: locationId } } : null,
+    },
+    discountCodes: [],
+    discountAllocations: [],
+    cost: {
+      subtotalAmount: { amount: '375.00', currencyCode: 'GBP' },
+      totalAmount: { amount: '375.00', currencyCode: 'GBP' },
+      totalTaxAmount: null,
+    },
+    lines: {
+      nodes: [{
+        id: 'gid://shopify/CartLine/1',
+        quantity: 1,
+        cost: {
+          amountPerQuantity: { amount: '375.00', currencyCode: 'GBP' },
+          totalAmount: { amount: '375.00', currencyCode: 'GBP' },
+        },
+        merchandise: {
+          id: 'gid://shopify/ProductVariant/1',
+          sku: 'IK-GW-20-001',
+          availableForSale: true,
+          quantityAvailable: 10,
+          selectedOptions: [
+            { name: 'Colour', value: 'Espresso' },
+            { name: 'Length', value: '20"' },
+          ],
+          price: { amount: '375.00', currencyCode: 'GBP' },
+          image: null,
+          product: { handle: 'genius-weft', title: 'IKONA Genius Weft', metafield: null },
+          metafield: null,
+        },
+      }],
+    },
+  }
+}
+
+function mutation(cart: CartPayload, userErrors: string[] = []) {
+  return {
+    cartBuyerIdentityUpdate: {
+      cart,
+      userErrors: userErrors.map(message => ({ message, field: ['buyerIdentity'], code: 'INVALID' })),
+      warnings: [],
+    },
+  }
+}
+
+function cartFetch(handle: (query: string, variables?: Record<string, unknown>) => unknown | Promise<unknown>): typeof fetch {
+  return (async (_url: string, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body)) as { query: string, variables?: Record<string, unknown> }
+    const data = await handle(body.query, body.variables)
+    return new Response(JSON.stringify({ data }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }) as typeof fetch
+}

@@ -123,6 +123,7 @@ export interface CartPayload {
   totalQuantity: number
   buyerIdentity?: {
     countryCode: string | null
+    customer?: { id: string } | null
     purchasingCompany?: { location?: { id: string } | null } | null
   } | null
   discountCodes?: { code: string, applicable: boolean }[]

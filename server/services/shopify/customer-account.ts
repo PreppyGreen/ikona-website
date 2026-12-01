@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { customerRequest, discoverCustomerGraphql, discoverOpenId, fetchJsonWebKeySet, postTokenRequest } from '../../../shared/shopify/clients'
 import { shopifyReadiness, type ShopifyEnv } from '../../../shared/shopify/config'
 import { CUSTOMER_COMPANY_CONTACTS, CUSTOMER_IDENTITY, CUSTOMER_PROFILE } from '../../../shared/shopify/documents'
@@ -45,6 +46,23 @@ function notConfigured(missing: string[]): AccountResult {
 
 function siteOrigin(siteUrl: string): string {
   return siteUrl.replace(/\/$/, '')
+}
+
+const refreshFlights = new Map<string, Promise<ReturnType<typeof readTokenSet>>>()
+
+function singleFlightRefresh(refreshToken: string, task: () => Promise<ReturnType<typeof readTokenSet>>): Promise<ReturnType<typeof readTokenSet>> {
+  const key = createHash('sha256').update(refreshToken).digest('base64url')
+  const existing = refreshFlights.get(key)
+  if (existing) {
+    return existing
+  }
+  const flight = task().finally(() => {
+    if (refreshFlights.get(key) === flight) {
+      refreshFlights.delete(key)
+    }
+  })
+  refreshFlights.set(key, flight)
+  return flight
 }
 
 export async function beginCustomerLogin(env: ShopifyEnv, siteUrl: string, returnTo?: string, devUi = false, fetchImpl?: typeof fetch): Promise<AccountResult> {
@@ -176,7 +194,8 @@ export async function refreshCustomerSession(input: {
   fetchImpl?: typeof fetch
 }): Promise<AccountResult> {
   const readiness = shopifyReadiness(input.env)
-  if (!readiness.storeDomain || !readiness.customer) {
+  const storeDomain = readiness.storeDomain
+  if (!storeDomain || !readiness.customer) {
     return notConfigured(readiness.missing)
   }
   const key = input.env.NUXT_SHOPIFY_SESSION_KEY!.trim()
@@ -186,18 +205,22 @@ export async function refreshCustomerSession(input: {
   }
   let session = current
   if (input.force || session.expiresAt <= Date.now()) {
-    if (!session.refreshToken) {
+    const refreshToken = session.refreshToken
+    if (!refreshToken) {
       return { status: 401, body: { status: 'reauthenticate' }, cookies: clearedAuthCookies() }
     }
-    const openId = await discoverOpenId(readiness.storeDomain, input.fetchImpl)
-    const tokenBody = await postTokenRequest({
-      url: openId.tokenEndpoint,
-      body: refreshTokenBody(input.env.NUXT_SHOPIFY_CUSTOMER_CLIENT_ID!.trim(), session.refreshToken),
-      origin: siteOrigin(input.siteUrl),
-      secrets: [session.refreshToken, session.accessToken],
-      fetchImpl: input.fetchImpl,
+    const expiredAccessToken = session.accessToken
+    const tokens = await singleFlightRefresh(refreshToken, async () => {
+      const openId = await discoverOpenId(storeDomain, input.fetchImpl)
+      const tokenBody = await postTokenRequest({
+        url: openId.tokenEndpoint,
+        body: refreshTokenBody(input.env.NUXT_SHOPIFY_CUSTOMER_CLIENT_ID!.trim(), refreshToken),
+        origin: siteOrigin(input.siteUrl),
+        secrets: [refreshToken, expiredAccessToken],
+        fetchImpl: input.fetchImpl,
+      })
+      return readTokenSet(tokenBody)
     })
-    const tokens = readTokenSet(tokenBody)
     if (!tokens) {
       return { status: 401, body: { status: 'reauthenticate' }, cookies: clearedAuthCookies() }
     }
@@ -209,7 +232,7 @@ export async function refreshCustomerSession(input: {
       expiresAt: Date.now() + tokens.expiresIn * 1000,
     }
   }
-  if (!isPinnedCustomerGraphqlUrl(session.graphqlUrl, readiness.storeDomain)) {
+  if (!isPinnedCustomerGraphqlUrl(session.graphqlUrl, storeDomain)) {
     throw new ShopifyRequestError('Shopify Customer Account API is not on the pinned version', {
       status: 0,
       requestId: null,
@@ -217,7 +240,7 @@ export async function refreshCustomerSession(input: {
     })
   }
   const identified = await customerRequest<CustomerIdentityQuery>({
-    storeDomain: readiness.storeDomain,
+    storeDomain,
     graphqlUrl: session.graphqlUrl,
     accessToken: session.accessToken,
     query: CUSTOMER_IDENTITY,

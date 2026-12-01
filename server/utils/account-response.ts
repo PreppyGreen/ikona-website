@@ -1,4 +1,5 @@
 import { PRIVATE_CACHE_CONTROL } from '../../shared/cache/policy'
+import type { PlannedCookie } from '../../shared/shopify/session'
 import type { AccountResult } from '../services/shopify/customer-account'
 import type { ShopifyEnv } from '../../shared/shopify/config'
 
@@ -22,6 +23,13 @@ export function accountCookieAttributes(siteUrl: string): { httpOnly: true, secu
     secure: siteUrl.startsWith('https://'),
     sameSite: 'lax',
     path: '/',
+  }
+}
+
+export function applyPlannedCookies(event: Parameters<typeof setHeader>[0], cookies: PlannedCookie[]) {
+  const attributes = accountCookieAttributes(String(useRuntimeConfig().public.siteUrl))
+  for (const cookie of cookies) {
+    setCookie(event, cookie.name, cookie.value, { ...attributes, maxAge: cookie.maxAge })
   }
 }
 

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { formatGbp } from '../design/price.ts'
 import { assessCheckoutUrl, decimalAmount, type Basket } from './basket.ts'
+import { RETAIL_IDENTITY_PAUSE } from './retail-identity.ts'
 import { emptyShopperBasket, type ShopperBasket } from './shopper-basket.ts'
 
 export function basketLineKey(lineId: string): string {
@@ -14,7 +15,7 @@ function wholeGrams(value: number | null): number | null {
   return Math.round(value)
 }
 
-export function toShopperBasket(basket: Basket | null, taxesIncluded: boolean): ShopperBasket {
+export function toShopperBasket(basket: Basket | null, taxesIncluded: boolean, identityConfirmed = true): ShopperBasket {
   if (!basket) {
     return emptyShopperBasket(taxesIncluded)
   }
@@ -34,14 +35,17 @@ export function toShopperBasket(basket: Basket | null, taxesIncluded: boolean): 
     quantityAvailable: line.quantityAvailable,
   }))
   const unavailable = basket.unavailable || lines.some(line => !line.available)
+  const messages = identityConfirmed || basket.messages.includes(RETAIL_IDENTITY_PAUSE)
+    ? basket.messages
+    : [RETAIL_IDENTITY_PAUSE, ...basket.messages]
   return {
     totalQuantity: basket.totalQuantity,
     subtotal: currency ? formatGbp(decimalAmount(basket.subtotal.amount) ?? '') : null,
     currency,
     taxesIncluded: taxesIncluded && currency === 'GBP',
     unavailable,
-    messages: basket.messages,
-    checkoutReady: lines.length > 0 && !unavailable && assessCheckoutUrl(basket.checkoutUrl).valid,
+    messages,
+    checkoutReady: identityConfirmed && lines.length > 0 && !unavailable && assessCheckoutUrl(basket.checkoutUrl).valid,
     lines,
   }
 }

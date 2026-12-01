@@ -53,6 +53,7 @@ export interface Basket {
   totalQuantity: number
   currency: string | null
   countryCode: string | null
+  customerId: string | null
   purchasingLocationId: string | null
   subtotal: Money
   total: Money
@@ -237,6 +238,7 @@ export function mapCart(cart: CartPayload | null, userErrors: CartUserError[] = 
     totalQuantity: cart.totalQuantity,
     currency,
     countryCode: cart.buyerIdentity?.countryCode ?? null,
+    customerId: cart.buyerIdentity?.customer?.id ?? null,
     purchasingLocationId: cart.buyerIdentity?.purchasingCompany?.location?.id ?? null,
     subtotal: cart.cost.subtotalAmount,
     total: cart.cost.totalAmount,

@@ -1,6 +1,6 @@
 # Implementation plan
 
-Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Do not start Phase 4 until its proposed scope is approved.
+Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is implemented and awaiting review. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval.
 
 ## Phase 1
 
@@ -38,7 +38,7 @@ Technical acceptance, 30 November 2026:
 
 ## Phase 3
 
-Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Do not start Phase 4 until its proposed scope is approved. Do not deploy, change AWS, or change production Shopify.
+Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is implemented and awaiting review. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval. Do not deploy, change AWS, or change production Shopify.
 
 The homepage visual design stays frozen. Shop and collection links may be added to the existing header and homepage cards once those routes exist. Layout, photography, colour, and typography on the homepage stay as approved.
 
@@ -212,6 +212,14 @@ Local development timings, warm server, 1440 pixels, 1 December 2026: homepage D
 
 Lint, type checking, 135 unit tests, 12 Playwright tests, and the production build passed.
 
+Commit `553edd8` closes the retail commerce milestone. The limitations below stay on the launch checklist. They do not reopen Phase 3D.
+
+- The development-store password still stops a hosted-checkout inspection at the Shopify password page. The unlocked checkout on 29 November 2026 remains the hosted-line evidence. No payment was taken.
+- `npm run validate:shopify` still leaves its `basket` check as `not-run` unless the development live-write guard is set.
+- The CloudFront template has not been deployed.
+- The local timings above are not production performance evidence.
+- A live Shopify catalogue outage was not induced. The collection and product templates already describe that failure as a temporary problem, not an empty catalogue.
+
 #### Outside this phase
 
 Account, journal, search, shade matching, professional pricing, checkout branding, promo codes, “Notify me when available”, a more compact mobile gallery, and an enlargement control on the main photograph stay out of scope.
@@ -228,13 +236,120 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Proposed. Not started. Do not implement until this scope is approved.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is implemented and awaiting review. Phase 4F is recorded and has not started. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval.
 
-Customer Account OAuth, orders, addresses, trade applications, and checkout as both a retail customer and an approved company contact. The development store stays the only Shopify shop. Production Shopify, AWS, DNS, catalogue data, inventory, and pricing stay unchanged. The storefront password stays until a separate decision removes it. Public pages stay retail. No payment is taken unless a later approval allows a test order.
+Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
-The work would publish the account routes only when they can show Shopify’s customer, orders, and addresses, including the empty states. A professional application can be submitted only through the approved Shopify path. It does not invent eligibility or show a trade price on a public page.
+The development store stays `ikona-development.myshopify.com`. Password protection stays on. Production Shopify, AWS, DNS, catalogue data, inventory, and pricing stay unchanged. No order or payment is submitted.
 
-Acceptance would cover sign-in, return, sign-out, an order list rendered from Shopify, address rendering, a retail checkout started by a signed-in customer, and the same cache split: public HTML stays retail and account responses stay `private, no-store`.
+### Phase 4A — Customer authentication and session integration
+
+Implemented on 1 December 2026. Awaiting review. The retail baselines are unchanged.
+
+This milestone connects the existing Customer Account session to the retail storefront and the retail basket. It does not add a second sign-in flow. The OAuth flow in `server/services/shopify/customer-account.ts` and `shared/shopify/oauth.ts` still covers discovery, PKCE, state, the issuer check, the ID token, encrypted HttpOnly cookies, access-token refresh, and logout. The browser session on 29 November 2026 remains the authentication evidence. `npm run validate:shopify` still does not perform that browser session, so its `customer-login` check remains `not-run`.
+
+The header account control now links to that login route and, once a session is open, to logout. Return paths are checked on the server. A product return keeps `shade` and `length` when those values are safe slugs. Protocol-relative, encoded external, and malformed paths return to `/`. A signed-in retail basket sends the server’s customer access token with country GB and no company location. Shopify must show that customer, country GB, and no company location before checkout. Signing out, a failed refresh, or a retired session removes that token. If Shopify does not confirm the change, checkout stays closed and the lines remain. Prices, availability, and totals stay the amounts Shopify returns. A browser body cannot set a token, customer, or company location. Overlapping basket changes and token refreshes share one in-flight refresh and one basket queue.
+
+The development Storefront token cannot read the cart customer without `unauthenticated_read_customers`. That scope is not added. Shopify confirms a retail identity when it accepts the buyer-identity change and returns country GB with no purchasing company. The account page is still unpublished. A document request for `/account` starts sign-in and returns to `/`. `/account/dev` stays behind its flag. The header screenshots are in `docs/design/review/phase-4a/`. They do not replace the retail baselines.
+
+Lint, type checking, 139 unit tests, 12 Playwright tests, and the production build passed on 1 December 2026. A full browser sign-in was not repeated. The 29 November session remains the OAuth evidence. No order or payment was submitted.
+
+#### Dependencies
+
+- Phase 3D is complete. Commit `553edd8` and the approved retail baselines stay frozen.
+- The development-store Customer Account client, callback URL, and session key stay as configured for the ngrok tunnel.
+- The 29 November authentication evidence and the existing unit tests are the starting point.
+
+#### Deliverables
+
+- The header account control starts the existing `GET /account/login` flow. After a successful callback the shopper returns to a safe storefront path. Sign-out uses the existing `GET /account/logout` flow. No account dashboard is published.
+- `safeReturnPath` accepts only same-site storefront paths that already exist: `/`, `/shop`, a published collection, a published product, and `/basket`. Every other value, including an absolute URL, returns `/`. `/account/dev` remains available only while the development account flag is on.
+- Account routes that require a session, other than login, callback, and logout, send an anonymous shopper to login with that safe return path. `/account/dev` stays behind its existing flag and is not the customer experience.
+- Before a signed-in basket read, change, or checkout, an expired access token is refreshed through the existing session refresh. If the refresh fails, the shopper is asked to sign in again and the basket lines are kept.
+- A signed-in retail basket sends Shopify `customerAccessToken` with country GB and no company location. A guest basket stays anonymous. Signing out removes the customer token from the cart and keeps the lines at retail prices. A browser-supplied customer token or company location is ignored.
+- Checkout re-reads that cart and redirects only to an HTTPS Shopify URL. No payment is taken.
+
+#### Exclusions
+
+- Orders, addresses, and the account dashboard. Those are Phase 4B.
+- The professional application and eligibility approval. Those are Phase 4C.
+- Company location, trade prices, and professional checkout. Those are Phase 4D.
+- A new OAuth implementation, a server-side session store, or a change to the encrypted cookie design.
+- An empty `/account` page. The header does not gain a new layout, colour, or type style.
+- Production Shopify, AWS, DNS, catalogue data, inventory, pricing, and the storefront password.
+
+#### Acceptance criteria
+
+- The existing customer-account unit tests still pass, including PKCE, the ID token, refresh, logout, and the rejection of an external return URL.
+- Sign-in from a product or `/basket` returns to that page. An absolute return URL returns to `/`.
+- A reload keeps the session. An expired access token is refreshed. A failed refresh asks for sign-in and does not clear the basket lines.
+- Logout clears the authentication cookies, redirects through Shopify’s end-session endpoint, and leaves the basket lines in place without the customer token.
+- A guest basket has no customer token. A signed-in retail basket has the customer token, country GB, no company location, and the same retail Shopify prices.
+- Checkout for that basket is one HTTPS Shopify handover. The development-store password may still stop the hosted form. That limitation is recorded, not removed.
+- Guest catalogue HTML stays retail and does not contain the customer, the access token, or a checkout URL. A response carrying a session cookie stays `private, no-store`.
+- Lint, type checking, unit tests, Playwright, and the production build pass.
+
+### Phase 4B — Customer account experience, orders and addresses
+
+Not started. Requires a separate approval after Phase 4A.
+
+Publish the account experience described in `docs/DESIGN-SYSTEM.md`: profile, orders, addresses, and sign-out as a text button. Orders and addresses render only what Shopify returns, including the empty states. The page uses the existing design system. It does not show a trade price or an application decision.
+
+Depends on Phase 4A. Does not include the professional application, trade prices, or a new checkout. Public catalogue pages stay retail. Account responses stay `private, no-store`.
+
+Acceptance: a signed-in customer sees their Shopify profile, orders, and addresses; an empty Shopify result is shown as empty; sign-out returns to the shop; a guest is sent to sign in and then back to the account page; no customer data appears in a public cache.
+
+### Phase 4C — Professional access and trade applications
+
+Not started. Requires a separate approval after Phase 4A. It can follow 4B, and it does not require trade prices.
+
+A customer can apply for professional access. Shopify Customer Accounts still supply the identity. The application does not grant eligibility and does not reveal a trade price. Eligibility appears only after an explicit approval. The existing development-store company and the private validation routes are evidence of the Shopify model, not the public application screen.
+
+Depends on Phase 4A. Public catalogue pages stay retail. Application and eligibility responses stay `private, no-store`.
+
+Acceptance: an unapproved customer remains retail; a submitted application does not change prices or the basket; an approved customer is recognisable to the server without putting that decision in public HTML; a rejected or missing approval fails closed.
+
+### Phase 4D — Approved professional pricing and commerce
+
+Not started. Requires a separate approval after Phase 4C, and only after the production compatibility check below.
+
+Before implementation, confirm that the intended professional pricing works with the production Shopify Grow subscription and the headless storefront. The development-store price list, company location, and 29 November professional checkout do not prove that compatibility. `npm run validate:shopify` still leaves `professional-pricing` and `grow-compatibility` as `not-run`. If production Grow cannot support the intended cart buyer identity, this milestone stops and the plan is revised. It does not quietly switch to a local discount.
+
+An approved customer then sees Shopify’s contextual price. The retail amount remains visible and labelled “Retail”. The server does not calculate 10 percent. Public catalogue HTML stays retail. Personalised prices and eligibility stay `private, no-store`. The basket uses the approved company location only when Shopify’s customer response contains exactly one ordering location. Several locations fail closed. Checkout stays on Shopify and no payment is taken here.
+
+Depends on Phase 4A and Phase 4C. Uses the same catalogue and inventory as the retail shop.
+
+Acceptance: an approved customer’s prices and checkout match Shopify’s contextual amounts; a retail customer still sees retail prices; public HTML contains neither; a guest cannot submit a company location; the production Grow finding is recorded before any of this is built.
+
+### Phase 4E — Customer account and professional commerce acceptance
+
+Not started. Requires a separate approval after Phase 4D, or after 4C if 4D has been stopped by the Grow finding.
+
+This is an acceptance pass over 4A–4D. It does not add a feature or change the approved retail baselines. It repeats sign-in, session refresh, logout, return navigation, retail basket identity, account orders and addresses, the application boundary, and, where 4D was built, professional pricing and checkout. Guest catalogue HTML stays retail. Session, eligibility, and personalised prices stay `private, no-store`. The storefront password stays on unless a separate decision removes it. No payment is taken.
+
+Acceptance: the checks above pass; lint, type checking, unit tests, Playwright, and the production build pass; any remaining launch limitation is recorded without reopening the accepted retail milestone.
+
+### Phase 4F — Shopify checkout branding and visual acceptance
+
+Not started. Requires a separate approval after the retail checkout can be inspected, and after Phase 4D where the review includes professional pricing.
+
+Align the Shopify-hosted checkout with the approved IKONA identity. Shopify keeps the checkout, payment processing, and commerce security. Use the existing design system: the official IKONA Hair logo, burgundy `#400D18`, champagne `#E3C99B`, ivory `#FAF7F2`, stone `#EBE1D5`, border `#D9CFC3`, primary text `#241D1C`, muted text `#726762`, and the existing brand typography or the closest type Shopify supports.
+
+Before proposing the final configuration, review every branding control available on the Shopify Grow subscription. Where a token cannot be matched, record the limitation and the closest supported alternative. Do not add a bespoke checkout, unsupported CSS overrides, a Shopify Plus dependency, or another payment integration.
+
+#### Scope
+
+Checkout logo and header, page and order-summary backgrounds, primary buttons and accent colours, typography, form fields and borders, links, focus, and validation messages. Product imagery and the order summary. The mobile checkout layout. Retail checkout, and professional checkout after Phase 4D. Order confirmation and order status, where Shopify supports branding there. Whether a branded checkout domain is feasible.
+
+#### Visual acceptance
+
+Capture the real Shopify-hosted checkout at 320, 390, 768 and 1440 pixels. Review contact and delivery, the order summary expanded and collapsed, the payment section without submitting payment, retail pricing, approved professional pricing after Phase 4D, validation and error states where they can be reproduced safely, typography, spacing, contrast, and the transition from the IKONA basket. Save the evidence under `docs/design/review/phase-4f/`. Present those screenshots for visual approval. Completing the Shopify settings does not close the milestone.
+
+#### Restrictions
+
+Development store only. Password protection stays on, with an authorised browser session for the inspection. No production Shopify change, AWS deployment, DNS change, inventory change, pricing change, or payment. If the order confirmation cannot be inspected without a test order, record that and ask for a separate approval.
+
+Depends on Phase 4A for a signed-in retail checkout, and on Phase 4D for the professional screens. The production Grow compatibility check required before Phase 4D also applies to any professional checkout branding.
 
 ## Phase 5
 

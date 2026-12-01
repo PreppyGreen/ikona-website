@@ -2,10 +2,11 @@ import { BASKET_COOKIE_NAME } from '../../../shared/cache/policy'
 import { prepareRetailCheckout } from '../../services/shopify/retail-basket'
 import { shopifyEnv } from '../../utils/account-response'
 import { presentResult, privateBasket } from '../../utils/basket-response'
+import { retailAudienceFor } from '../../utils/retail-request'
 
 export default defineEventHandler(async (event) => {
   privateBasket(event)
-  const prepared = await prepareRetailCheckout(shopifyEnv(), getCookie(event, BASKET_COOKIE_NAME) ?? null)
+  const prepared = await prepareRetailCheckout(shopifyEnv(), getCookie(event, BASKET_COOKIE_NAME) ?? null, undefined, () => retailAudienceFor(event))
   if (!prepared.url) {
     const body = await presentResult(event, prepared.result)
     throw createError({

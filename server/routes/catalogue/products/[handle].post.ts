@@ -1,7 +1,9 @@
 import { BASKET_COOKIE_NAME, PRIVATE_CACHE_CONTROL } from '../../../../shared/cache/policy'
 import { isProductHandle } from '../../../../shared/content/shop'
+import { retailProductSelection } from '../../../../shared/shopify/retail-identity'
 import { accountCookieAttributes, shopifyEnv } from '../../../utils/account-response'
 import { addRetailProductLine } from '../../../services/shopify/retail-product'
+import { retailAudienceFor } from '../../../utils/retail-request'
 import { readVerifiedTaxesIncluded } from '../../../services/shopify/tax'
 
 const BASKET_MAX_AGE = 60 * 60 * 24 * 10
@@ -13,18 +15,15 @@ export default defineEventHandler(async (event) => {
   if (!isProductHandle(handle)) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
-  const body = await readBody(event).catch(() => undefined)
-  const record = body && typeof body === 'object' ? body as { shade?: unknown, length?: unknown, quantity?: unknown } : {}
-  const shade = typeof record.shade === 'string' ? record.shade : ''
-  const length = typeof record.length === 'string' ? record.length : ''
-  const quantity = typeof record.quantity === 'number' ? record.quantity : Number(record.quantity)
+  const selection = retailProductSelection(await readBody(event).catch(() => undefined))
   const result = await addRetailProductLine({
     env: shopifyEnv(),
     handle,
-    shade,
-    length,
-    quantity,
+    shade: selection.shade,
+    length: selection.length,
+    quantity: selection.quantity,
     cartId: getCookie(event, BASKET_COOKIE_NAME) ?? null,
+    resolveAudience: () => retailAudienceFor(event),
   })
   if (!result.ok) {
     throw createError({ statusCode: result.status, statusMessage: result.message })

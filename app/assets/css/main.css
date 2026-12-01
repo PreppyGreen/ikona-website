@@ -1995,6 +1995,7 @@ a.ikona-collection-card:focus-visible {
 .ikona-button {
   padding-inline: 1.5rem;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .ikona-button-full {

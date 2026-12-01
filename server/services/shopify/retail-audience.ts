@@ -1,0 +1,34 @@
+import type { RetailAudience } from '../../../shared/shopify/retail-identity'
+import { GUEST_AUDIENCE } from '../../../shared/shopify/retail-identity'
+import type { PlannedCookie } from '../../../shared/shopify/session'
+import { openCustomerSession } from './customer-account'
+import { retailSessionRetired } from './retail-session'
+import type { ShopifyEnv } from '../../../shared/shopify/config'
+
+export async function resolveRetailAudience(input: {
+  env: ShopifyEnv
+  siteUrl: string
+  cookies: { session?: string, refresh?: string, idToken?: string, customer?: string }
+  fetchImpl?: typeof fetch
+}): Promise<{ audience: RetailAudience, cookies: PlannedCookie[], retire: boolean }> {
+  if (retailSessionRetired(input.cookies.session)) {
+    return { audience: GUEST_AUDIENCE, cookies: [], retire: false }
+  }
+  const hasSession = Boolean(input.cookies.session || input.cookies.refresh || input.cookies.idToken || input.cookies.customer)
+  if (!hasSession) {
+    return { audience: GUEST_AUDIENCE, cookies: [], retire: false }
+  }
+  const opened = await openCustomerSession(input)
+  if (!opened.session) {
+    if (opened.result.body.status === 'not-configured') {
+      return { audience: { signedIn: false, accessToken: null, preserve: true }, cookies: [], retire: false }
+    }
+    const status = opened.result.body.status
+    return { audience: GUEST_AUDIENCE, cookies: opened.result.cookies, retire: status === 'signed-out' || status === 'reauthenticate' }
+  }
+  return {
+    audience: { signedIn: true, accessToken: opened.session.accessToken },
+    cookies: opened.result.cookies,
+    retire: false,
+  }
+}

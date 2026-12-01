@@ -22,9 +22,9 @@ export function storeBasketCookie(event: Parameters<typeof setHeader>[0], cartId
   setCookie(event, BASKET_COOKIE_NAME, cartId, { ...attributes, maxAge: BASKET_MAX_AGE })
 }
 
-export async function presentBasket(basket: Basket | null, notice: string | null): Promise<{ basket: ShopperBasket, notice: string | null }> {
+export async function presentBasket(basket: Basket | null, notice: string | null, identityConfirmed = true): Promise<{ basket: ShopperBasket, notice: string | null }> {
   const taxesIncluded = await readVerifiedTaxesIncluded(shopifyEnv()).catch(() => false)
-  const view = basket ? toShopperBasket(basket, taxesIncluded) : emptyShopperBasket(taxesIncluded)
+  const view = basket ? toShopperBasket(basket, taxesIncluded, identityConfirmed) : emptyShopperBasket(taxesIncluded)
   if (notice && !view.messages.includes(notice)) {
     view.messages = [notice, ...view.messages]
   }
@@ -42,5 +42,5 @@ export async function presentResult(event: Parameters<typeof setHeader>[0], resu
       statusMessage: result.unavailableMessage ?? 'The basket could not be updated. Your items are still saved.',
     })
   }
-  return presentBasket(result.basket, result.unavailableMessage)
+  return presentBasket(result.basket, result.unavailableMessage, result.identityConfirmed)
 }

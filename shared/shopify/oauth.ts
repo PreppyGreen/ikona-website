@@ -1,4 +1,5 @@
 import { createHash, createPublicKey, randomBytes, verify as verifySignature } from 'node:crypto'
+import { isCollectionHandle, isProductHandle } from '../content/shop.ts'
 import { secretsMatch } from '../security/origin.ts'
 import { isAllowedShopifyUrl, isPinnedCustomerGraphqlUrl } from './endpoints.ts'
 
@@ -68,11 +69,97 @@ export function accountDevUiEnabled(environment: string | undefined, flag: unkno
   return flag === true || flag === 'true'
 }
 
+const RETURN_QUERY_KEYS = ['shade', 'length', 'method', 'sort', 'page'] as const
+const RETURN_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const RETURN_PAGE = /^[1-9][0-9]{0,2}$/
+
+function hasControlCharacter(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index)
+    if (code <= 31 || code === 127) {
+      return true
+    }
+  }
+  return false
+}
+
+function safeReturnQuery(key: string, value: string): boolean {
+  if (value.length === 0 || value.length > 40) {
+    return false
+  }
+  return key === 'page' ? RETURN_PAGE.test(value) : RETURN_SLUG.test(value)
+}
+
+function storefrontReturnPath(value: string): string | null {
+  const trimmed = value.trim()
+  if (trimmed.length === 0 || trimmed.length > 512 || trimmed.includes('\\') || hasControlCharacter(trimmed)) {
+    return null
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith('//')) {
+    return null
+  }
+  let decoded = trimmed
+  for (let attempt = 0; attempt < 2 && decoded.includes('%'); attempt += 1) {
+    try {
+      const next = decodeURIComponent(decoded)
+      if (next === decoded) {
+        break
+      }
+      decoded = next
+    }
+    catch {
+      return null
+    }
+  }
+  if (decoded.length > 512 || /^[a-z][a-z0-9+.-]*:/i.test(decoded) || decoded.startsWith('//') || decoded.includes('\\') || hasControlCharacter(decoded) || !decoded.startsWith('/')) {
+    return null
+  }
+  const rawPath = decoded.split('?')[0] ?? ''
+  if (rawPath.split('/').some(segment => segment === '.' || segment === '..')) {
+    return null
+  }
+  let url: URL
+  try {
+    url = new URL(decoded, 'https://return.invalid')
+  }
+  catch {
+    return null
+  }
+  if (url.origin !== 'https://return.invalid' || url.username || url.password || url.hash) {
+    return null
+  }
+  const segments = url.pathname.split('/')
+  if (segments[0] !== '' || segments.slice(1).some(segment => segment === '' || segment === '.' || segment === '..')) {
+    return null
+  }
+  const pathname = url.pathname
+  const allowed = pathname === '/'
+    || pathname === '/shop'
+    || pathname === '/basket'
+    || (segments.length === 3 && segments[1] === 'collections' && isCollectionHandle(segments[2] ?? ''))
+    || (segments.length === 3 && segments[1] === 'products' && isProductHandle(segments[2] ?? ''))
+  if (!allowed) {
+    return null
+  }
+  const params = new URLSearchParams()
+  for (const key of RETURN_QUERY_KEYS) {
+    const queryValue = url.searchParams.get(key)
+    if (queryValue && safeReturnQuery(key, queryValue)) {
+      params.set(key, queryValue)
+    }
+  }
+  const query = params.toString()
+  return query ? `${pathname}?${query}` : pathname
+}
+
 export function safeReturnPath(value: string | undefined, devUi: boolean): string {
+  if (typeof value !== 'string') {
+    return '/'
+  }
   if (devUi && value === '/account/dev') {
     return '/account/dev'
   }
-  return '/'
+  return storefrontReturnPath(value) ?? '/'
 }
 
 export interface RsaJwk {

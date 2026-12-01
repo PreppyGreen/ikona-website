@@ -57,8 +57,9 @@ export function updateDevelopmentBasketBuyer(
   cartId: string,
   buyerIdentity: { countryCode: 'GB', customerAccessToken: string | null, companyLocationId: string | null },
   fetchImpl?: typeof fetch,
+  extraSecrets?: readonly string[],
 ): Promise<BasketOutcome> {
-  return updateBasketBuyer(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl), cartId, buyerIdentity)
+  return updateBasketBuyer(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets), cartId, buyerIdentity)
 }
 
 export function restoreDevelopmentBasket(
