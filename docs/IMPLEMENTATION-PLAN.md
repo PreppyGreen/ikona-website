@@ -236,7 +236,7 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is professional applications. Phase 4E is professional eligibility and trade pricing. Phase 4F is the account and professional journey acceptance. Do not start 4D, 4E, or 4F without a separate approval.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is implemented and remains open until visual and functional acceptance. Phase 4E is professional eligibility and trade pricing. Phase 4F is the account and professional journey acceptance. Do not start 4E or 4F without a separate approval.
 
 Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
@@ -350,7 +350,7 @@ The page uses the default layout, so the approved header and footer stay in plac
 
 From 64rem, Overview, Orders, and Addresses sit in a narrow column beside the section. The current section uses `aria-current="page"` and a burgundy indicator. Sign out sits beneath that navigation, separated by a rule. Below 64rem the three sections stay above the account content and Sign out moves below it. The row wraps instead of scrolling sideways. Each control is at least 44 pixels high. Keyboard order follows the visual order. The approved global header and mobile menu stay unchanged.
 
-`/account` is headed “My account”. When a first name is present it says “Welcome back, [first name].” Otherwise it says “Welcome back.” The email stays in Personal details. A missing name, email, or telephone reads “Not provided”. Email and telephone are read-only. There is no customer-care instruction, because that process is not published. Personal details use two columns from 48rem and one column below that. “Edit details” sits on the right of the heading. Long names and email addresses wrap. Professional access is a text link to the existing destination. It says that applications are not open. It does not say the customer is approved, and it does not show a trade price or `IkonaEligibility`.
+`/account` is headed “My account”. When a first name is present it says “Welcome back, [first name].” Otherwise it says “Welcome back.” The email stays in Personal details. A missing name, email, or telephone reads “Not provided”. Email and telephone are read-only. There is no customer-care instruction, because that process is not published. Personal details use two columns from 48rem and one column below that. “Edit details” sits on the right of the heading. Long names and email addresses wrap. Professional access stays in the existing panel. Its sentence and link follow the application status. It does not show a trade price or `IkonaEligibility`.
 
 An empty order list says “You have no orders yet”, then “Your orders will appear here once you've placed an order.”, with Explore the collection and the existing outlined basket icon. It does not also say “0 orders”. `/account/orders` uses the same empty state and the same order row as the dashboard summary. A further page is requested only when one exists. There is no reorder action.
 
@@ -466,39 +466,17 @@ Depends on Phase 4A for a signed-in retail checkout and on the visual approval o
 
 ### Phase 4D — Professional applications
 
-Proposed on 1 December 2026. Not started, and this proposal is not approval to start. It does not require trade prices. The customer identity still comes from Phase 4A.
+Implemented on 1 December 2026. Open until visual and functional acceptance. It does not grant eligibility or change a price. The customer identity still comes from Phase 4A. Approval and pricing stay in Phase 4E.
 
-A customer can apply for professional access. Shopify Customer Accounts still supply the identity. The application does not grant eligibility and does not reveal a trade price. Eligibility appears only after an explicit approval in Phase 4E. The existing development-store company and the private validation routes are evidence of the Shopify model, not the public application screen.
+`/professionals` explains the relationship, including the 10% saving that is available only after verification and approval. It does not calculate that saving. `/professionals/apply` requires the existing customer session. A guest returns through the existing sign-in. The form collects the name, the read-only account email, the business or salon name, the professional type, the business postcode, the extension methods, an optional Instagram profile or website, and the required declaration. It does not collect an evidence file.
 
-Depends on Phase 4A. Public catalogue pages stay retail. Application and eligibility responses stay `private, no-store`.
+The application is the customer metafield `ikona.professional_application`, type `json`, schema version 1. Admin access is `MERCHANT_READ`, Storefront access is `NONE`, and Customer Account access is `READ`. The schema and the missing `write_customers` scope are recorded in `docs/PROFESSIONAL-APPLICATION.md`. The definition has not been created. A new submission is `pending`. A repeated submission does not create a duplicate and does not replace a review decision. An unreadable value is left unchanged.
 
-Acceptance: an unapproved customer remains retail; a submitted application does not change prices or the basket; an approved customer is recognisable to the server without putting that decision in public HTML; a rejected or missing approval fails closed.
+The homepage layout is unchanged. Its Professional access action now links to `/professionals`. The account page changes only the existing professional-access sentence. The footer professional links open the same page. No company, contact, location, or role is created. `professionalEligibility` is unchanged.
 
-#### Proposed scope
+Fixture screenshots live in `docs/design/review/phase-4d/`. They are not live Shopify results. The read-only development-store check is `npm run shopify:application:plan`. No customer application was submitted.
 
-Publish a professional application that a signed-in customer can submit. The page explains professional access and returns the visitor to the shop. It does not show a trade price, a company location, or `IkonaEligibility`. The homepage layout stays frozen. Its current control still says that applications are not open until a separate visual decision changes that frozen section. The account page may change only the existing “applications are not open” sentence, and only with approval, because the Phase 4B account design is frozen.
-
-The stored application is not a company contact and not a company-location role. `professionalEligibility` treats any single ordering location as eligible, so creating one here would grant the access this phase must not grant.
-
-#### Reuse
-
-The Customer Account session, PKCE, refresh, and logout stay as they are. The signed-in email comes from that session, not from a field the browser can change. `IkonaField`, `IkonaButton`, `IkonaNotice`, and the existing account shell are the form controls. Catalogue, basket, and checkout code stay retail. The company, price list, and `companyContactAssignRole` path stay unused.
-
-#### Storefront changes
-
-A public explanation can live at `/professionals`. The submission route requires a session and answers `private, no-store`. A guest is sent through the existing login and returns to the form. The form collects the salon name and the extension methods. The email is shown read-only. The design system also names an evidence file. That file is not accepted until a private Shopify file store is approved. This repository does not add DynamoDB, S3, or a local upload for it.
-
-#### Shopify
-
-Save the application as a customer metafield that the Customer Account API can write and that Admin can read. The metafield definition has to exist before the form can save. The current Admin application has `read_customers` and `read_companies` only, so creating that definition needs a separate Admin write. No Storefront scope is added. `unauthenticated_read_customers` stays absent. `write_companies`, `companyCreate`, and role assignment stay out of this phase.
-
-#### Security
-
-The submission carries no company location, token, or price. Public HTML stays retail. An unreadable application fails closed and does not show a pending or approved state. The response is not cached. The existing origin checks stay in front of the account routes. Application contents are not written to logs. A second submission replaces the stored application rather than creating a company.
-
-#### Tests
-
-Unit tests cover a guest rejection, a submission that cannot set a company location or a price, an unreadable metafield failing closed, and retail prices remaining unchanged. Playwright covers the guest redirect to sign-in and a signed-in form against a fixture, without a live Shopify write. The manual check, after approval to build, uses the development store only: `hello@ikonahair.com` submits and stays retail, the basket stays one unchanged retail line, and the existing professional customer is not modified. Lint, typecheck, unit tests, Playwright, and the production build are the automated gates. No order, payment, inventory change, AWS deployment, or production Shopify change belongs to this phase.
+The four Phase 4C security launch gates remain open: Customer A to Customer B isolation, previously opened checkout URLs, professional pricing isolation, and live order ownership. No review timeframe is promised and no confirmation email is sent. The submission limit is five new applications in ten minutes for each customer on one server process.
 
 ### Phase 4E — Professional eligibility and trade pricing
 

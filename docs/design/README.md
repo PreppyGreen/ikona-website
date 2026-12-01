@@ -53,5 +53,9 @@ Closed on 1 December 2026. The screenshots in `review/phase-4b/` are the frozen 
 
 Closed on 1 December 2026. The settings and limitations are in `SHOPIFY-CHECKOUT-BRANDING.md`. Screenshots in `review/phase-4c/` are the approved development checkout baseline, including the guest checkout after sign-out. They do not replace the retail baselines, and they are not the editor preview. This development-store configuration does not prove production Grow. Approved professional checkout is reviewed after Phase 4E.
 
+## Phase 4D professional applications
+
+Open until visual and functional acceptance. Screenshots in `review/phase-4d/` show the public page, the application form, validation, the confirmation, and a pending account panel at 320, 390, 768 and 1440 pixels. The form, validation, confirmation, and account files are fixtures. They are labelled on the page and they are not live Shopify applications. They do not replace the frozen homepage or account baselines.
+
 ## Implementation constraints
 Use official logo, burgundy #400D18, deep burgundy #28080E, champagne #E3C99B, ivory #FAF7F2. Serif display and existing approved sans-serif functional typography. Consumer shopping first; professional access secondary. Shopify is authoritative for prices, inventory and eligibility. Hosted checkout only. Fixed pack weights 85g weft and 50g nanos/tapes. Six provisional shades, three lengths. No invented reviews, claims, delivery promises, wishlist or unapproved products. All imagery is provisional. Do not extract commercial imagery from mockups. Keep these files outside public/. Review with owner before implementation.

@@ -32,6 +32,8 @@ describe('cache isolation', () => {
     expect(classifyCache({ path: '/products/genius-weft' })).toMatchObject({ scope: 'public', cacheControl: PUBLIC_CACHE_CONTROL })
     expect(classifyCache({ path: '/api/professional-prices' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
     expect(classifyCache({ path: '/account/professional-basket' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
+    expect(classifyCache({ path: '/professionals' })).toMatchObject({ scope: 'public', cacheControl: PUBLIC_CACHE_CONTROL })
+    expect(classifyCache({ path: '/professionals/apply' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
     expect(classifyCache({ path: '/products/genius-weft', tradePricing: true })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'trade-pricing' })
   })
 

@@ -11,11 +11,14 @@ export default defineEventHandler((event) => {
     || path === '/account/orders'
     || path === '/account/addresses'
     || /^\/account\/orders\/[^/]+$/.test(path)
-  if (!accountPage) {
+  const applicationPage = path === '/professionals/apply'
+  if (!accountPage && !applicationPage) {
     return
   }
   const safe = safeReturnPath(path, false)
-  const destination = safe.startsWith('/account') ? safe : '/account/orders'
+  const destination = applicationPage
+    ? '/professionals/apply'
+    : safe.startsWith('/account') ? safe : '/account/orders'
   const accept = getHeader(event, 'accept') ?? ''
   if (accept && !accept.includes('text/html') && !accept.includes('*/*')) {
     return

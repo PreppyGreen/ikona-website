@@ -36,7 +36,7 @@ describe('footer configuration', () => {
     ])
     for (const link of published) {
       if (link.href) {
-        const allowed = link.href === '/' || link.href.startsWith('/#') || publishedCollections.has(link.href)
+        const allowed = link.href === '/' || link.href === '/professionals' || link.href.startsWith('/#') || publishedCollections.has(link.href)
         expect(allowed, link.label).toBe(true)
         if ('plannedPath' in link && link.plannedPath) {
           expect(link.href, link.label).not.toBe(link.plannedPath)

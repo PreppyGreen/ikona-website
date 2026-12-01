@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PublicAccount } from '#shared/shopify/account-view'
+import { professionalAccessMessage, type ProfessionalApplicationView } from '#shared/shopify/professional-application'
 
 useSeoMeta({ title: 'My account', robots: 'noindex, nofollow' })
 
@@ -22,6 +23,7 @@ const notice = ref('')
 const fields = ref<Record<string, string>>({})
 const firstName = ref('')
 const lastName = ref('')
+const professional = ref<ProfessionalApplicationView | null>(null)
 
 watch(account, (value) => {
   if (value && !editing.value) {
@@ -29,6 +31,18 @@ watch(account, (value) => {
     lastName.value = value.lastName
   }
 }, { immediate: true })
+
+const professionalMessage = computed(() => professional.value ? professionalAccessMessage(professional.value) : null)
+
+onMounted(async () => {
+  try {
+    const result = await requestFetch<{ status: ProfessionalApplicationView }>('/api/account/professional-application')
+    professional.value = result.status
+  }
+  catch {
+    professional.value = 'unavailable'
+  }
+})
 
 const welcome = computed(() => {
   const name = account.value?.firstName.trim()
@@ -158,8 +172,10 @@ function reveal(id: string) {
 
         <section class="ikona-account-panel" aria-labelledby="professional-access">
           <h2 id="professional-access" class="ikona-h3 text-espresso">Professional access</h2>
-          <p class="ikona-body mt-4 text-ink-soft">Applications are not open.</p>
-          <a class="ikona-text-link mt-4" href="/#professional">Professional access</a>
+          <template v-if="professionalMessage">
+            <p class="ikona-body mt-4 text-ink-soft">{{ professionalMessage.body }}</p>
+            <a class="ikona-text-link mt-4" :href="professionalMessage.href">{{ professionalMessage.label }}</a>
+          </template>
         </section>
       </div>
     </AccountState>

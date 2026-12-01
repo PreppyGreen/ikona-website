@@ -63,8 +63,8 @@ export const footerGroups: FooterGroup[] = [
     links: [
       { label: 'Our story', href: '/#story', plannedPath: '/about' },
       { label: 'The journal', href: '/#journal', plannedPath: '/journal' },
-      { label: 'Professional access', href: '/#professional', plannedPath: '/professionals' },
-      { label: 'Apply for a trade account', href: '/#professional', plannedPath: '/professionals' },
+      { label: 'Professional access', href: '/professionals' },
+      { label: 'Apply for a trade account', href: '/professionals' },
     ],
   },
 ]

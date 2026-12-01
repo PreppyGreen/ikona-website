@@ -1,0 +1,78 @@
+import { expect, test } from '@playwright/test'
+
+test('the professionals page explains the application and does not show a price', async ({ page }) => {
+  await page.goto('/professionals')
+  await expect(page.getByRole('heading', { level: 1, name: 'Exceptional hair. Exceptional professionals.' })).toBeVisible()
+  await expect(page.getByText('A 10% saving on the IKONA collection once an application has been verified and approved.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Apply for professional access' })).toHaveAttribute('href', '/professionals/apply')
+  await expect(page.getByRole('link', { name: 'Continue shopping' })).toHaveAttribute('href', '/shop')
+  await expect(page.getByText('£')).toHaveCount(0)
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+  }
+})
+
+test('a guest is returned to the application after sign-in', async ({ request }) => {
+  const response = await request.get('/professionals/apply', { maxRedirects: 0 })
+  expect(response.status()).toBe(302)
+  expect(response.headers().location).toContain('/account/login?return=%2Fprofessionals%2Fapply')
+  expect(response.headers()['cache-control']).toMatch(/private/)
+  expect(response.headers()['cache-control']).toMatch(/no-store/)
+
+  const forged = await request.post('/api/account/professional-application', {
+    headers: { origin: 'https://evil.example' },
+    data: { status: 'approved', customerId: 'gid://shopify/Customer/1' },
+  })
+  expect(forged.status()).toBe(403)
+  expect(forged.headers()['cache-control']).toMatch(/no-store/)
+  expect(await forged.text()).not.toContain('approved')
+
+  const guest = await request.post('/api/account/professional-application', {
+    headers: { origin: 'http://127.0.0.1:3001' },
+    data: { status: 'approved', customerId: 'gid://shopify/Customer/1', email: 'intruder@example.com' },
+  })
+  expect(guest.status()).toBe(401)
+  expect(await guest.text()).not.toContain('approved')
+  expect(await guest.text()).not.toContain('intruder@example.com')
+})
+
+test('the fixture screens show the form, the validation, the confirmation, and a pending account', async ({ page }) => {
+  const views = [
+    ['/professionals', 'professionals'],
+    ['/professionals/review?view=form', 'application-form'],
+    ['/professionals/review?view=invalid', 'application-validation'],
+    ['/professionals/review?view=received', 'application-received'],
+    ['/professionals/review?view=account', 'account-pending'],
+  ] as const
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const [path, name] of views) {
+      await page.goto(path)
+      await expect(page.locator('body')).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+      await page.screenshot({ path: `docs/design/review/phase-4d/${name}-${width}.png`, fullPage: true })
+    }
+  }
+})
+
+test('the application form validates with the keyboard and does not submit a fixture', async ({ page }) => {
+  await page.goto('/professionals/review?view=form')
+  await page.waitForFunction(() => document.querySelector('#__nuxt')?.__vue_app__)
+  await expect(page.getByText('Test fixture. This is not a live application.')).toBeVisible()
+  await page.getByRole('textbox', { name: 'First name' }).fill('')
+  await page.getByRole('textbox', { name: 'Last name' }).fill('')
+  await page.getByRole('button', { name: 'Submit application' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/professionals\/review\?view=form$/)
+  await expect(page.getByText('Enter your first name.')).toBeVisible()
+  await expect(page.getByText('Confirm that you are a hair extension professional and that these details are accurate.')).toBeVisible()
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST') {
+      requests.push(request.url())
+    }
+  })
+  await page.getByRole('button', { name: 'Submit application' }).click()
+  expect(requests).toEqual([])
+})

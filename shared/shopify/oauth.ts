@@ -142,6 +142,8 @@ function storefrontReturnPath(value: string): string | null {
   const allowed = pathname === '/'
     || pathname === '/shop'
     || pathname === '/basket'
+    || pathname === '/professionals'
+    || pathname === '/professionals/apply'
     || accountPage
     || accountOrder
     || (segments.length === 3 && segments[1] === 'collections' && isCollectionHandle(segments[2] ?? ''))

@@ -28,8 +28,6 @@ export const homepage = {
   professionalTitle: 'Join the IKONA professional network.',
   professionalIntro: 'Discover a dedicated professional experience, with exclusive trade pricing and access to the IKONA collection.',
   applyAction: 'Professional access',
-  applyTitle: 'Applications are not open',
-  applyBody: 'This page does not take an application and it does not show a trade price.',
   journalEyebrow: 'Journal',
   journalTitle: 'The IKONA Journal',
   journalIntro: 'Expert advice, beauty inspiration and the art of exceptional hair.',

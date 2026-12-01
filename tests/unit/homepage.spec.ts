@@ -83,6 +83,7 @@ describe('homepage', () => {
     const section = readFileSync('app/components/home/HomeProfessional.vue', 'utf8')
     const copy = readFileSync('shared/content/homepage.ts', 'utf8')
     expect(section).toContain('homepage.applyAction')
+    expect(section).toContain('href="/professionals"')
     expect(copy).toContain("applyAction: 'Professional access'")
     expect(section).toContain('variant="champagne"')
     expect(section).toContain('aspect-[16/9]')

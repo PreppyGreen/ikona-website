@@ -2,7 +2,6 @@
 import { homepage } from '#shared/content/homepage'
 import { homePhotographs } from './photography'
 
-const open = ref(false)
 </script>
 
 <template>
@@ -17,7 +16,7 @@ const open = ref(false)
           :intro="homepage.professionalIntro"
         />
         <div class="mt-6 lg:mt-8">
-          <IkonaButton class="max-md:w-full" variant="champagne" @click="open = true">
+          <IkonaButton class="max-md:w-full" variant="champagne" href="/professionals">
             {{ homepage.applyAction }}
           </IkonaButton>
         </div>
@@ -32,8 +31,5 @@ const open = ref(false)
         decoding="async"
       >
     </div>
-    <IkonaDialog :open="open" :title="homepage.applyTitle" @close="open = false">
-      <p>{{ homepage.applyBody }}</p>
-    </IkonaDialog>
   </section>
 </template>
