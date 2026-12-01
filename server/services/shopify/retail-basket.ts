@@ -20,6 +20,17 @@ export interface RetailBasketResult {
   unavailableMessage: string | null
 }
 
+/** A temporary read failure keeps the saved basket. An expired or missing basket can be cleared. */
+export function basketResponseDisposition(result: RetailBasketResult): 'keep' | 'clear' | 'publish' {
+  if (result.expired || !result.cartId) {
+    return 'clear'
+  }
+  if (!result.basket) {
+    return 'keep'
+  }
+  return 'publish'
+}
+
 function customerMessage(error: unknown): string {
   if (error instanceof BasketStoreError) {
     return 'The basket cannot be updated from this shop yet.'

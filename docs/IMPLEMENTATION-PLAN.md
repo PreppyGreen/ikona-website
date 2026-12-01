@@ -1,6 +1,6 @@
 # Implementation plan
 
-Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is proposed and has not started.
+Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Do not start Phase 4 until its proposed scope is approved.
 
 ## Phase 1
 
@@ -38,7 +38,7 @@ Technical acceptance, 30 November 2026:
 
 ## Phase 3
 
-Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is proposed and has not started. Do not deploy, change AWS, or change production Shopify.
+Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Do not start Phase 4 until its proposed scope is approved. Do not deploy, change AWS, or change production Shopify.
 
 The homepage visual design stays frozen. Shop and collection links may be added to the existing header and homepage cards once those routes exist. Layout, photography, colour, and typography on the homepage stay as approved.
 
@@ -164,9 +164,7 @@ Professional basket behaviour stays on the existing private account routes. Phas
 
 ### Phase 3D — Commerce technical acceptance
 
-Proposed on 1 December 2026. Not started. Do not implement until this scope is approved.
-
-This is an acceptance pass over the retail journey that Phases 3A, 3B, and 3C already built. It does not add a page, a feature, or a visual change. The frozen homepage, shop, collection, product, basket, drawer, and header baselines stay in place.
+Complete on 1 December 2026. This was an acceptance pass over the retail journey that Phases 3A, 3B, and 3C already built. It did not add a page, a feature, or a visual change. Commit `9989856` and the screenshots in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` remain the frozen basket baseline. No new frames were added, because the joined journey uses those approved pages. The homepage still matches `docs/design/review/phase-2c/`.
 
 #### Dependencies
 
@@ -192,6 +190,27 @@ This is an acceptance pass over the retail journey that Phases 3A, 3B, and 3C al
 - Public catalogue HTML stays retail and does not contain the basket. `/basket` and `/api/basket` stay `private, no-store`.
 - The homepage still matches `docs/design/review/phase-2c/`.
 - Lint, type checking, unit tests, Playwright, and the production build pass.
+- Browser back and forward keep the shopper on the retail journey, and the basket still agrees after either move.
+- The header pack count, the basket drawer, and `/basket` show the same lines and quantities.
+- A temporary Shopify failure does not present a saved basket as empty.
+- Checkout uses the latest basket read and does not start a second navigation.
+- Basket identifiers, checkout URLs, and credentials stay out of logs and public HTML.
+- Loading, quantity changes, and stock warnings are announced.
+- Homepage, collection, and product timings on the local development server are recorded as indicative, not as production evidence.
+
+#### Defects corrected
+
+- A failed basket read was returned as an empty basket, so the page could say “Your basket is empty” while the saved basket remained. A saved basket that cannot be read now returns 503. The page keeps any lines it already shows and does not offer the empty state. The next successful read restores the lines. Covered by `tests/unit/retail-basket-service.spec.ts` and the temporary-failure Playwright test.
+- Checkout cleared its busy state before the browser left the page, so a second activation could start another navigation. The first confirmed checkout now stays in progress. The Playwright checkout test sends one request when Checkout is activated twice.
+- A quantity change and the in-progress state were not announced. Stock warnings already were. The polite live region now announces loading, updating, the new quantity, a stock warning, and checkout.
+
+#### Acceptance result
+
+Playwright walked from `/shop` to the all-extensions collection, the Genius Weft product, a basket line, `/basket`, and an HTTPS Shopify handover. Back and forward kept the collection, the product, and the two-pack basket in agreement with the header. A refresh after a failed read still showed the £375.00 line. A missing product and a missing collection are 404. The collection and product templates already say a catalogue failure is a temporary problem, not an empty catalogue. A live Shopify outage was not induced. Public product HTML and the basket response did not contain a cart identifier, a checkout token, or a Shopify token. The basket response is `private, no-store`. There was no horizontal overflow at 320, 390, 768, or 1440. The development-store password remains in place. The unlocked checkout on 29 November 2026 remains the hosted-line evidence. No payment was taken.
+
+Local development timings, warm server, 1440 pixels, 1 December 2026: homepage DOMContentLoaded 159 ms and load 172 ms; the all-extensions collection 314 ms for both; the Genius Weft product 129 ms for both. These are not production measurements.
+
+Lint, type checking, 135 unit tests, 12 Playwright tests, and the production build passed.
 
 #### Outside this phase
 
@@ -209,7 +228,13 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Customer Account OAuth, orders, addresses, trade applications, and checkout as both a retail customer and an approved company contact.
+Proposed. Not started. Do not implement until this scope is approved.
+
+Customer Account OAuth, orders, addresses, trade applications, and checkout as both a retail customer and an approved company contact. The development store stays the only Shopify shop. Production Shopify, AWS, DNS, catalogue data, inventory, and pricing stay unchanged. The storefront password stays until a separate decision removes it. Public pages stay retail. No payment is taken unless a later approval allows a test order.
+
+The work would publish the account routes only when they can show Shopify’s customer, orders, and addresses, including the empty states. A professional application can be submitted only through the approved Shopify path. It does not invent eligibility or show a trade price on a public page.
+
+Acceptance would cover sign-in, return, sign-out, an order list rendered from Shopify, address rendering, a retail checkout started by a signed-in customer, and the same cache split: public HTML stays retail and account responses stay `private, no-store`.
 
 ## Phase 5
 

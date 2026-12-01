@@ -39,6 +39,8 @@ export function useBasket() {
   const announcement = useState('ikona-basket-announcement', () => '')
   const notice = useState<string | null>('ikona-basket-notice', () => null)
   const loaded = useState('ikona-basket-loaded', () => false)
+  const loadFailed = useState('ikona-basket-load-failed', () => false)
+  const navigating = useState('ikona-basket-navigating', () => false)
   const generation = useState('ikona-basket-generation', () => 0)
 
   const count = computed(() => basket.value.totalQuantity)
@@ -60,19 +62,29 @@ export function useBasket() {
     if (notes.length > 0) {
       announcement.value = notes.join(' ')
     }
+    return notes
   }
 
   async function refresh() {
     const token = ++generation.value
+    announcement.value = 'Loading your basket.'
     try {
       const result = await $fetch<BasketPayload>('/api/basket')
-      if (token === generation.value) {
-        apply(result.basket, result.notice)
+      if (token !== generation.value) {
+        return
+      }
+      const notes = apply(result.basket, result.notice)
+      loadFailed.value = false
+      if (notes.length === 0) {
+        announcement.value = ''
       }
     }
     catch (error) {
       if (token === generation.value) {
-        notice.value = failureMessage(error)
+        const message = failureMessage(error)
+        notice.value = message
+        announcement.value = message
+        loadFailed.value = true
       }
     }
     finally {
@@ -102,6 +114,7 @@ export function useBasket() {
     rememberFocus()
     busy.value = true
     notice.value = null
+    announcement.value = 'Updating your basket.'
     const token = ++generation.value
     try {
       const result = await $fetch<AddedLine>(`/catalogue/products/${input.handle}`, { method: 'POST', body: input })
@@ -109,6 +122,7 @@ export function useBasket() {
         return { ok: true as const, adjustment: result.adjustment }
       }
       apply(result.basket, result.adjustment)
+      loadFailed.value = false
       const summary = result.adjustment ?? `Added ${result.productTitle}, ${result.shade}, ${result.length}. ${result.quantity === 1 ? '1 pack' : `${result.quantity} packs`}.`
       announcement.value = summary
       open.value = true
@@ -117,6 +131,7 @@ export function useBasket() {
     catch (error) {
       const message = failureMessage(error)
       notice.value = message
+      announcement.value = message
       return { ok: false as const, message }
     }
     finally {
@@ -129,20 +144,25 @@ export function useBasket() {
       return
     }
     busy.value = true
+    announcement.value = 'Updating your basket.'
     const token = ++generation.value
     try {
       const result = await $fetch<BasketPayload>('/api/basket', { method: 'PATCH', body: { id, quantity } })
       if (token === generation.value) {
         const removed = quantity === 0
-        const message = result.notice ?? (removed && result.basket.lines.length > 0 ? 'Removed from your basket.' : null)
-        apply(result.basket, message)
-        if (removed && result.basket.lines.length === 0) {
-          announcement.value = 'Removed from your basket.'
+        const message = result.notice ?? (removed ? 'Removed from your basket.' : null)
+        const notes = apply(result.basket, message)
+        loadFailed.value = false
+        if (notes.length === 0) {
+          const packs = quantity === 1 ? '1 pack' : `${quantity} packs`
+          announcement.value = `Quantity updated to ${packs}.`
         }
       }
     }
     catch (error) {
-      notice.value = failureMessage(error)
+      const message = failureMessage(error)
+      notice.value = message
+      announcement.value = message
     }
     finally {
       busy.value = false
@@ -150,28 +170,37 @@ export function useBasket() {
   }
 
   async function checkout() {
-    if (busy.value || !basket.value.checkoutReady) {
+    if (busy.value || navigating.value || !basket.value.checkoutReady) {
       return
     }
     busy.value = true
+    announcement.value = 'Opening checkout.'
+    let left = false
     try {
       const result = await $fetch<{ url: string }>('/api/basket/checkout', { method: 'POST' })
       const destination = new URL(result.url)
       const shopifyHost = destination.hostname === 'ikona-development.myshopify.com' || destination.hostname.endsWith('.myshopify.com') || destination.hostname.endsWith('.shopify.com')
       if (destination.protocol !== 'https:' || !shopifyHost) {
         notice.value = 'Checkout could not be opened. Your basket has been kept.'
+        announcement.value = notice.value
         return
       }
+      left = true
+      navigating.value = true
       window.location.assign(destination.toString())
     }
     catch (error) {
-      notice.value = failureMessage(error)
+      const message = failureMessage(error)
+      notice.value = message
+      announcement.value = message
       await refresh()
     }
     finally {
-      busy.value = false
+      if (!left) {
+        busy.value = false
+      }
     }
   }
 
-  return { basket, open, busy, loaded, announcement, notice, count, packs, refresh, openDrawer, closeDrawer, takeFocus, addProduct, setQuantity, checkout }
+  return { basket, open, busy, loaded, loadFailed, announcement, notice, count, packs, refresh, openDrawer, closeDrawer, takeFocus, addProduct, setQuantity, checkout }
 }

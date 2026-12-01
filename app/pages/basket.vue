@@ -1,19 +1,19 @@
 <script setup lang="ts">
 useSeoMeta({ title: 'Your basket', robots: 'noindex, nofollow' })
 
-const { basket: basketState, packs, notice, busy, loaded, setQuantity, checkout } = useBasket()
+const { basket: basketState, packs, notice, busy, loaded, loadFailed, setQuantity, checkout } = useBasket()
 const basket = computed(() => basketState.value)
 </script>
 
 <template>
   <article class="bg-ivory text-espresso" :data-basket-ready="loaded ? 'true' : 'false'">
     <div class="ikona-container ikona-basket-page">
-      <header v-if="!loaded || basket.lines.length > 0">
+      <header v-if="!loaded || loadFailed || basket.lines.length > 0">
         <h1 class="ikona-h1 text-espresso">Your basket</h1>
         <p v-if="basket.lines.length > 0" class="ikona-small mt-2 text-ink-soft">{{ packs }}</p>
       </header>
       <BasketNotice v-if="loaded" :message="notice" />
-      <BasketEmpty v-if="loaded && basket.lines.length === 0" heading="page" />
+      <BasketEmpty v-if="loaded && !loadFailed && basket.lines.length === 0" heading="page" />
       <div v-else-if="loaded" class="ikona-basket-layout">
         <div>
           <BasketLineItem

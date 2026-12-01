@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const basketState = useBasket()
-const { packs, notice, busy, loaded, open, setQuantity, checkout, closeDrawer: closeBasket, takeFocus } = basketState
+const { packs, notice, busy, loaded, loadFailed, open, setQuantity, checkout, closeDrawer: closeBasket, takeFocus } = basketState
 const dialog = ref<HTMLDialogElement | null>(null)
 const titleId = useId()
 let returnFocus: HTMLElement | null = null
@@ -57,7 +57,7 @@ const basket = computed(() => basketState.basket.value)
     </header>
     <div v-if="open" class="ikona-basket-drawer-body">
       <BasketNotice :message="notice" />
-      <BasketEmpty v-if="loaded && basket.lines.length === 0" heading="drawer" />
+      <BasketEmpty v-if="loaded && !loadFailed && basket.lines.length === 0" heading="drawer" />
       <BasketLineItem
         v-for="line in basket.lines"
         :key="line.id"

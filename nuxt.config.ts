@@ -10,6 +10,21 @@ const localHttps = !isProduction
   && existsSync(certificatePath)
   && existsSync(certificateKeyPath)
 
+function developmentAllowedHost(value: string | undefined) {
+  const host = value?.trim().toLowerCase()
+  if (!host) {
+    return undefined
+  }
+  const labels = host.split('.')
+  const valid = labels.length > 1 && labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))
+  if (!valid) {
+    throw new Error('NUXT_DEV_ALLOWED_HOST must be one hostname. Do not use true, a wildcard, a leading dot, a scheme, or a port.')
+  }
+  return host
+}
+
+const devAllowedHost = developmentAllowedHost(process.env.NUXT_DEV_ALLOWED_HOST)
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-28',
   devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
@@ -33,6 +48,7 @@ export default defineNuxtConfig({
           cert: certificatePath,
         }
       : false,
+    ...(devAllowedHost ? { allowedHosts: [devAllowedHost] } : {}),
   },
   typescript: {
     strict: true,

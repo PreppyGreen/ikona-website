@@ -37,7 +37,7 @@ Use a Shopify development store. Do not install the app on the production shop a
 5. In the Shopify Dev Dashboard, create an application owned by the IKONA Hair organisation. Release a version whose Admin API scopes are `read_products`, `read_inventory`, `read_customers`, and `read_companies`, then install that version on the IKONA Development store in the same organisation. Open the app, choose Settings, and copy the Client ID and the Client secret into separate environment variables. The Client secret is not the Client ID. If the secret is hidden, reveal it or rotate it, then copy the new value. Shopify does not show an Admin API access token for this application. The application exchanges the two credentials for a short-lived token. The company query is only a probe. This application does not call `companyCreate`.
 6. Generate the session key with `openssl rand -base64 32`. The value must be at least 32 characters. The application hashes it with SHA-256 and uses the digest as an AES-256-GCM key. It is not sent to Shopify.
 
-Local HTTPS uses mkcert. Run `npm run certs:local` once and allow the system trust prompt. The development server still binds to `https://localhost:3000`. ngrok forwards `https://splashing-enforced-jittery.ngrok-free.dev` to that address, and `NUXT_PUBLIC_SITE_URL` uses the ngrok origin so Shopify can call back. A free ngrok tunnel assigns a new hostname when it restarts; update the site URL and the Customer Account API URLs when that happens. The development store domain is `ikona-development.myshopify.com`.
+Local HTTPS uses mkcert. Run `npm run certs:local` once and allow the system trust prompt. The development server still binds to `https://localhost:3000`. ngrok forwards `https://splashing-enforced-jittery.ngrok-free.dev` to that address, and `NUXT_PUBLIC_SITE_URL` uses the ngrok origin so Shopify can call back. A free ngrok tunnel assigns a new hostname when it restarts; update the site URL, `NUXT_DEV_ALLOWED_HOST`, and the Customer Account API URLs when that happens. `NUXT_DEV_ALLOWED_HOST` is one hostname. It does not turn off the development server host check. The development store domain is `ikona-development.myshopify.com`.
 
 ## Environment variables
 
@@ -45,6 +45,7 @@ Names only. Values stay in the local environment or the Lambda secret parameters
 
 ```text
 NUXT_PUBLIC_SITE_URL=https://splashing-enforced-jittery.ngrok-free.dev
+NUXT_DEV_ALLOWED_HOST=splashing-enforced-jittery.ngrok-free.dev
 NUXT_SHOPIFY_STORE_DOMAIN=ikona-development.myshopify.com
 NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN=
 NUXT_SHOPIFY_ADMIN_CLIENT_ID=

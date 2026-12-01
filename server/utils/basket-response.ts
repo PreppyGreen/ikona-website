@@ -3,7 +3,7 @@ import { toShopperBasket } from '../../shared/shopify/retail-basket'
 import { emptyShopperBasket, type ShopperBasket } from '../../shared/shopify/shopper-basket'
 import type { Basket } from '../../shared/shopify/basket'
 import { readVerifiedTaxesIncluded } from '../services/shopify/tax'
-import type { RetailBasketResult } from '../services/shopify/retail-basket'
+import { basketResponseDisposition, type RetailBasketResult } from '../services/shopify/retail-basket'
 import { accountCookieAttributes, shopifyEnv } from './account-response'
 
 const BASKET_MAX_AGE = 60 * 60 * 24 * 10
@@ -32,8 +32,15 @@ export async function presentBasket(basket: Basket | null, notice: string | null
 }
 
 export async function presentResult(event: Parameters<typeof setHeader>[0], result: RetailBasketResult) {
-  if (result.expired || !result.cartId) {
+  const disposition = basketResponseDisposition(result)
+  if (disposition === 'clear') {
     storeBasketCookie(event, null)
+  }
+  if (disposition === 'keep') {
+    throw createError({
+      statusCode: 503,
+      statusMessage: result.unavailableMessage ?? 'The basket could not be updated. Your items are still saved.',
+    })
   }
   return presentBasket(result.basket, result.unavailableMessage)
 }
