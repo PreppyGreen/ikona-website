@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { RetailProduct } from '#shared/shopify/retail-catalogue'
-import { shadeAvailabilitySummary } from '#shared/content/shop'
+import { isProductHandle, shadeAvailabilitySummary } from '#shared/content/shop'
 import { formatGbp } from '#shared/design/price'
 
 const props = defineProps<{
@@ -9,6 +9,7 @@ const props = defineProps<{
 }>()
 
 const open = ref(false)
+const productHref = computed(() => isProductHandle(props.product.handle) ? `/products/${props.product.handle}` : null)
 const formatted = computed(() => props.product.startingPrice ? formatGbp(props.product.startingPrice) : null)
 const availableShades = computed(() => props.product.shades.filter(shade => shade.available).length)
 
@@ -67,9 +68,10 @@ function shadeLabel(name: string, available: boolean) {
     </p>
     <p v-if="product.packWeight" class="ikona-caption ikona-shop-pack text-espresso">{{ product.packWeight }}</p>
     <div class="ikona-shop-action">
-      <IkonaButton type="button" @click="open = true">View product</IkonaButton>
+      <IkonaButton v-if="productHref" :href="productHref">View product</IkonaButton>
+      <IkonaButton v-else type="button" @click="open = true">View product</IkonaButton>
     </div>
-    <IkonaDialog :open="open" title="This product page is not published yet" @close="open = false">
+    <IkonaDialog v-if="!productHref" :open="open" title="This product page is not published yet" @close="open = false">
       <p>View product does not open a product page.</p>
     </IkonaDialog>
   </div>

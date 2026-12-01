@@ -10,6 +10,8 @@ export interface ShopifyEnv {
   NUXT_SHOPIFY_METAFIELD_IDENTIFIERS?: string
   NUXT_SHOPIFY_VARIANT_ID?: string
   NUXT_SHOPIFY_LIVE_WRITE?: string
+  /** Exact `true` claims this environment’s Shopify prices include VAT. Admin must agree before the page says so. */
+  NUXT_SHOPIFY_TAXES_INCLUDED?: string
 }
 
 export interface ShopifySettings {

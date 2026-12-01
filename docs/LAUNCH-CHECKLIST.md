@@ -10,12 +10,14 @@ Phase 2B leaves these dependencies in place:
 - Homepage sentences in `shared/content/homepage.ts` are proposed copy.
 - The newsletter form does not submit, does not store an address, and is not connected to the separate signup application.
 - Privacy policy, terms, cookie policy, and cookie preferences are unpublished. Cookie preferences says consent settings are not available.
-- The shop entrance and the four collection routes are published and frozen. Product, search, account, basket, journal, Our Story, and professional application pages are unpublished.
+- The shop entrance and the four collection routes are published and frozen. Product pages for the three development products are implemented and not visually approved. Search, account, basket, journal, Our Story, and professional application pages are unpublished.
 - The VAT registration number is omitted. The registered office address is not shown.
 - The approved homepage screenshots in `docs/design/review/phase-2c/` are the homepage visual regression references. The approved shop and collection screenshots in `docs/design/review/phase-3a-final/` are the catalogue visual baseline. Replacing either set requires a new visual approval.
 
 Launch still requires:
 
+- Product content that Shopify does not yet return. On 30 November 2026 the development products had empty descriptions, hair type, hair quality, benefits, specifications, aftercare, application guidance, and pieces per pack. The only application text returned was the method name: Weft, Nano, or Tape. Shade matching and the length guide are not published. Do not invent this copy. The pages use the approved one-line introductions until Shopify has a description.
+- VAT wording follows `NUXT_SHOPIFY_TAXES_INCLUDED` for each environment. On 30 November 2026 a read-only Admin query of the development shop returned `taxesIncluded: true` and GBP. The product server checks that fact once per process and shows “Including VAT” only when the flag and Admin agree. It does not call Admin on every product page, and it does not change Shopify tax settings.
 - Approved logo, fonts, photography, and company details are supplied.
 - Legal pages are approved.
 - Shopify Grow is confirmed by the Phase 1B spike, including trade pricing on the production subscription rather than only on a development store.

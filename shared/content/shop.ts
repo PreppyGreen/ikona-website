@@ -72,6 +72,18 @@ export const productPhotographs: Record<string, 'genius-wefts' | 'nanos' | 'invi
   'invisi-tapes': 'invisi-tapes',
 }
 
+export const productPages = {
+  'genius-weft': { collection: 'genius-wefts', collectionTitle: 'Genius Wefts' },
+  'nano-extensions': { collection: 'nano-extensions', collectionTitle: 'Nanos' },
+  'invisi-tapes': { collection: 'invisi-tapes', collectionTitle: 'Invisi Tapes' },
+} as const
+
+export type ProductHandle = keyof typeof productPages
+
+export function isProductHandle(handle: string): handle is ProductHandle {
+  return Object.hasOwn(productPages, handle)
+}
+
 export const productDisplayOrder = ['genius-weft', 'nano-extensions', 'invisi-tapes'] as const
 
 export function shadeAvailabilitySummary(total: number, available: number): string {

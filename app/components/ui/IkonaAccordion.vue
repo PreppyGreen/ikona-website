@@ -12,7 +12,7 @@ defineProps<{
         <span aria-hidden="true" class="text-ink-soft group-open:hidden">+</span>
         <span aria-hidden="true" class="hidden text-ink-soft group-open:inline">−</span>
       </summary>
-      <p class="ikona-body pb-4 text-ink-soft">{{ item.body }}</p>
+      <p class="ikona-body whitespace-pre-line pb-4 text-ink-soft">{{ item.body }}</p>
     </details>
   </div>
 </template>

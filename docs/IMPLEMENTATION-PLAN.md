@@ -62,7 +62,7 @@ Approved on 30 November 2026. The shop entrance and the four collection pages ar
 
 The first implementation reads these handles from the Storefront API before the routes are published. The read-only catalogue plan already found them present. A later read that does not find a handle omits that route.
 
-Product URLs will be `/products/genius-weft`, `/products/nano-extensions`, and `/products/invisi-tapes`. Phase 3A does not link to them. View product is a button that opens a dialog, using the same fail-closed pattern as the other unpublished destinations. Phase 3B publishes the pages. 3A is not a finished shopping journey on its own.
+Product URLs are `/products/genius-weft`, `/products/nano-extensions`, and `/products/invisi-tapes`. Phase 3B publishes those pages and links View product to them. 3A is not a finished shopping journey on its own.
 
 #### Canonical URLs
 
@@ -134,13 +134,15 @@ Final polish checks, 30 November 2026: lint, type checking, 118 unit tests, 4 Pl
 
 ### Phase 3B — Product detail pages
 
-In progress.
+In progress, and not visually approved. The first review set remains in `docs/design/review/phase-3b/`. A visual refinement is in review. Do not start 3C.
 
-Publish `/products/genius-weft`, `/products/nano-extensions`, and `/products/invisi-tapes`, confirmed against the Storefront handles.
+Publish `/products/genius-weft`, `/products/nano-extensions`, and `/products/invisi-tapes`, confirmed against the Storefront handles. The page is implemented for those three development-store products.
 
-Each page includes a responsive gallery, shade selection from Shopify shade references, length selection, imagery for the selected variant, the Shopify price for that variant, pack weight, quantity, and variant availability. Add to basket confirms the retail line that was added. It does not open checkout on its own. A mobile sticky bar repeats the selected shade, length, price, and action once the main action leaves the viewport. The exact threshold is set with the page. A direct link selects a variant by shade and length without inventing a second canonical URL. The clean product URL stays canonical.
+The gallery opens on the development lifestyle photograph. Shade selection updates the swatch and the shade thumbnail. The shade photograph replaces the hero only when the shopper chooses that thumbnail. Shade files stay at their intrinsic size. Production image policy remains `'self'` and `data:`, so Shopify CDN files are not used. Add to basket confirms the retail line. It does not open checkout. The prominent price is the Shopify unit amount multiplied by the selected quantity in pence. The per-pack amount is shown only when more than one pack is selected. “Including VAT” depends on the environment flag and one cached Admin confirmation, not a storefront field. Combined hair weight uses the same whole-gram pack weight. A direct link selects a variant by shade and length. The clean product URL stays canonical.
 
-Accordions render only approved Shopify content. Empty guidance metafields stay empty. The page does not invent specifications, quality claims, reviews, or delivery terms. SEO title, description, and product structured data use the Shopify product and the selected retail price. The global `noindex` remains until publication is approved.
+The narrow-screen bar repeats the shade, length, pack count, quantity price, and action once the main button has scrolled above the viewport. It hides when that button is visible, when the footer enters the viewport, and while the photograph lightbox or mobile navigation is open. An unavailable variant keeps the bar disabled and labelled “Out of stock”.
+
+Accordions render only Shopify content that was returned. Empty guidance metafields stay empty. The page does not invent specifications, quality claims, reviews, or delivery terms. Missing product copy is recorded in `docs/LAUNCH-CHECKLIST.md`. SEO title, description, and product structured data use the Shopify product and the selected retail unit price. The global `noindex` remains until publication is approved.
 
 ### Phase 3C — Basket and checkout integration
 

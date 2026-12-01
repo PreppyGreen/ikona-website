@@ -48,6 +48,8 @@ export default defineNuxtConfig({
     shopifyAdminClientSecret: '',
     shopifyCustomerClientId: '',
     shopifySessionKey: '',
+    shopifyLiveWrite: '',
+    shopifyTaxesIncluded: '',
     public: {
       siteUrl: localHttps ? 'https://localhost:3000' : 'http://127.0.0.1:3000',
       environment: 'local',

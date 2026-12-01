@@ -11,6 +11,8 @@ export function shopifyEnv(): ShopifyEnv {
     NUXT_SHOPIFY_ADMIN_CLIENT_SECRET: String(config.shopifyAdminClientSecret ?? ''),
     NUXT_SHOPIFY_CUSTOMER_CLIENT_ID: String(config.shopifyCustomerClientId ?? ''),
     NUXT_SHOPIFY_SESSION_KEY: String(config.shopifySessionKey ?? ''),
+    NUXT_SHOPIFY_LIVE_WRITE: String(config.shopifyLiveWrite ?? ''),
+    NUXT_SHOPIFY_TAXES_INCLUDED: String(config.shopifyTaxesIncluded ?? ''),
   }
 }
 

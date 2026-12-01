@@ -1,3 +1,5 @@
+export const BASKET_COOKIE_NAME = 'ikona_basket'
+
 export const SESSION_COOKIE_NAMES = [
   'ikona_session',
   'ikona_customer',
@@ -6,6 +8,7 @@ export const SESSION_COOKIE_NAMES = [
   'ikona_pkce',
   'ikona_id_token',
   'ikona_refresh',
+  BASKET_COOKIE_NAME,
 ] as const
 
 /** Exact paths and their wildcard children are private. `/api` does not match `/api/` unless both are listed via the prefix rule. */

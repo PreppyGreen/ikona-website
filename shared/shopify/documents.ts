@@ -111,6 +111,40 @@ export const PRODUCT_PRICE_FOR_BUYER = `
   ${MONEY}
 `
 
+export const RETAIL_PRODUCT_BY_HANDLE = `
+  query RetailProductByHandle($handle: String!) @inContext(country: GB, language: EN) {
+    product(handle: $handle) {
+      id
+      handle
+      title
+      description
+      options { name values }
+      metafields(identifiers: [
+        { namespace: "custom", key: "hair_weight" }
+        { namespace: "custom", key: "hair_type" }
+        { namespace: "custom", key: "hair_quality" }
+        { namespace: "custom", key: "benefits" }
+        { namespace: "custom", key: "specifications" }
+        { namespace: "custom", key: "aftercare" }
+        { namespace: "custom", key: "application_method" }
+        { namespace: "custom", key: "application_guidance" }
+        { namespace: "custom", key: "pieces_per_pack" }
+      ]) { namespace key value type }
+      variants(first: 100) {
+        pageInfo { hasNextPage }
+        nodes {
+          id
+          availableForSale
+          quantityAvailable
+          selectedOptions { name value }
+          price { ...MoneyFields }
+        }
+      }
+    }
+  }
+  ${MONEY}
+`
+
 export const RETAIL_COLLECTION_BY_HANDLE = `
   query RetailCollectionByHandle($handle: String!) @inContext(country: GB, language: EN) {
     collection(handle: $handle) {

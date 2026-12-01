@@ -3,8 +3,10 @@ const props = withDefaults(defineProps<{
   open: boolean
   title: string
   placement?: 'centre' | 'end'
+  wide?: boolean
 }>(), {
   placement: 'centre',
+  wide: false,
 })
 
 const emit = defineEmits<{
@@ -44,6 +46,7 @@ function closeDialog() {
     ref="dialog"
     class="ikona-dialog"
     :data-placement="placement"
+    :data-wide="wide ? 'true' : 'false'"
     :aria-labelledby="titleId"
     @close="onClose"
   >
