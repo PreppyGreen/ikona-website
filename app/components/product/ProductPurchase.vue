@@ -131,6 +131,7 @@ function syncSticky() {
     viewportHeight: frame.height,
     lightboxOpen: document.querySelector('dialog.ikona-product-lightbox[open]') instanceof HTMLDialogElement,
     navigationOpen: navigation instanceof HTMLElement && window.getComputedStyle(navigation).display !== 'none',
+    drawerOpen: document.querySelector('dialog.ikona-basket-drawer[open]') instanceof HTMLDialogElement,
   })
 }
 
@@ -155,7 +156,7 @@ onMounted(() => {
   window.visualViewport?.addEventListener('scroll', syncSticky)
   media.addEventListener('change', onMediaChange)
   overlayObserver = new MutationObserver(syncSticky)
-  for (const node of [document.querySelector('dialog.ikona-product-lightbox'), document.getElementById('mobile-navigation')]) {
+  for (const node of [document.querySelector('dialog.ikona-product-lightbox'), document.getElementById('mobile-navigation'), document.querySelector('dialog.ikona-basket-drawer')]) {
     if (node) {
       overlayObserver.observe(node, { attributes: true, attributeFilter: ['open', 'style', 'class'] })
     }

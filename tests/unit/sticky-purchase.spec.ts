@@ -10,6 +10,7 @@ const visible: StickyPurchaseState = {
   viewportHeight: 700,
   lightboxOpen: false,
   navigationOpen: false,
+  drawerOpen: false,
 }
 
 describe('mobile sticky purchase bar', () => {
@@ -21,6 +22,7 @@ describe('mobile sticky purchase bar', () => {
     expect(stickyPurchaseVisible({ ...visible, footerTop: 0 })).toBe(false)
     expect(stickyPurchaseVisible({ ...visible, lightboxOpen: true })).toBe(false)
     expect(stickyPurchaseVisible({ ...visible, navigationOpen: true })).toBe(false)
+    expect(stickyPurchaseVisible({ ...visible, drawerOpen: true })).toBe(false)
     expect(stickyPurchaseVisible({ ...visible, narrow: false })).toBe(false)
     expect(stickyPurchaseVisible({ ...visible, buttonTop: null, buttonBottom: null })).toBe(false)
   })

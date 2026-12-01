@@ -10,13 +10,18 @@ import {
   type RetailLineConfirmation,
   type RetailProductQuery,
 } from '../../../shared/shopify/retail-product'
-import { addDevelopmentBasketLines, createDevelopmentBasket } from './basket'
+import { toShopperBasket } from '../../../shared/shopify/retail-basket'
+import { stockAdjustmentMessage, type ShopperBasket } from '../../../shared/shopify/shopper-basket'
+import { addDevelopmentBasketLines, createDevelopmentBasket, readDevelopmentBasket } from './basket'
+import { queueBasket } from './basket-lock'
 import { queryStorefront } from './storefront'
 
 export interface RetailAddSuccess {
   ok: true
   cartId: string
   confirmation: RetailLineConfirmation
+  adjustment: string | null
+  basket: ShopperBasket
 }
 
 export interface RetailAddFailure {
@@ -65,38 +70,50 @@ export async function addRetailProductLine(input: {
   if (!variant.available || variant.price === null) {
     return { ok: false, status: 409, message: 'This shade and length are currently unavailable.' }
   }
-  if (variant.quantityAvailable !== null && input.quantity > variant.quantityAvailable) {
-    return { ok: false, status: 409, message: 'That quantity is not available.' }
+  if (variant.quantityAvailable === 0) {
+    return { ok: false, status: 409, message: 'This shade and length are currently unavailable.' }
   }
-  if (input.env.NUXT_SHOPIFY_LIVE_WRITE !== 'true') {
-    return { ok: false, status: 503, message: 'The basket cannot be updated from this shop yet.' }
-  }
-  const line = { merchandiseId: variant.merchandiseId, quantity: input.quantity }
+  const requested = input.quantity
+  const available = variant.quantityAvailable
+  const limited = available !== null && requested > available
+  const submit = limited ? available : requested
+  const line = { merchandiseId: variant.merchandiseId, quantity: submit }
   try {
-    const existing = input.cartId
-      ? await addDevelopmentBasketLines(input.env, input.cartId, [line], input.fetchImpl)
-      : null
-    const outcome = existing?.basket
-      ? existing
-      : await createDevelopmentBasket(input.env, [line], input.fetchImpl)
-    if (!outcome.basket || outcome.userErrors.length > 0 || outcome.basket.unavailable) {
-      return { ok: false, status: 409, message: sanitiseShopifyText(outcome.messages[0] || 'The line could not be added to the basket.', []) }
-    }
-    const added = outcome.basket.lines.some(item => item.merchandiseId === variant.merchandiseId && item.quantity >= input.quantity)
-    if (!added) {
-      return { ok: false, status: 409, message: 'The line could not be added to the basket.' }
-    }
-    return {
-      ok: true,
-      cartId: outcome.basket.id,
-      confirmation: {
-        productTitle: product.title,
-        shade: variant.shadeName,
-        length: variant.lengthLabel,
-        quantity: input.quantity,
-        unitPrice: variant.price,
-      },
-    }
+    return await queueBasket(input.cartId ?? 'new-basket', async () => {
+      const cartId = input.cartId
+      const prior = cartId
+        ? await readDevelopmentBasket(input.env, cartId, input.fetchImpl).catch(() => null)
+        : null
+      const before = prior?.basket?.lines.find(item => item.merchandiseId === variant.merchandiseId)?.quantity ?? 0
+      const existing = cartId && prior?.basket
+        ? await addDevelopmentBasketLines(input.env, cartId, [line], input.fetchImpl).catch(() => null)
+        : null
+      const outcome = existing?.basket
+        ? existing
+        : await createDevelopmentBasket(input.env, [line], input.fetchImpl)
+      if (!outcome.basket) {
+        return { ok: false as const, status: 503 as const, message: 'The line could not be added to the basket.' }
+      }
+      const saved = outcome.basket.lines.find(item => item.merchandiseId === variant.merchandiseId)
+      const accepted = saved ? saved.quantity - before : 0
+      if (!saved || saved.availableForSale === false || accepted < 1) {
+        return { ok: false as const, status: 409 as const, message: sanitiseShopifyText(outcome.messages[0] || 'The line could not be added to the basket.', []) }
+      }
+      const adjustment = accepted < requested || limited ? stockAdjustmentMessage(saved.quantity) : null
+      return {
+        ok: true as const,
+        cartId: outcome.basket.id,
+        adjustment,
+        basket: toShopperBasket(outcome.basket, false),
+        confirmation: {
+          productTitle: product.title,
+          shade: variant.shadeName,
+          length: variant.lengthLabel,
+          quantity: saved.quantity,
+          unitPrice: variant.price,
+        },
+      }
+    })
   }
   catch (error) {
     if (error instanceof BasketStoreError) {

@@ -1,6 +1,6 @@
 # Implementation plan
 
-Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B may proceed. Do not start 3C or 3D until the preceding milestone is approved.
+Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is proposed and has not started.
 
 ## Phase 1
 
@@ -22,7 +22,7 @@ Development-store professional pricing was also exercised on 29 November 2026: c
 
 ## Phase 2
 
-Phase 2A is the design system. Phase 2B is complete. It freezes the homepage and the shared header and footer. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references for 320, 390, 768 and 1440 pixels. They stay in place. A later visual change needs a new approval before those files are replaced. The official commercial photography, verified shade names, legal pages, and newsletter integration are still outstanding. Journal, basket, and account routes stay unpublished. Shop and collection routes are published in Phase 3A and are frozen. Product routes are Phase 3B.
+Phase 2A is the design system. Phase 2B is complete. It freezes the homepage and the shared header and footer. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references for 320, 390, 768 and 1440 pixels. They stay in place. A later visual change needs a new approval before those files are replaced. The official commercial photography, verified shade names, legal pages, and newsletter integration are still outstanding. Journal and account routes stay unpublished. The basket route is private. Shop and collection routes are published in Phase 3A and are frozen. Product routes are Phase 3B.
 
 Phase 2B does not launch the site. It does not deploy, change AWS, or change Shopify.
 
@@ -34,11 +34,11 @@ Technical acceptance, 30 November 2026:
 - Header utility icons are 30 pixels inside 44 pixel buttons. Primary actions and the focused skip link meet 44 pixels. Desktop navigation labels are 44 pixels high. The shortest label, Shop, is narrower than 44 pixels and remains as approved.
 - Hover is limited to a fine pointer: navigation underline, champagne button lightening, collection image scale, and footer social fill.
 - Every homepage image has width and height. The hero uses `picture` and `fetchpriority="high"`. Shade images are WebP with `srcset` and `sizes`. Later images are lazy. Display ratios are reserved, so the layout does not wait on the file.
-- On 30 November 2026, public HTML did not link to `/shop`, `/journal`, `/account`, or `/basket`. Phase 3A later added links to `/shop` and the published collection routes. Journal, account, and basket stay unpublished.
+- On 30 November 2026, public HTML did not link to `/shop`, `/journal`, `/account`, or `/basket`. Phase 3A later added links to `/shop` and the published collection routes. Phase 3C publishes `/basket` as a private page. Journal and account stay unpublished.
 
 ## Phase 3
 
-Phase 3A is approved and frozen. Phase 3B may proceed. Do not start 3C or 3D until the preceding milestone is approved. Do not deploy, change AWS, or change production Shopify.
+Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is proposed and has not started. Do not deploy, change AWS, or change production Shopify.
 
 The homepage visual design stays frozen. Shop and collection links may be added to the existing header and homepage cards once those routes exist. Layout, photography, colour, and typography on the homepage stay as approved.
 
@@ -134,21 +134,29 @@ Final polish checks, 30 November 2026: lint, type checking, 118 unit tests, 4 Pl
 
 ### Phase 3B — Product detail pages
 
-In progress, and not visually approved. The first review set remains in `docs/design/review/phase-3b/`. A visual refinement is in review. Do not start 3C.
+Complete. Regression checks on 1 December 2026 passed: lint, type checking, unit tests, Playwright, and the production build. The review sets remain in `docs/design/review/phase-3b/`, `docs/design/review/phase-3b-refinement/`, and `docs/design/review/phase-3b-final/`.
 
 Publish `/products/genius-weft`, `/products/nano-extensions`, and `/products/invisi-tapes`, confirmed against the Storefront handles. The page is implemented for those three development-store products.
 
 The gallery opens on the development lifestyle photograph. Shade selection updates the swatch and the shade thumbnail. The shade photograph replaces the hero only when the shopper chooses that thumbnail. Shade files stay at their intrinsic size. Production image policy remains `'self'` and `data:`, so Shopify CDN files are not used. Add to basket confirms the retail line. It does not open checkout. The prominent price is the Shopify unit amount multiplied by the selected quantity in pence. The per-pack amount is shown only when more than one pack is selected. “Including VAT” depends on the environment flag and one cached Admin confirmation, not a storefront field. Combined hair weight uses the same whole-gram pack weight. A direct link selects a variant by shade and length. The clean product URL stays canonical.
 
-The narrow-screen bar repeats the shade, length, pack count, quantity price, and action once the main button has scrolled above the viewport. It hides when that button is visible, when the footer enters the viewport, and while the photograph lightbox or mobile navigation is open. An unavailable variant keeps the bar disabled and labelled “Out of stock”.
+The narrow-screen bar repeats the shade, length, pack count, quantity price, and action once the main button has scrolled above the viewport. It hides when that button is visible, when the footer enters the viewport, and while the photograph lightbox, mobile navigation, or basket drawer is open. An unavailable variant keeps the bar disabled and labelled “Out of stock”.
+
+Recorded, and not part of this implementation: a “Notify me when available” action, a more compact mobile gallery, and an enlargement control drawn on the main photograph.
 
 Accordions render only Shopify content that was returned. Empty guidance metafields stay empty. The page does not invent specifications, quality claims, reviews, or delivery terms. Missing product copy is recorded in `docs/LAUNCH-CHECKLIST.md`. SEO title, description, and product structured data use the Shopify product and the selected retail unit price. The global `noindex` remains until publication is approved.
 
 ### Phase 3C — Basket and checkout integration
 
-Starts only after 3B is approved.
+Complete. Final visual approval was given on 1 December 2026 after review of the updated screenshots. Functional acceptance on the same day passed, so the phase is complete. The basket page, basket drawer, and responsive header are frozen. `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. The first frames remain in `docs/design/review/phase-3c/` and are not the baseline. Do not change this layout, photography, colour, or typography without a new approval.
 
-The basket is persistent in the browser and the cart identifier is stored and updated only on the server. The header basket icon shows the Shopify line quantity when the session has one. The page supports quantity changes, removal, an empty state, and a fresh read of stock and price before checkout. Shopify warnings and user errors stay visible. Merchandise amounts are the VAT-inclusive GBP amounts Shopify returns. The page does not add VAT and does not calculate a total.
+The page keeps the 65/35 columns from 64rem. Desktop thumbnails are 96 by 128 pixels, line totals sit at the right of the product column, and the order summary uses the stone token, a serif heading, a prominent subtotal, a full-width Checkout button, and a centred Continue shopping link. Below 64rem the summary is the full content width and Checkout is at least 48 pixels high. Combined weight reads “g per pack · g total”. The empty state is centred and uses the existing outlined basket icon. The empty drawer adds the serif heading “Your basket is empty” beneath that icon. The drawer subtotal is 22 pixels and medium weight. On a short 320 pixel phone the footer actions use less space, the product list still scrolls, and every remove control can be reached. The increase control stops when a Shopify stock limit is known. The drawer keeps its approved desktop layout. On a narrow phone its rows and checkout are tighter, and a stock adjustment uses a stone notice. The header numeral sits beside the icon.
+
+Acceptance checks on 1 December 2026 passed: lint, type checking, 133 unit tests, 8 Playwright tests, and the production build. Playwright confirmed the empty drawer heading, quantity and weight updates, refresh persistence, keyboard focus, a blocked checkout while a change is saving, both removal controls on a 320 by 520 screen, the stock-limit increase control, and an HTTPS Shopify handover.
+
+The development-store password is a launch limitation, not an open design item. It is recorded in `docs/LAUNCH-CHECKLIST.md`. A checkout handover from this environment reaches the Shopify password page over HTTPS and does not open the hosted checkout form. The unlocked checkout recorded on 29 November remains the confirmation of the product, shade, length, quantity, and GBP amount. No payment is taken here. Password protection stays in place.
+
+The basket identifier stays in the httpOnly `ikona_basket` cookie. The browser receives a short line key, Shopify’s GBP amounts, and the pack count. It does not receive the cart identifier or a checkout URL until Checkout is chosen. `/api/basket` and `/basket` are private and `no-store`. The existing CloudFront behaviours already disable caching for `/api`, `/api/*`, `/basket`, and `/basket/*`. That template was not deployed. The header basket icon opens the drawer and shows the pack count. `/basket` is the basket page. Checkout re-reads the cart and redirects only to an HTTPS Shopify checkout URL. No payment is taken here.
 
 Checkout is the HTTPS Shopify URL from the existing retail cart flow. The development live-write guard remains the gate for validation commands that mutate a cart. The storefront basket used by a shopper on the development store is separate from that command: it still refuses every domain other than `ikona-development.myshopify.com`, and it is not enabled for production. No replacement checkout is built.
 
@@ -156,9 +164,38 @@ Professional basket behaviour stays on the existing private account routes. Phas
 
 ### Phase 3D — Commerce technical acceptance
 
-Starts only after 3C is approved.
+Proposed on 1 December 2026. Not started. Do not implement until this scope is approved.
 
-Accept the retail journey from `/shop` to a collection, a product, a basket line, and the Shopify checkout handover. Capture shop, collection, product, and basket screenshots at 320, 390, 768, and 1440. Check keyboard order, focus, contrast, and 44 pixel targets. Check titles, descriptions, canonicals, and the continued global `noindex`. Check loading, empty, unavailable, and error states, including a missing record as 404 and an API failure as an error. Check image dimensions, reserved ratios, and no horizontal overflow. Repeat retail and professional cache isolation: public HTML stays retail, and a professional response stays `private, no-store`. Compare the homepage with `docs/design/review/phase-2c/`. Run lint, type checking, unit tests, browser tests, and the production build.
+This is an acceptance pass over the retail journey that Phases 3A, 3B, and 3C already built. It does not add a page, a feature, or a visual change. The frozen homepage, shop, collection, product, basket, drawer, and header baselines stay in place.
+
+#### Dependencies
+
+- Phases 3A, 3B, and 3C are complete and their visual baselines stay frozen.
+- Shopify remains the development store `ikona-development.myshopify.com`. Production Shopify, AWS, and DNS stay unchanged.
+- The development-store password stays on. A hosted checkout form that stops at the password page is recorded, not bypassed.
+- No payment, inventory edit, price change, or new catalogue copy.
+- Node.js 24, Nitro 2, and the `aws-lambda` preset stay as they are.
+
+#### Deliverables
+
+- A written acceptance record in this plan, with the date and the test results.
+- Journey screenshots only where the joined path is not already in an approved baseline. New frames go in `docs/design/review/phase-3d/` and do not replace `phase-2c`, `phase-3a-final`, `phase-3b-final`, `phase-3c-refinement`, or `phase-3c-acceptance`.
+- Automated checks only for a gap this pass finds. They must not change the approved interface.
+
+#### Acceptance criteria
+
+- A shopper can move from `/shop` to a collection, a product, a basket line, `/basket`, and an HTTPS Shopify checkout URL.
+- Quantities, weights, prices, and subtotals match the development store. A refresh keeps the basket.
+- A missing Shopify record is a 404. An API failure is an error state, not an empty catalogue.
+- Keyboard order, focus, contrast, and 44 pixel targets hold on the published shop, product, and basket surfaces. There is no horizontal overflow at 320, 390, 768, and 1440.
+- Titles, descriptions, and canonicals are set. The global `noindex` remains.
+- Public catalogue HTML stays retail and does not contain the basket. `/basket` and `/api/basket` stay `private, no-store`.
+- The homepage still matches `docs/design/review/phase-2c/`.
+- Lint, type checking, unit tests, Playwright, and the production build pass.
+
+#### Outside this phase
+
+Account, journal, search, shade matching, professional pricing, checkout branding, promo codes, “Notify me when available”, a more compact mobile gallery, and an enlargement control on the main photograph stay out of scope.
 
 ### Constraints for every milestone
 

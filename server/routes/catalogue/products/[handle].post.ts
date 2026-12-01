@@ -2,6 +2,7 @@ import { BASKET_COOKIE_NAME, PRIVATE_CACHE_CONTROL } from '../../../../shared/ca
 import { isProductHandle } from '../../../../shared/content/shop'
 import { accountCookieAttributes, shopifyEnv } from '../../../utils/account-response'
 import { addRetailProductLine } from '../../../services/shopify/retail-product'
+import { readVerifiedTaxesIncluded } from '../../../services/shopify/tax'
 
 const BASKET_MAX_AGE = 60 * 60 * 24 * 10
 
@@ -32,5 +33,13 @@ export default defineEventHandler(async (event) => {
     ...accountCookieAttributes(String(useRuntimeConfig().public.siteUrl)),
     maxAge: BASKET_MAX_AGE,
   })
-  return result.confirmation
+  const taxesIncluded = await readVerifiedTaxesIncluded(shopifyEnv()).catch(() => false)
+  if (result.basket.currency === 'GBP') {
+    result.basket.taxesIncluded = taxesIncluded
+  }
+  return {
+    ...result.confirmation,
+    adjustment: result.adjustment,
+    basket: result.basket,
+  }
 })

@@ -1,0 +1,18 @@
+import { BASKET_COOKIE_NAME } from '../../../shared/cache/policy'
+import { prepareRetailCheckout } from '../../services/shopify/retail-basket'
+import { shopifyEnv } from '../../utils/account-response'
+import { presentResult, privateBasket } from '../../utils/basket-response'
+
+export default defineEventHandler(async (event) => {
+  privateBasket(event)
+  const prepared = await prepareRetailCheckout(shopifyEnv(), getCookie(event, BASKET_COOKIE_NAME) ?? null)
+  if (!prepared.url) {
+    const body = await presentResult(event, prepared.result)
+    throw createError({
+      statusCode: 409,
+      statusMessage: prepared.result.unavailableMessage ?? 'Checkout could not be opened. Your basket has been kept.',
+      data: body,
+    })
+  }
+  return { url: prepared.url }
+})

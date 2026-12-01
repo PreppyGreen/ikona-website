@@ -37,6 +37,7 @@ export interface BasketLine {
   lineTotal: Money
   hairWeightGrams: number | null
   hairWeightTotalGrams: number | null
+  quantityAvailable: number | null
   cost: Money
 }
 
@@ -213,6 +214,7 @@ export function mapCart(cart: CartPayload | null, userErrors: CartUserError[] = 
       lineTotal,
       hairWeightGrams: grams,
       hairWeightTotalGrams: grams === null ? null : grams * line.quantity,
+      quantityAvailable: merchandise?.quantityAvailable ?? null,
       cost: lineTotal,
     }
   })

@@ -80,7 +80,7 @@ describe('retail product detail', () => {
     expect(selectRetailVariant(mapped, { shade: 'espresso', length: '22 inch' })).toEqual({ shade: 'shade-001', length: '22' })
   })
 
-  it('does not create a basket unless live writes are enabled', async () => {
+  it('does not create a basket for a store other than the development store', async () => {
     const calls: string[] = []
     const fetchImpl = (async (_url: string, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body)) as { query: string }
@@ -88,7 +88,7 @@ describe('retail product detail', () => {
       return new Response(JSON.stringify({ data: query() }), { status: 200 })
     }) as typeof fetch
     const result = await addRetailProductLine({
-      env: { ...env, NUXT_SHOPIFY_LIVE_WRITE: '' },
+      env: { ...env, NUXT_SHOPIFY_STORE_DOMAIN: 'another-shop.myshopify.com', NUXT_SHOPIFY_LIVE_WRITE: 'true' },
       handle: 'genius-weft',
       shade: 'shade-001',
       length: '20',

@@ -10,7 +10,8 @@ const destinations = [
 
 const route = useRoute()
 const open = ref(false)
-const notice = ref<'search' | 'account' | 'basket' | null>(null)
+const notice = ref<'search' | 'account' | null>(null)
+const basket = useBasket()
 const menuButton = ref<HTMLButtonElement | null>(null)
 
 const noticeCopy = {
@@ -21,10 +22,6 @@ const noticeCopy = {
   account: {
     title: 'Account is not published yet',
     body: 'Account does not open a customer page.',
-  },
-  basket: {
-    title: 'Basket is not published yet',
-    body: 'Basket does not open a basket page.',
   },
 } as const
 
@@ -42,6 +39,13 @@ function closeMenu(focusButton = false) {
     menuButton.value?.focus()
   }
 }
+
+function openBasket() {
+  closeMenu()
+  basket.openDrawer()
+}
+
+const basketLabel = computed(() => basket.count.value > 0 ? `Basket, ${basket.packs.value}` : 'Basket')
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && open.value && notice.value === null) {
@@ -84,8 +88,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account" @click="notice = 'account'">
           <IkonaIcon name="account" />
         </IkonaButton>
-        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Basket" @click="notice = 'basket'">
-          <IkonaIcon name="basket" />
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" :label="basketLabel" @click="openBasket">
+          <span class="ikona-basket-trigger">
+            <IkonaIcon name="basket" />
+            <span v-if="basket.count.value > 0" class="ikona-basket-count" aria-hidden="true">{{ basket.count.value }}</span>
+          </span>
         </IkonaButton>
       </div>
       <div class="ms-auto flex items-center lg:hidden">
@@ -95,8 +102,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Account" @click="notice = 'account'">
           <IkonaIcon name="account" />
         </IkonaButton>
-        <IkonaButton variant="icon" class="ikona-button-icon-brand" label="Basket" @click="notice = 'basket'">
-          <IkonaIcon name="basket" />
+        <IkonaButton variant="icon" class="ikona-button-icon-brand" :label="basketLabel" @click="openBasket">
+          <span class="ikona-basket-trigger">
+            <IkonaIcon name="basket" />
+            <span v-if="basket.count.value > 0" class="ikona-basket-count" aria-hidden="true">{{ basket.count.value }}</span>
+          </span>
         </IkonaButton>
         <button
           ref="menuButton"

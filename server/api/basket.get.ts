@@ -1,0 +1,10 @@
+import { BASKET_COOKIE_NAME } from '../../shared/cache/policy'
+import { loadRetailBasket } from '../services/shopify/retail-basket'
+import { shopifyEnv } from '../utils/account-response'
+import { presentResult, privateBasket } from '../utils/basket-response'
+
+export default defineEventHandler(async (event) => {
+  privateBasket(event)
+  const result = await loadRetailBasket(shopifyEnv(), getCookie(event, BASKET_COOKIE_NAME) ?? null)
+  return presentResult(event, result)
+})

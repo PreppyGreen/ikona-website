@@ -187,38 +187,26 @@ function chooseLength(value: string) {
   writeQuery()
 }
 
-function failureMessage(value: unknown) {
-  if (value && typeof value === 'object' && 'data' in value) {
-    const body = (value as { data?: { message?: string, statusMessage?: string } }).data
-    const message = body?.message || body?.statusMessage
-    if (message && message !== 'Server Error') {
-      return message
-    }
-  }
-  return 'The line could not be added to the basket.'
-}
+const basketState = useBasket()
 
 async function addToBasket(quantity: number) {
-  if (!data.value || busy.value) {
+  if (!data.value || busy.value || basketState.busy.value) {
     return
   }
   busy.value = true
   notice.value = null
-  try {
-    const confirmation = await $fetch<{ productTitle: string, shade: string, length: string, quantity: number }>('/catalogue/products/' + handle.value, {
-      method: 'POST',
-      body: { shade: shade.value, length: length.value, quantity },
-    })
-    notice.value = {
-      tone: 'success',
-      text: `Added to basket: ${confirmation.productTitle}, ${confirmation.shade}, ${confirmation.length}, quantity ${confirmation.quantity}.`,
-    }
+  const result = await basketState.addProduct({
+    handle: handle.value,
+    shade: shade.value,
+    length: length.value,
+    quantity,
+  })
+  busy.value = false
+  if (!result.ok && result.message) {
+    notice.value = { tone: 'error', text: result.message }
   }
-  catch (failure) {
-    notice.value = { tone: 'error', text: failureMessage(failure) }
-  }
-  finally {
-    busy.value = false
+  else if (result.ok && result.adjustment) {
+    notice.value = { tone: 'warning', text: result.adjustment }
   }
 }
 </script>

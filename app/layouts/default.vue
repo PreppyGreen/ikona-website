@@ -1,3 +1,10 @@
+<script setup lang="ts">
+const { announcement, refresh } = useBasket()
+onMounted(() => {
+  void refresh()
+})
+</script>
+
 <template>
   <div class="min-h-screen bg-ivory text-espresso">
     <a
@@ -11,5 +18,7 @@
       <slot />
     </main>
     <SiteFooter />
+    <BasketDrawer />
+    <p class="sr-only" aria-live="polite">{{ announcement }}</p>
   </div>
 </template>

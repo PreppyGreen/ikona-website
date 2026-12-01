@@ -10,9 +10,11 @@ Phase 2B leaves these dependencies in place:
 - Homepage sentences in `shared/content/homepage.ts` are proposed copy.
 - The newsletter form does not submit, does not store an address, and is not connected to the separate signup application.
 - Privacy policy, terms, cookie policy, and cookie preferences are unpublished. Cookie preferences says consent settings are not available.
-- The shop entrance and the four collection routes are published and frozen. Product pages for the three development products are implemented and not visually approved. Search, account, basket, journal, Our Story, and professional application pages are unpublished.
+- The shop entrance and the four collection routes are published and frozen. Product pages for the three development products passed their regression checks on 1 December 2026. The basket page, basket drawer, and responsive header were approved and frozen on 1 December 2026. Search, account, journal, Our Story, and professional application pages are unpublished.
+- Three product-page ideas are recorded and are not required for this phase: “Notify me when available”, a more compact mobile gallery, and an enlargement control on the main photograph.
 - The VAT registration number is omitted. The registered office address is not shown.
-- The approved homepage screenshots in `docs/design/review/phase-2c/` are the homepage visual regression references. The approved shop and collection screenshots in `docs/design/review/phase-3a-final/` are the catalogue visual baseline. Replacing either set requires a new visual approval.
+- The approved homepage screenshots in `docs/design/review/phase-2c/` are the homepage visual regression references. The approved shop and collection screenshots in `docs/design/review/phase-3a-final/` are the catalogue visual baseline. The approved basket screenshots in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the basket visual baseline. Replacing any of these sets requires a new visual approval.
+- The development-store password still stops a new hosted-checkout inspection at the Shopify password page. Phase 3C did not remove it. The unlocked checkout on 29 November 2026 remains the record of the hosted line: IKONA Genius Weft, Espresso, 20 inch, quantity 1, GBP. No payment was taken. `npm run validate:shopify` still leaves its `basket` check as `not-run` unless the development live-write guard is set. The storefront basket tests are a separate path and do not replace that command. The CloudFront template was not deployed.
 
 Launch still requires:
 

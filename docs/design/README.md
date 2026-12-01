@@ -33,5 +33,9 @@ The implemented homepage is frozen. The screenshots in `review/phase-2c/` are th
 
 The implemented shop entrance and collection pages are frozen. The screenshots in `review/phase-3a-final/` are the visual baseline at 320, 390, 768 and 1440 pixels, with product-card close-ups. Those files take precedence over the shop and collection mockups below. Do not replace them unless a new visual change is approved. Earlier review sets stay beside them.
 
+## Approved basket
+
+The basket page, basket drawer, and responsive header are frozen. The screenshots in `review/phase-3c-refinement/` and `review/phase-3c-acceptance/` are the visual baseline. Those files take precedence over the basket mockups below. Do not replace them unless a new visual change is approved. The earlier set in `review/phase-3c/` stays beside them and is not the baseline.
+
 ## Implementation constraints
 Use official logo, burgundy #400D18, deep burgundy #28080E, champagne #E3C99B, ivory #FAF7F2. Serif display and existing approved sans-serif functional typography. Consumer shopping first; professional access secondary. Shopify is authoritative for prices, inventory and eligibility. Hosted checkout only. Fixed pack weights 85g weft and 50g nanos/tapes. Six provisional shades, three lengths. No invented reviews, claims, delivery promises, wishlist or unapproved products. All imagery is provisional. Do not extract commercial imagery from mockups. Keep these files outside public/. Review with owner before implementation.
