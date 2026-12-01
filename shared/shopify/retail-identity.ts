@@ -7,9 +7,13 @@ export interface RetailAudience {
   accessToken: string | null
   /** Keep the current Shopify buyer identity and block checkout. Used when the session cannot be read. */
   preserve?: boolean
+  /** The authenticated session is ending. Replace the cart with an anonymous copy of its merchandise. */
+  releaseCustomer?: boolean
 }
 
 export const GUEST_AUDIENCE: RetailAudience = { signedIn: false, accessToken: null }
+
+export const RELEASED_GUEST_AUDIENCE: RetailAudience = { signedIn: false, accessToken: null, releaseCustomer: true }
 
 /** Retail identity never includes a company location. Phase 4E owns professional purchasing context. */
 export function retailBuyerIdentity(accessToken: string | null): CartBuyerIdentity {

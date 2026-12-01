@@ -1,3 +1,4 @@
+import { CART_DELIVERY_CLEAR, CART_RESIDUE } from '../../../shared/shopify/documents'
 import {
   addBasketLines,
   assertBasketDevelopmentStore,
@@ -70,6 +71,36 @@ export function restoreDevelopmentBasket(
   extraSecrets?: readonly string[],
 ): Promise<BasketOutcome & { invalidated: boolean }> {
   return restoreRetailBuyer(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets), cartId, retailBySku)
+}
+
+export async function clearDevelopmentBasketDelivery(env: ShopifyEnv, cartId: string, fetchImpl?: typeof fetch): Promise<void> {
+  await queryStorefront(env, CART_DELIVERY_CLEAR, { cartId }, fetchImpl)
+}
+
+export interface CartResidue {
+  email: boolean
+  phone: boolean
+  company: boolean
+  addresses: number
+}
+
+export async function readDevelopmentCartResidue(env: ShopifyEnv, cartId: string, fetchImpl?: typeof fetch): Promise<CartResidue | null> {
+  const result = await queryStorefront<{
+    cart: {
+      buyerIdentity: { email: string | null, phone: string | null, purchasingCompany: { location: { id: string } | null } | null } | null
+      delivery: { addresses: { id: string }[] } | null
+    } | null
+  }>(env, CART_RESIDUE, { cartId }, fetchImpl)
+  const cart = result.data.cart
+  if (!cart) {
+    return null
+  }
+  return {
+    email: Boolean(cart.buyerIdentity?.email),
+    phone: Boolean(cart.buyerIdentity?.phone),
+    company: Boolean(cart.buyerIdentity?.purchasingCompany?.location?.id),
+    addresses: cart.delivery?.addresses.length ?? 0,
+  }
 }
 
 export function removeDevelopmentBasketLines(env: ShopifyEnv, cartId: string, lineIds: string[], fetchImpl?: typeof fetch): Promise<BasketOutcome> {

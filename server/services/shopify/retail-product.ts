@@ -11,11 +11,11 @@ import {
   type RetailProductQuery,
 } from '../../../shared/shopify/retail-product'
 import { toShopperBasket } from '../../../shared/shopify/retail-basket'
-import { GUEST_AUDIENCE, retailBuyerIdentity, retailIdentityConfirmed, type RetailAudience } from '../../../shared/shopify/retail-identity'
+import { GUEST_AUDIENCE, RETAIL_IDENTITY_PAUSE, retailBuyerIdentity, retailIdentityConfirmed, type RetailAudience } from '../../../shared/shopify/retail-identity'
 import { stockAdjustmentMessage, type ShopperBasket } from '../../../shared/shopify/shopper-basket'
 import { addDevelopmentBasketLines, createDevelopmentBasket, readDevelopmentBasket } from './basket'
 import { queueBasket } from './basket-lock'
-import { alignRetailCart } from './retail-basket'
+import { alignRetailCart, releaseRetailCartBody } from './retail-basket'
 import { queryStorefront } from './storefront'
 
 export interface RetailAddSuccess {
@@ -86,7 +86,14 @@ export async function addRetailProductLine(input: {
       const audience = await (input.resolveAudience ?? (async () => GUEST_AUDIENCE))()
       const secrets = audience.accessToken ? [audience.accessToken] : undefined
       const identity = retailBuyerIdentity(audience.accessToken)
-      const cartId = input.cartId
+      let cartId = input.cartId
+      if (cartId && audience.releaseCustomer) {
+        const released = await releaseRetailCartBody(input.env, cartId, input.fetchImpl)
+        if (!released.identityConfirmed || !released.cartId) {
+          return { ok: false as const, status: 409 as const, message: RETAIL_IDENTITY_PAUSE }
+        }
+        cartId = released.cartId
+      }
       const prior = cartId
         ? await readDevelopmentBasket(input.env, cartId, input.fetchImpl, secrets).catch(() => null)
         : null

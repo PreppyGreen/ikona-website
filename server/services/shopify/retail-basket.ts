@@ -4,7 +4,7 @@ import { GUEST_AUDIENCE, RETAIL_IDENTITY_PAUSE, retailBuyerIdentity, retailIdent
 import { isBasketLineKey } from '../../../shared/shopify/shopper-basket'
 import type { ShopifyEnv } from '../../../shared/shopify/config'
 import { ShopifyNotConfiguredError, ShopifyRequestError } from '../../../shared/shopify/errors'
-import { readDevelopmentBasket, removeDevelopmentBasketLines, updateDevelopmentBasketBuyer, updateDevelopmentBasketLines } from './basket'
+import { clearDevelopmentBasketDelivery, createDevelopmentBasket, readDevelopmentBasket, readDevelopmentCartResidue, removeDevelopmentBasketLines, updateDevelopmentBasketBuyer, updateDevelopmentBasketLines } from './basket'
 import { queueBasket } from './basket-lock'
 
 export class BasketInputError extends Error {
@@ -103,11 +103,83 @@ export async function alignRetailCart(env: ShopifyEnv, cartId: string, audience:
   }
 }
 
+function merchandiseLines(basket: Basket): { merchandiseId: string, quantity: number }[] | null {
+  const lines: { merchandiseId: string, quantity: number }[] = []
+  for (const line of basket.lines) {
+    if (!line.merchandiseId || !Number.isInteger(line.quantity) || line.quantity < 1) {
+      return null
+    }
+    lines.push({ merchandiseId: line.merchandiseId, quantity: line.quantity })
+  }
+  return lines
+}
+
+function sameMerchandise(source: { merchandiseId: string, quantity: number }[], basket: Basket): boolean {
+  const saved = basket.lines.map(line => `${line.merchandiseId}:${line.quantity}`).sort()
+  const expected = source.map(line => `${line.merchandiseId}:${line.quantity}`).sort()
+  return saved.length === expected.length && saved.every((line, index) => line === expected[index])
+}
+
+/** Copy merchandise into a new anonymous cart. The previous cart is detached, but its checkout session can retain a billing address. */
+export async function releaseRetailCartBody(env: ShopifyEnv, cartId: string, fetchImpl?: typeof fetch): Promise<RetailBasketResult> {
+  let read: BasketOutcome
+  try {
+    read = await readDevelopmentBasket(env, cartId, fetchImpl)
+  }
+  catch (error) {
+    return readFailure(cartId, error)
+  }
+  if (!read.basket) {
+    return { cartId: null, basket: null, expired: true, unavailableMessage: 'Your basket has expired. Please add the items again.', identityConfirmed: false }
+  }
+  const lines = merchandiseLines(read.basket)
+  await updateDevelopmentBasketBuyer(env, cartId, retailBuyerIdentity(null), fetchImpl).catch(() => undefined)
+  await clearDevelopmentBasketDelivery(env, cartId, fetchImpl).catch(() => undefined)
+  if (!lines) {
+    return { cartId, basket: pauseCheckout(read.basket), expired: false, unavailableMessage: RETAIL_IDENTITY_PAUSE, identityConfirmed: false }
+  }
+  if (lines.length === 0) {
+    return { cartId, basket: read.basket, expired: false, unavailableMessage: null, identityConfirmed: true }
+  }
+  try {
+    const created = await createDevelopmentBasket(env, lines, fetchImpl, retailBuyerIdentity(null))
+    const basket = created.basket
+    const residue = basket ? await readDevelopmentCartResidue(env, basket.id, fetchImpl).catch(() => null) : null
+    const isolated = Boolean(basket)
+      && created.userErrors.length === 0
+      && basket?.countryCode === 'GB'
+      && basket.purchasingLocationId === null
+      && sameMerchandise(lines, basket)
+      && residue !== null
+      && !residue.email
+      && !residue.phone
+      && !residue.company
+      && residue.addresses === 0
+    if (!isolated || !basket) {
+      return { cartId, basket: pauseCheckout(read.basket), expired: false, unavailableMessage: RETAIL_IDENTITY_PAUSE, identityConfirmed: false }
+    }
+    return { cartId: basket.id, basket, expired: false, unavailableMessage: null, identityConfirmed: true }
+  }
+  catch {
+    return { cartId, basket: pauseCheckout(read.basket), expired: false, unavailableMessage: RETAIL_IDENTITY_PAUSE, identityConfirmed: false }
+  }
+}
+
+export function releaseRetailCart(env: ShopifyEnv, cartId: string, fetchImpl?: typeof fetch): Promise<RetailBasketResult> {
+  return queueBasket(cartId, () => releaseRetailCartBody(env, cartId, fetchImpl))
+}
+
 export async function loadRetailBasket(env: ShopifyEnv, cartId: string | null, fetchImpl?: typeof fetch, resolveAudience: AudienceResolver = async () => GUEST_AUDIENCE): Promise<RetailBasketResult> {
   if (!cartId) {
     return { cartId: null, basket: null, expired: false, unavailableMessage: null, identityConfirmed: true }
   }
-  return queueBasket(cartId, async () => alignRetailCart(env, cartId, await resolveAudience(), fetchImpl))
+  return queueBasket(cartId, async () => {
+    const audience = await resolveAudience()
+    if (audience.releaseCustomer) {
+      return releaseRetailCartBody(env, cartId, fetchImpl)
+    }
+    return alignRetailCart(env, cartId, audience, fetchImpl)
+  })
 }
 
 export async function changeRetailBasketLine(env: ShopifyEnv, cartId: string, lineId: string, quantity: number, fetchImpl?: typeof fetch, resolveAudience: AudienceResolver = async () => GUEST_AUDIENCE): Promise<RetailBasketResult> {
@@ -119,6 +191,9 @@ export async function changeRetailBasketLine(env: ShopifyEnv, cartId: string, li
   }
   return queueBasket(cartId, async () => {
     const audience = await resolveAudience()
+    if (audience.releaseCustomer) {
+      return releaseRetailCartBody(env, cartId, fetchImpl)
+    }
     try {
       const aligned = await alignRetailCart(env, cartId, audience, fetchImpl)
       const match = aligned.basket?.lines.find(line => basketLineKey(line.id) === lineId)
@@ -163,7 +238,9 @@ export async function prepareRetailCheckout(env: ShopifyEnv, cartId: string | nu
   }
   return queueBasket(cartId, async () => {
     const audience = await resolveAudience()
-    const result = await alignRetailCart(env, cartId, audience, fetchImpl)
+    const result = audience.releaseCustomer
+      ? await releaseRetailCartBody(env, cartId, fetchImpl)
+      : await alignRetailCart(env, cartId, audience, fetchImpl)
     if (!result.identityConfirmed || !result.basket) {
       return { url: null, result: { ...result, unavailableMessage: result.unavailableMessage ?? RETAIL_IDENTITY_PAUSE } }
     }

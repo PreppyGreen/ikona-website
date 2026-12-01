@@ -1,6 +1,6 @@
 # Implementation plan
 
-Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is complete. The account screenshots in `docs/design/review/phase-4b/` are the frozen visual baseline. Do not change that account layout, colour, or typography without a new approval. Phase 4C is configured on the IKONA Development store and awaits visual approval. Do not close it, and do not start 4D, 4E, or 4F without a separate approval.
+Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is complete. The account screenshots in `docs/design/review/phase-4b/` are the frozen visual baseline. Do not change that account layout, colour, or typography without a new approval. Phase 4C is closed. Do not start 4D, 4E, or 4F without a separate approval.
 
 ## Phase 1
 
@@ -38,7 +38,7 @@ Technical acceptance, 30 November 2026:
 
 ## Phase 3
 
-Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is complete and frozen. Do not change that account layout without a new approval. Phase 4C is configured on the development store and awaits visual approval. Do not close it, and do not start 4D, 4E, or 4F without a separate approval. Do not deploy, change AWS, or change production Shopify.
+Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is complete and frozen. Do not change that account layout without a new approval. Phase 4C is closed. Do not start 4D, 4E, or 4F without a separate approval. Do not deploy, change AWS, or change production Shopify.
 
 The homepage visual design stays frozen. Shop and collection links may be added to the existing header and homepage cards once those routes exist. Layout, photography, colour, and typography on the homepage stay as approved.
 
@@ -236,7 +236,7 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is configured on the IKONA Development store and awaits visual approval. It is not closed. Phase 4D is professional applications. Phase 4E is professional eligibility and trade pricing. Phase 4F is the account and professional journey acceptance. Do not close Phase 4C, and do not start 4D, 4E, or 4F without a separate approval.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is professional applications. Phase 4E is professional eligibility and trade pricing. Phase 4F is the account and professional journey acceptance. Do not start 4D, 4E, or 4F without a separate approval.
 
 Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
@@ -444,7 +444,7 @@ Checkout branding stays in Phase 4C. Professional applications stay in Phase 4D.
 
 ### Phase 4C — Shopify checkout branding and visual acceptance
 
-Configured on the IKONA Development store on 1 December 2026 and awaiting visual approval. It is not closed. The applied settings, the Grow limitations, and the screenshot index are in `docs/design/SHOPIFY-CHECKOUT-BRANDING.md`. This development-store configuration does not prove the production Grow plan. Do not start Phase 4D from this record.
+Closed on 1 December 2026. The hosted checkout branding is approved. Sign-out now copies the merchandise into a new anonymous cart, so the next guest does not receive the previous customer’s email, name, or delivery address. The applied settings, the Grow limitations, and the screenshot index are in `docs/design/SHOPIFY-CHECKOUT-BRANDING.md`. This development-store configuration does not prove the production Grow plan. Do not start Phase 4D from this record.
 
 Align the Shopify-hosted checkout with the approved IKONA identity. Shopify keeps the checkout, payment processing, and commerce security. Use Shopify’s supported branding configuration only. Use the existing design system: the official IKONA Hair logo, burgundy `#400D18`, champagne `#E3C99B`, ivory `#FAF7F2`, stone `#EBE1D5`, border `#D9CFC3`, primary text `#241D1C`, muted text `#726762`, and the storefront typography or the closest type Shopify supports.
 

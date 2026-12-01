@@ -251,6 +251,29 @@ export const CART_QUERY = `
   ${CART}
 `
 
+export const CART_DELIVERY_CLEAR = `
+  mutation CartDeliveryClear($cartId: ID!) ${CART_CONTEXT} {
+    cartDeliveryAddressesUpdate(cartId: $cartId, addresses: []) {
+      cart { id }
+      userErrors { field message code }
+      warnings { code message target }
+    }
+  }
+`
+
+export const CART_RESIDUE = `
+  query CartResidue($cartId: ID!) ${CART_CONTEXT} {
+    cart(id: $cartId) {
+      buyerIdentity {
+        email
+        phone
+        purchasingCompany { location { id } }
+      }
+      delivery { addresses { id } }
+    }
+  }
+`
+
 export const CART_BUYER_IDENTITY = `
   mutation CartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) ${CART_CONTEXT} {
     cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {

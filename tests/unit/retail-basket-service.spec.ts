@@ -121,6 +121,77 @@ describe('retail basket service', () => {
     expect(changed.basket?.lines[0]?.quantity).toBe(1)
     expect(changed.identityConfirmed).toBe(true)
   })
+
+  it('keeps a guest basket and its delivery details when nobody is signing out', async () => {
+    const queries: string[] = []
+    const fetchImpl = cartFetch((query) => {
+      queries.push(query)
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        return mutation(payload(null))
+      }
+      return { cart: payload(null) }
+    })
+    const result = await loadRetailBasket(env, cartId, fetchImpl, async () => GUEST_AUDIENCE)
+    expect(result.cartId).toBe(cartId)
+    expect(queries.some(query => query.includes('cartCreate') || query.includes('cartDeliveryAddressesUpdate'))).toBe(false)
+  })
+
+  it('copies merchandise into an anonymous cart without the previous customer or address', async () => {
+    const calls: { query: string, variables?: Record<string, unknown> }[] = []
+    const fetchImpl = cartFetch((query, variables) => {
+      calls.push({ query, variables })
+      if (query.includes('cartCreate')) {
+        return { cartCreate: { cart: { ...payload(null), id: 'gid://shopify/Cart/anonymous-copy' }, userErrors: [], warnings: [] } }
+      }
+      if (query.includes('CartResidue')) {
+        return { cart: { buyerIdentity: { email: null, phone: null, purchasingCompany: null }, delivery: { addresses: [] } } }
+      }
+      if (query.includes('cartDeliveryAddressesUpdate')) {
+        return { cartDeliveryAddressesUpdate: { cart: { id: cartId }, userErrors: [], warnings: [] } }
+      }
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        return mutation(payload(null))
+      }
+      return { cart: payload('gid://shopify/Customer/5770', 'gid://shopify/CompanyLocation/1') }
+    })
+    const released = await loadRetailBasket(env, cartId, fetchImpl, async () => ({ signedIn: false, accessToken: null, releaseCustomer: true }))
+    expect(released.cartId).toBe('gid://shopify/Cart/anonymous-copy')
+    expect(released.identityConfirmed).toBe(true)
+    expect(released.basket?.purchasingLocationId).toBeNull()
+    expect(released.basket?.lines[0]?.quantity).toBe(1)
+    const create = calls.find(call => call.query.includes('cartCreate'))
+    expect(create?.variables).toEqual({
+      input: {
+        buyerIdentity: { countryCode: 'GB', customerAccessToken: null, companyLocationId: null },
+        lines: [{ merchandiseId: 'gid://shopify/ProductVariant/1', quantity: 1 }],
+      },
+    })
+    expect(JSON.stringify(create?.variables)).not.toContain('Test Lane')
+    expect(JSON.stringify(create?.variables)).not.toContain('email')
+  })
+
+  it('does not adopt an anonymous copy that still has a delivery address', async () => {
+    const fetchImpl = cartFetch((query) => {
+      if (query.includes('cartCreate')) {
+        return { cartCreate: { cart: { ...payload(null), id: 'gid://shopify/Cart/anonymous-copy' }, userErrors: [], warnings: [] } }
+      }
+      if (query.includes('CartResidue')) {
+        return { cart: { buyerIdentity: { email: null, phone: null, purchasingCompany: null }, delivery: { addresses: [{ id: 'gid://shopify/CartSelectableAddress/1' }] } } }
+      }
+      if (query.includes('cartDeliveryAddressesUpdate')) {
+        return { cartDeliveryAddressesUpdate: { cart: { id: cartId }, userErrors: [], warnings: [] } }
+      }
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        return mutation(payload(null))
+      }
+      return { cart: payload('gid://shopify/Customer/5770') }
+    })
+    const released = await loadRetailBasket(env, cartId, fetchImpl, async () => ({ signedIn: false, accessToken: null, releaseCustomer: true }))
+    expect(released.cartId).toBe(cartId)
+    expect(released.identityConfirmed).toBe(false)
+    expect(released.basket?.checkoutUrl).toBe('')
+    expect(released.basket?.lines).toHaveLength(1)
+  })
 })
 
 function payload(customerId: string | null, locationId: string | null = null): CartPayload {

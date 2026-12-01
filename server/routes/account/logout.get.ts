@@ -1,16 +1,20 @@
 import { BASKET_COOKIE_NAME } from '../../../shared/cache/policy'
-import { GUEST_AUDIENCE } from '../../../shared/shopify/retail-identity'
 import { endCustomerSession } from '../../services/shopify/customer-account'
-import { loadRetailBasket } from '../../services/shopify/retail-basket'
+import { releaseRetailCart } from '../../services/shopify/retail-basket'
 import { retireRetailSession } from '../../services/shopify/retail-session'
 import { applyAccountResult, shopifyEnv } from '../../utils/account-response'
+import { storeBasketCookie } from '../../utils/basket-response'
 
 export default defineEventHandler(async (event) => {
   const session = getCookie(event, 'ikona_session')
+  const hadCustomer = Boolean(session || getCookie(event, 'ikona_refresh') || getCookie(event, 'ikona_id_token') || getCookie(event, 'ikona_customer'))
   retireRetailSession(session)
   const cartId = getCookie(event, BASKET_COOKIE_NAME)
-  if (cartId) {
-    await loadRetailBasket(shopifyEnv(), cartId, undefined, async () => GUEST_AUDIENCE).catch(() => undefined)
+  if (hadCustomer && cartId) {
+    const released = await releaseRetailCart(shopifyEnv(), cartId).catch(() => null)
+    if (released?.identityConfirmed && released.cartId && released.cartId !== cartId) {
+      storeBasketCookie(event, released.cartId)
+    }
   }
   const result = await endCustomerSession({
     env: shopifyEnv(),

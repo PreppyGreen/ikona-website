@@ -1,6 +1,6 @@
 # Shopify checkout branding
 
-Configured on 1 December 2026 for the IKONA Development store only (`ikona-development.myshopify.com`). The published profile is “IKONA Development configuration” (`gid://shopify/CheckoutProfile/15793357130`). Phase 4C stays open until the hosted checkout screenshots are visually approved. This development-store result does not prove what the production Grow subscription will allow.
+Configured on 1 December 2026 for the IKONA Development store only (`ikona-development.myshopify.com`). The published profile is “IKONA Development configuration” (`gid://shopify/CheckoutProfile/15793357130`). The hosted checkout screenshots were approved the same day, and Phase 4C is closed. This development-store result does not prove what the production Grow subscription will allow.
 
 The Checkout Branding API is not available on this Grow App Development plan. The settings were applied in the checkout editor. No extra API scopes were added. Shipping, delivery, payment, inventory, and orders were not changed. No payment was submitted.
 
@@ -74,29 +74,33 @@ The evidence is in `docs/design/review/phase-4c/`. These are hosted Shopify page
 | `hosted-checkout-guest-320.png` | Guest checkout at 320. The 200px logo fits without horizontal overflow. |
 | `hosted-checkout-signed-in-1440.png` | Signed-in retail checkout |
 | `hosted-sign-in-320.png`, `hosted-sign-in-390.png`, `hosted-sign-in-768.png`, `hosted-sign-in-1440.png` | Shopify-hosted customer sign-in |
-| `hosted-checkout-guest-after-sign-out-1440.png` | Guest checkout after sign-out |
+| `hosted-checkout-guest-after-sign-out-1440.png` | Guest checkout after the corrected sign-out. Contact and delivery are empty. |
 
 At 200 pixels the wordmark is clear and left-aligned, with space at 320 pixels. The width was not changed. The logo, ivory page, stone summary, opaque fields, and product image remain readable. No horizontal overflow was measured.
 
-## Authentication and basket
+## Customer isolation
 
-Checked in one browser session on 1 December 2026. No payment was submitted and the basket was not cleared.
+The first sign-out on 1 December 2026 removed the customer from the cart but left the delivery address. The Storefront cart returned that address with `oneTimeUse: false`. The email and phone were already empty, and there was no purchasing company. The hosted checkout form showed the address, and its page source also kept it as the billing address. Browser autofill was not the source: shipping methods were already calculated before anyone typed in the form.
 
-- Before sign-in, guest checkout had an empty email field, a Sign in link, and the Espresso 20 inch line at £375.00.
-- After signing in as `hello@ikonahair.com`, checkout showed that email, the saved delivery address, and the same line at £375.00.
-- The account showed “Not provided” for the first name, last name, and telephone. The basket stayed at one pack.
-- Sign-out returned to the shop. The header offered Sign in, and the basket was still one Espresso 20 inch pack at £375.00.
-- The next guest checkout left the email field empty and showed Sign in. It still showed the previous delivery address: Test, Customer, 3 Test Lane, London, SW1A 2AA. That address is recorded in `hosted-checkout-guest-after-sign-out-1440.png`. It was not removed in this phase.
+Clearing the delivery addresses emptied the form, but the same checkout page still contained the billing address. Creating a new cart with only the merchandise and quantity produced a checkout with no name, email, or address. Sign-out now does that. It detaches the customer and clears delivery addresses on the old cart, then stores a new anonymous cart. A guest who never signs in keeps an address entered on that guest cart. A session that ends without the logout route releases the cart on the next basket request.
+
+Checked again after that change, in the same browser, with no payment and without clearing the basket:
+
+- Signed-in checkout for `hello@ikonahair.com` showed that email, Test Customer, 3 Test Lane, London, SW1A 2AA, and IKONA Genius Weft, Espresso, 20 inches, quantity 1, at £375.00.
+- Storefront sign-out returned to the shop with a Sign in link. The basket remained one pack at £375.00.
+- The next guest checkout used a different checkout. The email, name, address, city, and postcode were empty. The page source did not contain the previous address or customer name. The only `hello@ikonahair.com` text was the shop contact address. Shipping methods were not listed. Contact, Delivery, and Payment used Cormorant at 20 pixels. The logo was 200 by 38 pixels. The evidence is `hosted-checkout-guest-after-sign-out-1440.png`.
+- A second customer was not signed in. Another email code would have been required, so that check was not run.
+
+The earlier guest screenshots were captured after Cormorant and Montserrat had been saved. They were not replaced. The signed-in summary headings are Montserrat at 14 pixels. The guest section headings are Cormorant.
 
 Personal-details edit mode was opened while signed in. The heading stayed 124 pixels below a 108 pixel header at 390, 785, and 1440 pixels. The existing 120 pixel scroll margin clears it. The account design was not changed.
 
-The signed-in checkout displayed the store’s existing Standard method as free and Express at £6.99, with Shopify’s own date ranges. Those rates were already on the store. This phase did not configure shipping.
+The signed-in checkout displayed the store’s existing Standard method as free and Express at £6.99, with Shopify’s own date ranges. Those rates are provisional. This phase did not configure shipping.
 
 ## Outstanding launch requirements
 
-- Visual approval of these screenshots. Phase 4C is not closed.
 - Production checkout branding, after a separate approval. This development configuration is not that approval.
-- UK delivery rates and shipping methods, if the current development rates are not the launch rates.
+- UK delivery rates and delivery estimates. The development store currently shows free standard delivery and express delivery at £6.99. Those rates are provisional, not approved commercial rates.
 - VAT presentation. The development shop has taxes included. The final checkout wording is still a launch check.
 - Payment methods. This store cannot accept payments, so an enabled burgundy button and a completed payment were not seen.
 - Returns, refunds, privacy policy, and terms. They are unpublished.
@@ -106,4 +110,4 @@ The signed-in checkout displayed the store’s existing Standard method as free 
 - A customer-care route for the read-only email and telephone.
 - Cleanup of the 3 Test Lane address, including the address name “Test Customer”.
 - Development-store password protection, and the missing Storefront cart-customer read. `unauthenticated_read_customers` was not added.
-- The guest checkout still carrying the previous delivery address after sign-out, recorded above.
+- A second customer signing in after this retail customer. That check was not run.

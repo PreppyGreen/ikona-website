@@ -1,5 +1,5 @@
 import type { RetailAudience } from '../../../shared/shopify/retail-identity'
-import { GUEST_AUDIENCE } from '../../../shared/shopify/retail-identity'
+import { GUEST_AUDIENCE, RELEASED_GUEST_AUDIENCE } from '../../../shared/shopify/retail-identity'
 import type { PlannedCookie } from '../../../shared/shopify/session'
 import { openCustomerSession } from './customer-account'
 import { retailSessionRetired } from './retail-session'
@@ -24,7 +24,8 @@ export async function resolveRetailAudience(input: {
       return { audience: { signedIn: false, accessToken: null, preserve: true }, cookies: [], retire: false }
     }
     const status = opened.result.body.status
-    return { audience: GUEST_AUDIENCE, cookies: opened.result.cookies, retire: status === 'signed-out' || status === 'reauthenticate' }
+    const ending = status === 'signed-out' || status === 'reauthenticate'
+    return { audience: ending ? RELEASED_GUEST_AUDIENCE : GUEST_AUDIENCE, cookies: opened.result.cookies, retire: ending }
   }
   return {
     audience: { signedIn: true, accessToken: opened.session.accessToken },
