@@ -40,13 +40,13 @@ useSeoMeta({ title: () => order.value?.name || 'Order', robots: 'noindex, nofoll
               <p v-if="line.total" class="ikona-price mt-2 text-espresso">{{ line.total }} {{ line.currencyCode }}</p>
             </li>
           </ul>
-          <p v-if="order.lines.length === 0" class="ikona-body mt-6 text-ink-soft">Shopify returned no products for this order.</p>
-          <p v-if="order.linesTruncated" class="ikona-caption mt-4 text-ink-soft">Shopify returned more products than this page shows.</p>
+          <p v-if="order.lines.length === 0" class="ikona-body mt-6 text-ink-soft">No products are listed for this order.</p>
+          <p v-if="order.linesTruncated" class="ikona-caption mt-4 text-ink-soft">Some products are not shown on this page.</p>
         </section>
         <section class="ikona-account-panel" aria-labelledby="order-delivery">
           <h2 id="order-delivery" class="ikona-h3 text-espresso">Delivery</h2>
           <p v-for="line in order.delivery" :key="line" class="ikona-body mt-2">{{ line }}</p>
-          <p v-if="order.delivery.length === 0" class="ikona-body mt-4 text-ink-soft">Shopify returned no delivery address.</p>
+          <p v-if="order.delivery.length === 0" class="ikona-body mt-4 text-ink-soft">No delivery address is available.</p>
         </section>
         <section class="ikona-account-panel" aria-labelledby="order-fulfilment">
           <h2 id="order-fulfilment" class="ikona-h3 text-espresso">Fulfilment</h2>
@@ -58,8 +58,8 @@ useSeoMeta({ title: () => order.value?.name || 'Order', robots: 'noindex, nofoll
               <template v-else>{{ item.tracking }}</template>
             </p>
           </div>
-          <p v-if="order.fulfilment.length === 0" class="ikona-body mt-4 text-ink-soft">Shopify returned no fulfilment information.</p>
-          <p v-if="order.fulfilmentTruncated" class="ikona-caption mt-4 text-ink-soft">Shopify returned more fulfilment records than this page shows.</p>
+          <p v-if="order.fulfilment.length === 0" class="ikona-body mt-4 text-ink-soft">No delivery update is available yet.</p>
+          <p v-if="order.fulfilmentTruncated" class="ikona-caption mt-4 text-ink-soft">Some delivery updates are not shown on this page.</p>
         </section>
         <section class="ikona-account-panel" aria-labelledby="order-totals">
           <h2 id="order-totals" class="ikona-h3 text-espresso">Totals</h2>

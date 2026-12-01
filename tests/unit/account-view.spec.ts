@@ -4,9 +4,11 @@ import {
   addressGid,
   addressVariables,
   jsonHasSecret,
+  publicMutationMessage,
   readAccount,
   readAddressInput,
   readOrder,
+  readPhone,
   readProfileUpdate,
 } from '../../shared/shopify/account-view'
 
@@ -138,6 +140,79 @@ describe('customer account view', () => {
     expect(readOrder(data, '1002')).toBeNull()
     expect(jsonHasSecret(order)).toBe(false)
     expect(JSON.stringify(order)).not.toContain('gid://')
+  })
+
+  it('normalises domestic and international UK telephone numbers', () => {
+    expect(readPhone('020 7946 0958')).toBe('+442079460958')
+    expect(readPhone('+44 (0) 20 7946 0958')).toBe('+442079460958')
+    expect(readPhone('0044 7700 900123')).toBe('+447700900123')
+    expect(readPhone('')).toBeNull()
+    expect(readPhone('12345')).toBeUndefined()
+    const rejected = readAddressInput({
+      address1: '1 Test Lane',
+      city: 'London',
+      zip: 'SW1A 1AA',
+      countryCode: 'GB',
+      phone: '12345',
+      defaultAddress: false,
+    })
+    expect(rejected).toMatchObject({ ok: false, fields: { phone: 'Enter a valid UK telephone number.' } })
+  })
+
+  it('explains a rejected telephone number and the last default address in customer language', () => {
+    expect(publicMutationMessage('Phone number isn\'t valid.')).toBe('Enter a valid UK telephone number.')
+    expect(publicMutationMessage('Customer default address cannot be deleted before setting another default.')).toBe('This is the default delivery address. Add another address and set it as the default before removing this one.')
+    expect(publicMutationMessage('Shopify could not save this change.')).toBe('This change could not be saved. Try again.')
+    expect(publicMutationMessage('gid://shopify/Customer/1')).toBe('This change could not be saved. Try again.')
+  })
+
+  it('keeps a long name and email on the account', () => {
+    const view = readAccount({
+      customer: {
+        ...account.customer,
+        firstName: 'Alexandra-Montague',
+        lastName: 'Worthington',
+        emailAddress: { emailAddress: 'alexandra.montague-worthington@ikonahair.example' },
+      },
+    })
+    expect(view).toMatchObject({
+      firstName: 'Alexandra-Montague',
+      lastName: 'Worthington',
+      email: 'alexandra.montague-worthington@ikonahair.example',
+    })
+  })
+
+  it('uses customer language and keeps sign out below the section navigation', () => {
+    const files = [
+      'app/pages/account/index.vue',
+      'app/pages/account/orders/index.vue',
+      'app/pages/account/orders/[id].vue',
+      'app/pages/account/addresses.vue',
+      'app/components/account/AccountShell.vue',
+      'app/components/account/AccountOrderEmpty.vue',
+      'app/components/account/AccountAddressForm.vue',
+      'app/components/account/AccountState.vue',
+    ].map(file => readFileSync(file, 'utf8')).join('\n')
+    expect(files).not.toContain('Shopify')
+    expect(files).toContain('>My account<')
+    expect(files).toContain('Welcome back,')
+    expect(files).toContain('Not provided')
+    expect(files).toContain('Save changes')
+    expect(files).toContain('Edit details')
+    expect(files).toContain('Your orders will appear here once you\'ve placed an order.')
+    const shell = readFileSync('app/components/account/AccountShell.vue', 'utf8')
+    const nav = shell.slice(shell.indexOf('<nav'), shell.indexOf('</nav>'))
+    expect(shell).toContain("label: 'Overview'")
+    expect(shell).toContain("label: 'Orders'")
+    expect(shell).toContain("label: 'Addresses'")
+    expect(nav).toContain('aria-current')
+    expect(nav).not.toContain('Sign out')
+    expect(shell).toContain('ikona-account-sign-out')
+    const css = readFileSync('app/assets/css/main.css', 'utf8')
+    expect(css).toContain('max-width: 75rem')
+    expect(css).toContain('max-width: 47.5rem')
+    expect(css).toContain('overflow-wrap: anywhere')
+    expect(css).toContain('overflow-x: clip')
   })
 
   it('names the header account control from the session', () => {

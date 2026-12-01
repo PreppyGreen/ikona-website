@@ -23,10 +23,12 @@ const links = [
             class="ikona-account-link"
             :aria-current="link.current() ? 'page' : undefined"
           >{{ link.label }}</a>
-          <IkonaButton variant="text" href="/account/logout">Sign out</IkonaButton>
         </nav>
         <div class="ikona-account-main">
           <slot />
+        </div>
+        <div class="ikona-account-sign-out">
+          <IkonaButton variant="text" href="/account/logout">Sign out</IkonaButton>
         </div>
       </div>
     </div>

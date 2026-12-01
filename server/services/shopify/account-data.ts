@@ -10,6 +10,7 @@ import {
   readCursor,
   readOrder,
   readOrderPage,
+  readPhone,
   readProfileUpdate,
   resourceNumber,
   type AddressInput,
@@ -49,7 +50,7 @@ function rejected(cookies: PlannedCookie[], errors: unknown): AccountResult {
   const fields = mutationFields(errors)
   return {
     status: 422,
-    body: { status: 'rejected', message: Object.values(fields)[0] ?? 'Shopify could not save this change.', fields },
+    body: { status: 'rejected', message: Object.values(fields)[0] ?? 'This change could not be saved. Try again.', fields },
     cookies,
   }
 }
@@ -222,6 +223,15 @@ export function createCustomerAddress(input: AccountRequest, body: unknown): Pro
     const created = await query<{ customerAddressCreate?: { customerAddress?: { id?: string | null } | null } }>(input, session, CUSTOMER_ADDRESS_CREATE, addressVariables(address))
     const errors = userErrors(created, 'customerAddressCreate')
     if (errors.length > 0) {
+      const createdId = resourceNumber(created.customerAddressCreate?.customerAddress?.id, 'CustomerAddress')
+      if (createdId) {
+        try {
+          await query(input, session, CUSTOMER_ADDRESS_DELETE, { addressId: `gid://shopify/CustomerAddress/${createdId}` })
+        }
+        catch {
+          // The telephone was rejected. Keep that field error even if the new address cannot be removed.
+        }
+      }
       return rejected(cookies, errors)
     }
     const id = resourceNumber(created.customerAddressCreate?.customerAddress?.id, 'CustomerAddress')
@@ -282,6 +292,32 @@ export function updateCustomerAddress(input: AccountRequest, id: string, body: u
     if (errors.length > 0) {
       return rejected(cookies, errors)
     }
-    return savedAddresses(input, session, cookies, page => page.addresses.some(item => item.id === id && item.address1 === address.address1 && item.zip === address.zip && item.default === address.defaultAddress))
+    const previous = current.addresses.find(item => item.id === id)
+    let page = await addresses(input, session)
+    const samePhone = (saved: string | null) => (saved ? readPhone(saved) ?? saved : null) === address.phoneNumber
+    const matches = (candidate: NonNullable<Awaited<ReturnType<typeof addresses>>>) => candidate.addresses.some(item => item.id === id && item.address1 === address.address1 && item.zip === address.zip && item.default === address.defaultAddress && samePhone(item.phone))
+    if (!page || !matches(page)) {
+      await new Promise(resolve => setTimeout(resolve, 400))
+      page = await addresses(input, session)
+    }
+    const saved = page?.addresses.find(item => item.id === id)
+    if (!page || !saved || saved.address1 !== address.address1 || saved.zip !== address.zip || saved.default !== address.defaultAddress) {
+      return unavailable(cookies)
+    }
+    if (!samePhone(saved.phone)) {
+      if (previous && previous.phone !== saved.phone) {
+        try {
+          await query(input, session, CUSTOMER_ADDRESS_UPDATE, {
+            addressId: gid,
+            address: { phoneNumber: previous.phone },
+          })
+        }
+        catch {
+          // The entered telephone was not stored. Keep the field error.
+        }
+      }
+      return invalid(cookies, { phone: 'Enter a valid UK telephone number.' })
+    }
+    return publish(cookies, { status: 'saved', ...page })
   })
 }

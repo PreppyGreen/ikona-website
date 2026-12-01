@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { AddressDraft } from '~/components/account/AccountAddressForm.vue'
-import type { PublicAddressPage } from '#shared/shopify/account-view'
+import type { PublicAccount, PublicAddressPage } from '#shared/shopify/account-view'
 
 useSeoMeta({ title: 'Addresses', robots: 'noindex, nofollow' })
 
+interface AccountResponse {
+  account: PublicAccount
+}
+
 const requestFetch = useRequestFetch()
 const { data, error, status, refresh } = await useAccountData('customer-addresses', () => requestFetch<PublicAddressPage>('/api/account/addresses'))
+const profile = await useAccountData('customer-account', () => requestFetch<AccountResponse>('/api/account'))
 const pending = computed(() => !data.value && (status.value === 'pending' || status.value === 'idle'))
 const page = ref<PublicAddressPage | null>(null)
 watch(data, (value) => {
@@ -34,10 +39,13 @@ const draft = ref<AddressDraft>({
   defaultAddress: true,
 })
 
+const visibleFields = ['firstName', 'lastName', 'address1', 'address2', 'city', 'zoneCode', 'zip', 'countryCode', 'phone', 'defaultAddress']
+
 function blank(defaultAddress: boolean) {
+  const account = profile.data.value?.account
   draft.value = {
-    firstName: '',
-    lastName: '',
+    firstName: account?.firstName ?? '',
+    lastName: account?.lastName ?? '',
     address1: '',
     address2: '',
     city: '',
@@ -51,15 +59,19 @@ function blank(defaultAddress: boolean) {
 }
 
 function beginAdd() {
+  if (busy.value) {
+    return
+  }
   editing.value = null
   notice.value = ''
   blank(addresses.value.length === 0)
   adding.value = true
+  reveal('add-address')
 }
 
 function beginEdit(id: string) {
   const address = addresses.value.find(item => item.id === id)
-  if (!address) {
+  if (!address || busy.value) {
     return
   }
   adding.value = false
@@ -78,6 +90,7 @@ function beginEdit(id: string) {
     defaultAddress: address.default,
   }
   editing.value = id
+  reveal(`edit-address-${id}`)
 }
 
 function closeForm() {
@@ -87,6 +100,9 @@ function closeForm() {
 }
 
 async function write(path: string, body: Record<string, unknown>, saved: string) {
+  if (busy.value) {
+    return
+  }
   busy.value = true
   fields.value = {}
   notice.value = ''
@@ -103,9 +119,11 @@ async function write(path: string, body: Record<string, unknown>, saved: string)
       return
     }
     removing.value = null
-    fields.value = accountFields(cause)
+    const nextFields = accountFields(cause)
+    fields.value = nextFields
     noticeTone.value = 'error'
-    notice.value = accountMessage(cause, 'The address could not be saved. Try again.')
+    const message = accountMessage(cause, 'The address could not be saved. Try again.')
+    notice.value = visibleFields.some(key => nextFields[key]) ? '' : message
   }
   finally {
     busy.value = false
@@ -143,10 +161,14 @@ function makeDefault(id: string) {
 }
 
 function remove() {
-  if (!removing.value) {
+  if (!removing.value || removingAddress.value?.default) {
     return
   }
   return write(`/api/account/addresses/${removing.value}`, { action: 'delete' }, 'Address removed.')
+}
+
+function reveal(id: string) {
+  nextTick(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }))
 }
 
 const removingAddress = computed(() => addresses.value.find(address => address.id === removing.value) ?? null)
@@ -160,45 +182,63 @@ const removingAddress = computed(() => addresses.value.find(address => address.i
     <AccountState :pending="pending" :error="error" label="Addresses" @retry="refresh()">
       <div data-account-ready="true">
         <IkonaNotice v-if="notice" class="mb-6" :tone="noticeTone">{{ notice }}</IkonaNotice>
-        <IkonaEmpty v-if="addresses.length === 0 && !adding" title="No address has been saved" description="Shopify returned no delivery address.">
-          <IkonaButton @click="beginAdd">Add an address</IkonaButton>
-        </IkonaEmpty>
-        <div v-else class="ikona-account-stack">
-          <article v-for="address in addresses" :key="address.id" class="ikona-account-panel">
-            <p v-if="address.default" class="ikona-caption text-burgundy">Default delivery address</p>
-            <AccountAddressForm
-              v-if="editing === address.id"
-              v-model="draft"
-              class="mt-4"
-              :errors="fields"
-              :busy="busy"
-              submit-label="Save"
-              @save="saveExisting"
-              @cancel="closeForm"
-            />
-            <template v-else>
-              <p v-for="line in address.lines" :key="line" class="ikona-body mt-1">{{ line }}</p>
-              <div class="ikona-account-actions mt-4">
-                <IkonaButton variant="text" @click="beginEdit(address.id)">Edit</IkonaButton>
-                <IkonaButton v-if="!address.default" variant="text" :disabled="busy" @click="makeDefault(address.id)">Set as default</IkonaButton>
-                <IkonaButton variant="text" @click="removing = address.id">Remove</IkonaButton>
-              </div>
-            </template>
-          </article>
-          <section v-if="adding" class="ikona-account-panel" aria-labelledby="add-address">
-            <h2 id="add-address" class="ikona-h3 text-espresso">Add an address</h2>
-            <AccountAddressForm v-model="draft" class="mt-6" :errors="fields" :busy="busy" submit-label="Save" @save="saveNew" @cancel="closeForm" />
-          </section>
-          <IkonaButton v-else-if="addresses.length > 0" variant="outline" @click="beginAdd">Add an address</IkonaButton>
-        </div>
-        <p v-if="page?.hasMore" class="ikona-caption mt-6 text-ink-soft">Shopify returned more addresses than this page shows.</p>
+        <section v-if="addresses.length === 0 && !adding" class="ikona-account-panel">
+          <div class="ikona-account-empty">
+            <p class="ikona-h4 text-espresso">No address has been saved</p>
+            <p class="ikona-body text-ink-soft">Add a delivery address for your next order.</p>
+            <IkonaButton class="ikona-account-add" @click="beginAdd">Add an address</IkonaButton>
+          </div>
+        </section>
+        <template v-else>
+          <div class="ikona-account-cards">
+            <article
+              v-for="address in addresses"
+              :key="address.id"
+              class="ikona-account-panel ikona-account-card"
+              :class="{ 'is-form': editing === address.id }"
+            >
+              <template v-if="editing === address.id">
+                <h2 :id="`edit-address-${address.id}`" class="ikona-h3 text-espresso">Edit address</h2>
+                <AccountAddressForm
+                  v-model="draft"
+                  class="mt-6"
+                  :errors="fields"
+                  :busy="busy"
+                  submit-label="Save changes"
+                  @save="saveExisting"
+                  @cancel="closeForm"
+                />
+              </template>
+              <template v-else>
+                <p v-if="address.default" class="ikona-caption text-burgundy">Default delivery address</p>
+                <p v-for="line in address.lines" :key="line" class="ikona-account-value ikona-body mt-1">{{ line }}</p>
+                <div class="ikona-account-actions mt-4">
+                  <IkonaButton variant="text" @click="beginEdit(address.id)">Edit</IkonaButton>
+                  <IkonaButton v-if="!address.default" variant="text" :disabled="busy" @click="makeDefault(address.id)">Set as default</IkonaButton>
+                  <IkonaButton variant="text" @click="removing = address.id">Remove</IkonaButton>
+                </div>
+              </template>
+            </article>
+            <section v-if="adding" id="add-address" class="ikona-account-panel is-form" aria-labelledby="add-address-heading">
+              <h2 id="add-address-heading" class="ikona-h3 text-espresso">Add an address</h2>
+              <AccountAddressForm v-model="draft" class="mt-6" :errors="fields" :busy="busy" submit-label="Save changes" @save="saveNew" @cancel="closeForm" />
+            </section>
+          </div>
+          <IkonaButton v-if="!adding && addresses.length > 0" class="ikona-account-add mt-6" variant="outline" @click="beginAdd">Add an address</IkonaButton>
+        </template>
+        <p v-if="page?.hasMore" class="ikona-caption mt-6 text-ink-soft">Some addresses are not shown on this page.</p>
       </div>
     </AccountState>
     <IkonaDialog :open="removingAddress !== null" title="Remove this address?" @close="removing = null">
-      <p v-if="removingAddress">{{ removingAddress.lines[0] }} will be removed from this account.</p>
-      <div class="ikona-account-actions mt-6">
-        <IkonaButton :loading="busy" :disabled="busy" @click="remove">Remove address</IkonaButton>
-      </div>
+      <template v-if="removingAddress?.default">
+        <p>This is the default delivery address. Add another address and set it as the default before removing this one.</p>
+      </template>
+      <template v-else-if="removingAddress">
+        <p>{{ removingAddress.lines[0] }} will be removed from this account.</p>
+        <div class="ikona-account-actions mt-6">
+          <IkonaButton :loading="busy" :disabled="busy" @click="remove">Remove address</IkonaButton>
+        </div>
+      </template>
     </IkonaDialog>
   </AccountShell>
 </template>

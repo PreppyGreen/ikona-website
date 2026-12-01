@@ -11,7 +11,7 @@ export interface RetailAudience {
 
 export const GUEST_AUDIENCE: RetailAudience = { signedIn: false, accessToken: null }
 
-/** Retail identity never includes a company location. Phase 4D owns professional purchasing context. */
+/** Retail identity never includes a company location. Phase 4E owns professional purchasing context. */
 export function retailBuyerIdentity(accessToken: string | null): CartBuyerIdentity {
   return {
     countryCode: 'GB',

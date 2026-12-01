@@ -475,7 +475,13 @@ export function readPhone(value: string): string | null | undefined {
   if (!value) {
     return null
   }
-  const compact = value.replace(/[\s()-]/g, '')
+  let compact = value.replace(/[\s().-]/g, '')
+  if (compact.startsWith('0044')) {
+    compact = `+44${compact.slice(4)}`
+  }
+  if (compact.startsWith('+440')) {
+    compact = `+44${compact.slice(4)}`
+  }
   if (/^\+[1-9]\d{6,14}$/.test(compact)) {
     return compact
   }
@@ -520,10 +526,10 @@ export function readAddressInput(body: unknown): AddressInput | FieldFailure {
   if (!COUNTRY.test(countryCode) && !fields.countryCode) {
     fields.countryCode = 'Choose a country.'
   }
-  const phoneText = optionalLine(source?.phone, 20, 'phone', 'Enter a telephone number with its country code.', fields)
+  const phoneText = optionalLine(source?.phone, 30, 'phone', 'Enter a valid UK telephone number.', fields)
   const phone = fields.phone ? undefined : readPhone(phoneText)
   if (phone === undefined && !fields.phone) {
-    fields.phone = 'Enter a telephone number with its country code.'
+    fields.phone = 'Enter a valid UK telephone number.'
   }
   if (typeof source?.defaultAddress !== 'boolean') {
     fields.defaultAddress = 'Choose whether this is the default delivery address.'
@@ -564,8 +570,14 @@ export function addressVariables(input: AddressInput): { address: Record<string,
 
 export function publicMutationMessage(message: unknown): string {
   const value = text(message)?.trim() ?? ''
-  if (!value || value.length > 180 || /gid:\/\/|token|shpat_|shpca_/i.test(value)) {
-    return 'Shopify could not save this change.'
+  if (/phone/i.test(value)) {
+    return 'Enter a valid UK telephone number.'
+  }
+  if (/default address cannot be deleted/i.test(value)) {
+    return 'This is the default delivery address. Add another address and set it as the default before removing this one.'
+  }
+  if (!value || value.length > 180 || /gid:\/\/|token|shpat_|shpca_|shopify|api\b/i.test(value)) {
+    return 'This change could not be saved. Try again.'
   }
   return value
 }

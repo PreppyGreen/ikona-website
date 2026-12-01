@@ -236,7 +236,7 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is implemented and awaiting visual approval. Phase 4F is recorded and has not started. Do not start 4C, 4D, 4E, or 4F without a separate approval.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is implemented and awaiting visual approval. Phase 4C is Shopify checkout branding and follows that visual approval. Phase 4D is professional applications. Phase 4E is professional eligibility and trade pricing. Phase 4F is the account and professional journey acceptance. None of 4C–4F has started. Do not start 4C, 4D, 4E, or 4F without a separate approval.
 
 Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
@@ -288,8 +288,9 @@ Lint, type checking, 139 unit tests, 12 Playwright tests, and the production bui
 #### Exclusions
 
 - Orders, addresses, and the account dashboard. Those are Phase 4B.
-- The professional application and eligibility approval. Those are Phase 4C.
-- Company location, trade prices, and professional checkout. Those are Phase 4D.
+- Shopify checkout branding. That is Phase 4C.
+- The professional application. That is Phase 4D.
+- Company location, trade prices, and professional checkout. Those are Phase 4E.
 - A new OAuth implementation, a server-side session store, or a change to the encrypted cookie design.
 - An empty `/account` page. The header does not gain a new layout, colour, or type style.
 - Production Shopify, AWS, DNS, catalogue data, inventory, pricing, and the storefront password.
@@ -345,17 +346,17 @@ The icon, size, colour, and position stay as approved. Only the destination and 
 
 #### Design
 
-The page uses the default layout, so the approved header and footer stay in place apart from the account control above. The account area is ivory. Headings use the existing serif. Text and navigation use Montserrat. The current section is burgundy. Panels use the existing account treatment: ivory, a soft-stone border, one heading, then the Shopify content. Empty values say that Shopify returned none. Shared components do not gain new colours. No hex value is added to a shared component.
+The page uses the default layout, so the approved header and footer stay in place apart from the account control above. The account area is ivory, centred, and limited to about 1200 pixels. Headings use the existing serif. Text and navigation use Montserrat. The current section is burgundy. Panels use ivory, a soft-stone border, and one heading. Editing forms stay within about 760 pixels. Shared components do not gain new colours. No hex value is added to a shared component. Customer-facing copy does not name Shopify, an API, or an implementation limit.
 
-From 64rem, My account, Orders, Addresses, and Sign out sit in a narrow column beside the section. Below 64rem those links stack under the page heading. They are not a second header. Each control is at least 44 pixels high. Keyboard order follows the visual order.
+From 64rem, Overview, Orders, and Addresses sit in a narrow column beside the section. The current section uses `aria-current="page"` and a burgundy indicator. Sign out sits beneath that navigation, separated by a rule. Below 64rem the three sections stay above the account content and Sign out moves below it. The row wraps instead of scrolling sideways. Each control is at least 44 pixels high. Keyboard order follows the visual order. The approved global header and mobile menu stay unchanged.
 
-`/account` shows the name only when Shopify returned one. Otherwise it shows the email, or “My account” when neither is present. It links to orders and addresses with the counts Shopify returned, and it holds the personal-details form and the sign-out button. Professional access is a text link to the existing destination. It says that applications are not open. It does not say the customer is approved, and it does not show a trade price or `IkonaEligibility`.
+`/account` is headed “My account”. When a first name is present it says “Welcome back, [first name].” Otherwise it says “Welcome back.” The email stays in Personal details. A missing name, email, or telephone reads “Not provided”. Email and telephone are read-only. There is no customer-care instruction, because that process is not published. Personal details use two columns from 48rem and one column below that. “Edit details” sits on the right of the heading. Long names and email addresses wrap. Professional access is a text link to the existing destination. It says that applications are not open. It does not say the customer is approved, and it does not show a trade price or `IkonaEligibility`.
 
-`/account/orders` lists the order name, date, status, and total that Shopify returned. The first page asks for a bounded connection, and a further page is requested only when Shopify reports one. An empty connection uses `IkonaEmpty`, with the words “You have no orders yet” and a link to the shop. There is no reorder action.
+An empty order list says “You have no orders yet”, then “Your orders will appear here once you've placed an order.”, with Explore the collection and the existing outlined basket icon. It does not also say “0 orders”. `/account/orders` uses the same empty state and the same order row as the dashboard summary. A further page is requested only when one exists. There is no reorder action.
 
-`/account/orders/[id]` shows the lines, quantities, totals, delivery address, and fulfilment Shopify returned for that order. A missing or foreign order is a 404, not an empty order.
+`/account/orders/[id]` shows the lines, quantities, totals, delivery address, and fulfilment for that order. A missing or foreign order is a 404, not an empty order. There is no live order-detail screenshot until a real order exists.
 
-`/account/addresses` lists the saved addresses. Add, edit, and remove are available. Delete asks for confirmation. The labels use British English, including postcode, and the fields follow the address Shopify accepts. An empty list uses `IkonaEmpty` and says that no address has been saved.
+`/account/addresses` shows compact address cards, two columns from 48rem and one column below that. The default address is labelled. Add, edit, and remove remain. Delete asks for confirmation. The current default address explains that another address must be saved and set as the default before it can be removed. A new address prefills the customer’s first and last name when those are present. Editing keeps the saved values. A UK telephone number can be entered in a domestic or international form, is normalised before it is sent, and stays in the form with a field error if it is rejected. The labels use British English, including postcode. An empty list says that no address has been saved.
 
 Loading uses `IkonaSkeleton` with `aria-busy` and a text alternative. A failed Customer Account read uses `IkonaNotice` and a way to try again. It does not substitute sample data. An expired access token uses the existing refresh. If the refresh fails, the shopper is sent to sign in and returned to the account page they requested. The basket is left unchanged.
 
@@ -386,9 +387,25 @@ The retail customer `hello@ikonahair.com` was used. No order was created, no pay
 - Orders stayed empty. There is no live order-detail screenshot. The populated order screen is covered by a fixture test only.
 - Sign-out returned to the homepage. The header became Sign in, and the basket stayed one Espresso 20 inch pack at £375.00. Signing in again restored the empty name, the empty order list, and the remaining address. The basket was unchanged.
 
+#### Refinement, 1 December 2026
+
+The account area was refined after the functional acceptance above. Visual approval is still outstanding, and `docs/design/review/phase-4b/` is still not a frozen baseline. The approved desktop header, mobile header, and signed-in and anonymous menus were not redesigned.
+
+The dashboard heading is now “My account”, with “Welcome back.” when no first name is stored. Empty personal details say “Not provided”. The empty order state no longer mentions a zero count. Address cards use a responsive grid. A rejected telephone number is kept on the form, and a created address is removed again if the telephone is rejected. The last default address explains why it cannot be removed.
+
+`/account/review` renders clearly labelled test fixtures for a populated order list, several address cards, a long name and email, and the removal dialog. It is available only while the development account flag is on, and it is not the customer experience. Those screenshots are fixtures. They are not live orders.
+
+Outstanding limitations:
+
+- Live populated order history and order-detail validation remain outstanding. No order was created.
+- Customer email and telephone stay read-only. No published customer-care process updates them.
+- The last default address still cannot be deleted. The development store still has 3 Test Lane, London, SW1A 2AA, United Kingdom, with no telephone. The address name is still Test Customer.
+- The earlier telephone `07700 900123` was rejected and was not stored. A valid UK number is normalised and sent. An invalid number is no longer dropped from a saved address.
+- Development-store password protection, the missing Storefront cart-customer read, and the unpublished customer-care route remain as previously recorded.
+
 #### Exclusions
 
-Professional applications, eligibility, and trade prices stay in Phase 4C and Phase 4D. Checkout branding stays in Phase 4F. Journal, search, and shade matching stay unpublished. No second authentication flow, no DynamoDB customer record, and no local copy of an order or address.
+Checkout branding stays in Phase 4C. Professional applications stay in Phase 4D. Eligibility and trade prices stay in Phase 4E. The account and professional journey acceptance stays in Phase 4F. Journal, search, and shade matching stay unpublished. No second authentication flow, no DynamoDB customer record, and no local copy of an order or address.
 
 #### Acceptance
 
@@ -403,9 +420,31 @@ Professional applications, eligibility, and trade prices stay in Phase 4C and Ph
 - Lint, type checking, unit tests, Playwright, and the production build pass.
 - The visual set is approved before the milestone is closed.
 
-### Phase 4C — Professional access and trade applications
+### Phase 4C — Shopify checkout branding and visual acceptance
 
-Not started. Requires a separate approval after Phase 4A. It can follow 4B, and it does not require trade prices.
+Not started. Requires a separate approval after Phase 4B is complete and its screenshots have been visually approved. Do not start it before that approval.
+
+Align the Shopify-hosted checkout with the approved IKONA identity. Shopify keeps the checkout, payment processing, and commerce security. Use Shopify’s supported branding configuration only. Use the existing design system: the official IKONA Hair logo, burgundy `#400D18`, champagne `#E3C99B`, ivory `#FAF7F2`, stone `#EBE1D5`, border `#D9CFC3`, primary text `#241D1C`, muted text `#726762`, and the storefront typography or the closest type Shopify supports.
+
+Before proposing the final configuration, review every branding control available on the Shopify Grow subscription, including the hosted customer sign-in screen where Shopify exposes branding for it. Where a token cannot be matched, record the limitation and the closest supported alternative. Do not replace the hosted checkout, add unsupported CSS overrides, add a Shopify Plus dependency, or add another payment integration.
+
+#### Scope
+
+The official IKONA logo and checkout header. Page and order-summary backgrounds in burgundy, champagne, and ivory. Buttons, links, form controls, focus, validation messages, and the order summary, kept consistent with the storefront where Shopify allows it. Typography aligned with the storefront, within Shopify’s supported type. Product imagery. Guest checkout and signed-in retail checkout. The hosted customer sign-in screen, where branding is supported. Order confirmation and order status, where Shopify supports branding there. Whether a branded checkout domain is feasible. Approved professional checkout is reviewed after Phase 4E, using the same widths and the same visual approval. It does not start with the retail review.
+
+#### Visual acceptance
+
+Capture the real Shopify-hosted checkout on desktop and mobile, at 320, 390, 768 and 1440 pixels. Review a guest checkout and an authenticated retail checkout: contact and delivery, the order summary expanded and collapsed, the payment section without submitting payment, retail pricing, validation and error states where they can be reproduced safely, typography, spacing, contrast, and the transition from the IKONA basket. Place each screenshot beside the approved storefront and basket at the same width. Those comparisons use the frozen baselines and do not replace them. Save the evidence under `docs/design/review/phase-4c/`. Present those screenshots for explicit visual approval before the milestone is closed. Completing the Shopify settings does not close the milestone.
+
+#### Restrictions
+
+Development store only. Password protection stays on, with an authorised browser session for the inspection. No production Shopify change, AWS deployment, DNS change, inventory change, pricing change, or payment. If the order confirmation cannot be inspected without a test order, record that and ask for a separate approval.
+
+Depends on Phase 4A for a signed-in retail checkout and on the visual approval of Phase 4B before this milestone starts. Professional checkout screens depend on Phase 4E. The production Grow compatibility check required before Phase 4E also applies to any professional checkout branding.
+
+### Phase 4D — Professional applications
+
+Not started. Requires a separate approval after Phase 4C. It does not require trade prices. The customer identity still comes from Phase 4A.
 
 A customer can apply for professional access. Shopify Customer Accounts still supply the identity. The application does not grant eligibility and does not reveal a trade price. Eligibility appears only after an explicit approval. The existing development-store company and the private validation routes are evidence of the Shopify model, not the public application screen.
 
@@ -413,47 +452,25 @@ Depends on Phase 4A. Public catalogue pages stay retail. Application and eligibi
 
 Acceptance: an unapproved customer remains retail; a submitted application does not change prices or the basket; an approved customer is recognisable to the server without putting that decision in public HTML; a rejected or missing approval fails closed.
 
-### Phase 4D — Approved professional pricing and commerce
+### Phase 4E — Professional eligibility and trade pricing
 
-Not started. Requires a separate approval after Phase 4C, and only after the production compatibility check below.
+Not started. Requires a separate approval after Phase 4D, and only after the production compatibility check below.
 
 Before implementation, confirm that the intended professional pricing works with the production Shopify Grow subscription and the headless storefront. The development-store price list, company location, and 29 November professional checkout do not prove that compatibility. `npm run validate:shopify` still leaves `professional-pricing` and `grow-compatibility` as `not-run`. If production Grow cannot support the intended cart buyer identity, this milestone stops and the plan is revised. It does not quietly switch to a local discount.
 
 An approved customer then sees Shopify’s contextual price. The retail amount remains visible and labelled “Retail”. The server does not calculate 10 percent. Public catalogue HTML stays retail. Personalised prices and eligibility stay `private, no-store`. The basket uses the approved company location only when Shopify’s customer response contains exactly one ordering location. Several locations fail closed. Checkout stays on Shopify and no payment is taken here.
 
-Depends on Phase 4A and Phase 4C. Uses the same catalogue and inventory as the retail shop.
+Depends on Phase 4A and Phase 4D. Uses the same catalogue and inventory as the retail shop.
 
 Acceptance: an approved customer’s prices and checkout match Shopify’s contextual amounts; a retail customer still sees retail prices; public HTML contains neither; a guest cannot submit a company location; the production Grow finding is recorded before any of this is built.
 
-### Phase 4E — Customer account and professional commerce acceptance
+### Phase 4F — Account and professional journey acceptance
 
-Not started. Requires a separate approval after Phase 4D, or after 4C if 4D has been stopped by the Grow finding.
+Not started. Requires a separate approval after Phase 4E, or after Phase 4D if Phase 4E has been stopped by the Grow finding.
 
-This is an acceptance pass over 4A–4D. It does not add a feature or change the approved retail baselines. It repeats sign-in, session refresh, logout, return navigation, retail basket identity, account orders and addresses, the application boundary, and, where 4D was built, professional pricing and checkout. Guest catalogue HTML stays retail. Session, eligibility, and personalised prices stay `private, no-store`. The storefront password stays on unless a separate decision removes it. No payment is taken.
+This is an acceptance pass over 4A–4E. It does not add a feature or change the approved retail baselines. It repeats sign-in, session refresh, logout, return navigation, retail basket identity, account orders and addresses, the hosted checkout reviewed in Phase 4C, the application boundary, and, where Phase 4E was built, professional pricing and checkout. Guest catalogue HTML stays retail. Session, eligibility, and personalised prices stay `private, no-store`. The storefront password stays on unless a separate decision removes it. No payment is taken.
 
 Acceptance: the checks above pass; lint, type checking, unit tests, Playwright, and the production build pass; any remaining launch limitation is recorded without reopening the accepted retail milestone.
-
-### Phase 4F — Shopify checkout branding and visual acceptance
-
-Not started. Requires a separate approval after the retail checkout can be inspected, and after Phase 4D where the review includes professional pricing.
-
-Align the Shopify-hosted checkout with the approved IKONA identity. Shopify keeps the checkout, payment processing, and commerce security. Use the existing design system: the official IKONA Hair logo, burgundy `#400D18`, champagne `#E3C99B`, ivory `#FAF7F2`, stone `#EBE1D5`, border `#D9CFC3`, primary text `#241D1C`, muted text `#726762`, and the existing brand typography or the closest type Shopify supports.
-
-Before proposing the final configuration, review every branding control available on the Shopify Grow subscription. Where a token cannot be matched, record the limitation and the closest supported alternative. Do not add a bespoke checkout, unsupported CSS overrides, a Shopify Plus dependency, or another payment integration.
-
-#### Scope
-
-Checkout logo and header, page and order-summary backgrounds, primary buttons and accent colours, typography, form fields and borders, links, focus, and validation messages. Product imagery and the order summary. The mobile checkout layout. Retail checkout, and professional checkout after Phase 4D. Order confirmation and order status, where Shopify supports branding there. Whether a branded checkout domain is feasible.
-
-#### Visual acceptance
-
-Capture the real Shopify-hosted checkout at 320, 390, 768 and 1440 pixels. Review contact and delivery, the order summary expanded and collapsed, the payment section without submitting payment, retail pricing, approved professional pricing after Phase 4D, validation and error states where they can be reproduced safely, typography, spacing, contrast, and the transition from the IKONA basket. Save the evidence under `docs/design/review/phase-4f/`. Present those screenshots for visual approval. Completing the Shopify settings does not close the milestone.
-
-#### Restrictions
-
-Development store only. Password protection stays on, with an authorised browser session for the inspection. No production Shopify change, AWS deployment, DNS change, inventory change, pricing change, or payment. If the order confirmation cannot be inspected without a test order, record that and ask for a separate approval.
-
-Depends on Phase 4A for a signed-in retail checkout, and on Phase 4D for the professional screens. The production Grow compatibility check required before Phase 4D also applies to any professional checkout branding.
 
 ## Phase 5
 

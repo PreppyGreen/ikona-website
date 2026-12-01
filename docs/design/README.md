@@ -43,15 +43,15 @@ The header account control now starts sign-in and sign-out. The screenshots in `
 
 ## Phase 4A acceptance
 
-The live development-store session on 1 December 2026 is recorded in `review/phase-4a-acceptance/`. The files show the signed-in product selection, the basket before and after sign-out, the return to the basket, the signed-in hosted checkout account, and the guest checkout after sign-out. They are evidence of that session. They do not replace the retail baselines, and they are not a Phase 4F branding review. No payment was submitted. Phase 4A is closed.
+The live development-store session on 1 December 2026 is recorded in `review/phase-4a-acceptance/`. The files show the signed-in product selection, the basket before and after sign-out, the return to the basket, the signed-in hosted checkout account, and the guest checkout after sign-out. They are evidence of that session. They do not replace the retail baselines, and they are not a Phase 4C branding review. No payment was submitted. Phase 4A is closed.
 
 ## Phase 4B account
 
-Implemented on 1 December 2026 and awaiting visual approval. The screenshots in `review/phase-4b/` show the live development-store account at 320, 390, 768 and 1440 pixels. They are not a frozen baseline and do not replace the retail baselines. There is no live order-detail screenshot because the retail customer has no orders.
+Implemented on 1 December 2026 and awaiting visual approval. The screenshots in `review/phase-4b/` show the refined account at 320, 390, 768 and 1440 pixels. They are not a frozen baseline and do not replace the retail baselines. Live files show the development-store account, including the empty order history. Files with `fixture` in the name are test fixtures, not live orders or addresses. There is no live order-detail screenshot because the retail customer has no orders. The approved header and mobile menu are regression checks and stay visually unchanged.
 
-## Phase 4F checkout branding
+## Phase 4C checkout branding
 
-Not started. Shopify-hosted checkout branding will be reviewed from screenshots in `review/phase-4f/` once that milestone is approved. Those files will not replace the retail baselines.
+Not started. It follows visual approval of Phase 4B and needs its own approval. Shopify-hosted checkout branding will be reviewed from desktop and mobile screenshots in `review/phase-4c/`, including guest and signed-in retail checkout, placed beside the approved storefront and basket. Those files will not replace the retail baselines. Explicit visual approval is required before the milestone is closed. Approved professional checkout is reviewed after Phase 4E.
 
 ## Implementation constraints
 Use official logo, burgundy #400D18, deep burgundy #28080E, champagne #E3C99B, ivory #FAF7F2. Serif display and existing approved sans-serif functional typography. Consumer shopping first; professional access secondary. Shopify is authoritative for prices, inventory and eligibility. Hosted checkout only. Fixed pack weights 85g weft and 50g nanos/tapes. Six provisional shades, three lengths. No invented reviews, claims, delivery promises, wishlist or unapproved products. All imagery is provisional. Do not extract commercial imagery from mockups. Keep these files outside public/. Review with owner before implementation.

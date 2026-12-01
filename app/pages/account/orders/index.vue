@@ -53,22 +53,17 @@ async function more() {
     </template>
     <AccountState :pending="pending" :error="error" label="Orders" @retry="refresh()">
       <div data-account-ready="true">
-        <IkonaEmpty v-if="orders.length === 0" title="You have no orders yet" description="Shopify returned no orders for this account.">
-          <IkonaButton href="/shop">Explore the collection</IkonaButton>
-        </IkonaEmpty>
+        <section v-if="orders.length === 0" class="ikona-account-panel">
+          <AccountOrderEmpty />
+        </section>
         <div v-else>
           <ul class="ikona-account-list">
             <li v-for="order in orders" :key="order.id">
-              <a class="ikona-account-order" :href="`/account/orders/${order.id}`">
-                <span class="ikona-body text-espresso">{{ order.name }}</span>
-                <span class="ikona-small text-ink-soft">{{ order.date }}</span>
-                <span class="ikona-small text-ink-soft">{{ order.status }}</span>
-                <span class="ikona-price text-espresso">{{ order.total }} {{ order.currencyCode }}</span>
-              </a>
+              <AccountOrderLink :order="order" />
             </li>
           </ul>
           <IkonaNotice v-if="moreError" class="mt-6" tone="error">The next orders could not be read. Try again.</IkonaNotice>
-          <IkonaButton v-if="hasMore" class="mt-6" variant="outline" :loading="loadingMore" @click="more">Next orders</IkonaButton>
+          <IkonaButton v-if="hasMore" class="mt-6" variant="outline" :loading="loadingMore" :disabled="loadingMore" @click="more">Next orders</IkonaButton>
         </div>
       </div>
     </AccountState>

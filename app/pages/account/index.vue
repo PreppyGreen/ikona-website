@@ -30,8 +30,13 @@ watch(account, (value) => {
   }
 }, { immediate: true })
 
+const welcome = computed(() => {
+  const name = account.value?.firstName.trim()
+  return name ? `Welcome back, ${name}.` : 'Welcome back.'
+})
+
 function edit() {
-  if (!account.value) {
+  if (!account.value || saving.value) {
     return
   }
   firstName.value = account.value.firstName
@@ -39,6 +44,7 @@ function edit() {
   fields.value = {}
   notice.value = ''
   editing.value = true
+  reveal('personal-details')
 }
 
 function cancel() {
@@ -51,6 +57,9 @@ function cancel() {
 }
 
 async function save() {
+  if (saving.value) {
+    return
+  }
   saving.value = true
   fields.value = {}
   notice.value = ''
@@ -69,93 +78,79 @@ async function save() {
       return
     }
     fields.value = accountFields(cause)
-    notice.value = accountMessage(cause, 'Personal details could not be saved. Try again.')
+    notice.value = Object.keys(fields.value).length > 0 ? '' : accountMessage(cause, 'Personal details could not be saved. Try again.')
   }
   finally {
     saving.value = false
   }
 }
 
-function count(value: number, singular: string, plural: string, more: boolean) {
-  if (more) {
-    return `More than ${value} ${plural}`
-  }
-  return `${value} ${value === 1 ? singular : plural}`
+function reveal(id: string) {
+  nextTick(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }))
 }
 </script>
 
 <template>
   <AccountShell>
     <template #heading>
-      <h1 class="ikona-h1 text-espresso">{{ account?.heading || 'My account' }}</h1>
+      <h1 class="ikona-h1 text-espresso">My account</h1>
+      <p v-if="account" class="ikona-account-welcome ikona-body mt-3 text-ink-soft">{{ welcome }}</p>
     </template>
     <AccountState :pending="pending" :error="error" label="Your account" @retry="refresh()">
       <div v-if="account" class="ikona-account-stack" data-account-ready="true">
         <section class="ikona-account-panel" aria-labelledby="personal-details">
           <div class="ikona-account-panel-head">
             <h2 id="personal-details" class="ikona-h3 text-espresso">Personal details</h2>
-            <IkonaButton v-if="!editing" variant="text" @click="edit">Edit</IkonaButton>
+            <IkonaButton v-if="!editing" variant="text" @click="edit">Edit details</IkonaButton>
           </div>
           <IkonaNotice v-if="notice" class="mt-4" :tone="notice === 'Personal details saved.' ? 'success' : 'error'">{{ notice }}</IkonaNotice>
           <form v-if="editing" class="ikona-account-fields mt-6" @submit.prevent="save">
             <IkonaField v-model="firstName" label="First name" autocomplete="given-name" :error="fields.firstName" />
             <IkonaField v-model="lastName" label="Last name" autocomplete="family-name" :error="fields.lastName" />
-            <div class="is-wide">
+            <div>
               <p class="ikona-label text-espresso">Email</p>
-              <p class="ikona-body mt-2">{{ account.email || 'Shopify returned no email address.' }}</p>
+              <p class="ikona-account-value ikona-body mt-2">{{ account.email || 'Not provided' }}</p>
             </div>
-            <div class="is-wide">
+            <div>
               <p class="ikona-label text-espresso">Telephone</p>
-              <p class="ikona-body mt-2">{{ account.phone || 'Shopify returned no telephone number.' }}</p>
-              <p class="ikona-caption mt-2 text-ink-soft">Shopify does not accept a telephone change with the name update.</p>
+              <p class="ikona-account-value ikona-body mt-2">{{ account.phone || 'Not provided' }}</p>
             </div>
             <div class="ikona-account-actions is-wide">
-              <IkonaButton type="submit" :loading="saving" :disabled="saving">Save</IkonaButton>
+              <IkonaButton type="submit" :loading="saving" :disabled="saving">Save changes</IkonaButton>
               <IkonaButton variant="text" type="button" :disabled="saving" @click="cancel">Cancel</IkonaButton>
             </div>
           </form>
           <dl v-else class="ikona-account-details">
             <div>
               <dt>First name</dt>
-              <dd>{{ account.firstName || 'Shopify returned no first name.' }}</dd>
+              <dd>{{ account.firstName || 'Not provided' }}</dd>
             </div>
             <div>
               <dt>Last name</dt>
-              <dd>{{ account.lastName || 'Shopify returned no last name.' }}</dd>
+              <dd>{{ account.lastName || 'Not provided' }}</dd>
             </div>
             <div>
               <dt>Email</dt>
-              <dd>{{ account.email || 'Shopify returned no email address.' }}</dd>
+              <dd>{{ account.email || 'Not provided' }}</dd>
             </div>
             <div>
               <dt>Telephone</dt>
-              <dd>{{ account.phone || 'Shopify returned no telephone number.' }}</dd>
+              <dd>{{ account.phone || 'Not provided' }}</dd>
             </div>
           </dl>
         </section>
 
         <section class="ikona-account-panel" aria-labelledby="order-summary">
           <h2 id="order-summary" class="ikona-h3 text-espresso">Orders</h2>
-          <p class="ikona-small mt-2 text-ink-soft">{{ count(account.orderCount, 'order', 'orders', account.ordersHaveMore) }}</p>
-          <div v-if="account.latestOrder" class="mt-6">
-            <a class="ikona-account-order" :href="`/account/orders/${account.latestOrder.id}`">
-              <span class="ikona-body text-espresso">{{ account.latestOrder.name }}</span>
-              <span class="ikona-small text-ink-soft">{{ account.latestOrder.date }}</span>
-              <span class="ikona-small text-ink-soft">{{ account.latestOrder.status }}</span>
-              <span class="ikona-price text-espresso">{{ account.latestOrder.total }} {{ account.latestOrder.currencyCode }}</span>
-            </a>
-          </div>
-          <IkonaEmpty v-else class="mt-6" title="You have no orders yet" description="Shopify returned no orders for this account.">
-            <IkonaButton href="/shop">Explore the collection</IkonaButton>
-          </IkonaEmpty>
+          <AccountOrderLink v-if="account.latestOrder" :order="account.latestOrder" />
+          <AccountOrderEmpty v-else />
         </section>
 
         <section class="ikona-account-panel" aria-labelledby="delivery-addresses">
           <h2 id="delivery-addresses" class="ikona-h3 text-espresso">Delivery addresses</h2>
-          <p class="ikona-small mt-2 text-ink-soft">{{ count(account.addressCount, 'address', 'addresses', account.addressesHaveMore) }}</p>
           <div v-if="account.defaultAddress" class="mt-6">
             <p class="ikona-caption text-burgundy">Default delivery address</p>
-            <p v-for="line in account.defaultAddress.lines" :key="line" class="ikona-body mt-1">{{ line }}</p>
+            <p v-for="line in account.defaultAddress.lines" :key="line" class="ikona-account-value ikona-body mt-1">{{ line }}</p>
           </div>
           <p v-else class="ikona-body mt-6 text-ink-soft">No address has been saved.</p>
           <a class="ikona-text-link mt-4" href="/account/addresses">Manage addresses</a>

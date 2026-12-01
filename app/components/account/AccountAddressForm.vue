@@ -48,7 +48,7 @@ const countries = computed(() => {
     <IkonaField :model-value="draft.zoneCode" label="County" autocomplete="address-level1" hint="Optional" :error="errors.zoneCode" @update:model-value="update('zoneCode', $event)" />
     <IkonaField :model-value="draft.zip" label="Postcode" autocomplete="postal-code" :error="errors.zip" @update:model-value="update('zip', $event)" />
     <IkonaField :model-value="draft.countryCode" type="select" label="Country" autocomplete="country" :options="countries" :error="errors.countryCode" @update:model-value="update('countryCode', $event)" />
-    <IkonaField :model-value="draft.phone" class="is-wide" label="Telephone" type="tel" autocomplete="tel" hint="Optional. Include the country code, for example +44." :error="errors.phone" @update:model-value="update('phone', $event)" />
+    <IkonaField :model-value="draft.phone" class="is-wide" label="Telephone" type="tel" autocomplete="tel" hint="Optional" :error="errors.phone" @update:model-value="update('phone', $event)" />
     <IkonaChoice :model-value="draft.defaultAddress" class="is-wide" label="Use as the default delivery address" @update:model-value="update('defaultAddress', $event)" />
     <p v-if="errors.defaultAddress" class="ikona-caption text-error is-wide">{{ errors.defaultAddress }}</p>
     <div class="ikona-account-actions is-wide">
