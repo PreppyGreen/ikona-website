@@ -444,7 +444,7 @@ Checkout branding stays in Phase 4C. Professional applications stay in Phase 4D.
 
 ### Phase 4C — Shopify checkout branding and visual acceptance
 
-Closed on 1 December 2026. The hosted checkout branding is approved. Sign-out now copies the merchandise into a new anonymous cart, so the next guest does not receive the previous customer’s email, name, or delivery address. The applied settings, the Grow limitations, and the screenshot index are in `docs/design/SHOPIFY-CHECKOUT-BRANDING.md`. This development-store configuration does not prove the production Grow plan. Do not start Phase 4D from this record.
+Accepted and closed for the IKONA Development store on 1 December 2026. The hosted checkout branding, hosted sign-in, responsive layouts, and anonymous cart created at sign-out are approved. No further visual change is required. The applied settings are in `docs/design/SHOPIFY-CHECKOUT-BRANDING.md`. These security launch gates remain open and have not passed: Customer A to Customer B isolation with two independently authenticated accounts; a previously opened checkout URL retaining billing or delivery information; professional pricing and eligibility isolation after sign-out and account switching; and live order ownership and access-control validation. Shopify’s Storefront API cannot revoke a checkout URL. A cart expires 30 days after its last update, and an update restarts that period. The storefront replaces the cart cookie and does not claim the old URL is closed. This development-store result does not prove the production Grow plan.
 
 Align the Shopify-hosted checkout with the approved IKONA identity. Shopify keeps the checkout, payment processing, and commerce security. Use Shopify’s supported branding configuration only. Use the existing design system: the official IKONA Hair logo, burgundy `#400D18`, champagne `#E3C99B`, ivory `#FAF7F2`, stone `#EBE1D5`, border `#D9CFC3`, primary text `#241D1C`, muted text `#726762`, and the storefront typography or the closest type Shopify supports.
 
@@ -466,13 +466,39 @@ Depends on Phase 4A for a signed-in retail checkout and on the visual approval o
 
 ### Phase 4D — Professional applications
 
-Not started. Requires a separate approval after Phase 4C. It does not require trade prices. The customer identity still comes from Phase 4A.
+Proposed on 1 December 2026. Not started, and this proposal is not approval to start. It does not require trade prices. The customer identity still comes from Phase 4A.
 
-A customer can apply for professional access. Shopify Customer Accounts still supply the identity. The application does not grant eligibility and does not reveal a trade price. Eligibility appears only after an explicit approval. The existing development-store company and the private validation routes are evidence of the Shopify model, not the public application screen.
+A customer can apply for professional access. Shopify Customer Accounts still supply the identity. The application does not grant eligibility and does not reveal a trade price. Eligibility appears only after an explicit approval in Phase 4E. The existing development-store company and the private validation routes are evidence of the Shopify model, not the public application screen.
 
 Depends on Phase 4A. Public catalogue pages stay retail. Application and eligibility responses stay `private, no-store`.
 
 Acceptance: an unapproved customer remains retail; a submitted application does not change prices or the basket; an approved customer is recognisable to the server without putting that decision in public HTML; a rejected or missing approval fails closed.
+
+#### Proposed scope
+
+Publish a professional application that a signed-in customer can submit. The page explains professional access and returns the visitor to the shop. It does not show a trade price, a company location, or `IkonaEligibility`. The homepage layout stays frozen. Its current control still says that applications are not open until a separate visual decision changes that frozen section. The account page may change only the existing “applications are not open” sentence, and only with approval, because the Phase 4B account design is frozen.
+
+The stored application is not a company contact and not a company-location role. `professionalEligibility` treats any single ordering location as eligible, so creating one here would grant the access this phase must not grant.
+
+#### Reuse
+
+The Customer Account session, PKCE, refresh, and logout stay as they are. The signed-in email comes from that session, not from a field the browser can change. `IkonaField`, `IkonaButton`, `IkonaNotice`, and the existing account shell are the form controls. Catalogue, basket, and checkout code stay retail. The company, price list, and `companyContactAssignRole` path stay unused.
+
+#### Storefront changes
+
+A public explanation can live at `/professionals`. The submission route requires a session and answers `private, no-store`. A guest is sent through the existing login and returns to the form. The form collects the salon name and the extension methods. The email is shown read-only. The design system also names an evidence file. That file is not accepted until a private Shopify file store is approved. This repository does not add DynamoDB, S3, or a local upload for it.
+
+#### Shopify
+
+Save the application as a customer metafield that the Customer Account API can write and that Admin can read. The metafield definition has to exist before the form can save. The current Admin application has `read_customers` and `read_companies` only, so creating that definition needs a separate Admin write. No Storefront scope is added. `unauthenticated_read_customers` stays absent. `write_companies`, `companyCreate`, and role assignment stay out of this phase.
+
+#### Security
+
+The submission carries no company location, token, or price. Public HTML stays retail. An unreadable application fails closed and does not show a pending or approved state. The response is not cached. The existing origin checks stay in front of the account routes. Application contents are not written to logs. A second submission replaces the stored application rather than creating a company.
+
+#### Tests
+
+Unit tests cover a guest rejection, a submission that cannot set a company location or a price, an unreadable metafield failing closed, and retail prices remaining unchanged. Playwright covers the guest redirect to sign-in and a signed-in form against a fixture, without a live Shopify write. The manual check, after approval to build, uses the development store only: `hello@ikonahair.com` submits and stays retail, the basket stays one unchanged retail line, and the existing professional customer is not modified. Lint, typecheck, unit tests, Playwright, and the production build are the automated gates. No order, payment, inventory change, AWS deployment, or production Shopify change belongs to this phase.
 
 ### Phase 4E — Professional eligibility and trade pricing
 

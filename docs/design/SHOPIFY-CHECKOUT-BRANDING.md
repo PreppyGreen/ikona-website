@@ -110,4 +110,7 @@ The signed-in checkout displayed the store’s existing Standard method as free 
 - A customer-care route for the read-only email and telephone.
 - Cleanup of the 3 Test Lane address, including the address name “Test Customer”.
 - Development-store password protection, and the missing Storefront cart-customer read. `unauthenticated_read_customers` was not added.
-- A second customer signing in after this retail customer. That check was not run.
+- A second customer signing in after this retail customer. Customer A to Customer B isolation has not been tested with two independently authenticated accounts.
+- A Shopify checkout URL that was already opened. The Storefront API cannot revoke it. Carts expire 30 days after their last update, and a buyer or address update starts that period again. Removing the lines would discard the retained merchandise. Sign-out stops the storefront from offering the old URL. Whether that URL still shows billing or delivery information has not been rechecked, and this gate has not passed.
+- Professional pricing and eligibility after sign-out and after switching accounts. Phase 4E has not started, and this gate has not passed.
+- Live order ownership and access-control validation. The retail customer has no orders, and this gate has not passed.
