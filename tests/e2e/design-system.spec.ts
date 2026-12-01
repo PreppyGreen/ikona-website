@@ -51,7 +51,7 @@ test('development design system can be reviewed without leaving the draft shop',
     style: 'italic',
     weight: '300',
     color: 'rgb(227, 201, 155)',
-    family: 'Montserrat, "Avenir Next", "Segoe UI", sans-serif',
+    family: 'Montserrat, "IKONA Sans Fallback", "Avenir Next", "Segoe UI", sans-serif',
   })
   const desktopTops = await desktopHero.locator('.ikona-hero-line').evaluateAll(lines => lines.map(line => line.getBoundingClientRect().top))
   expect(desktopTops[1]).toBeGreaterThan((desktopTops[0] ?? 0) + 8)
