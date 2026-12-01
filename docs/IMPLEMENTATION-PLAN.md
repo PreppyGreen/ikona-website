@@ -470,13 +470,13 @@ Implemented on 1 December 2026. Open until visual and functional acceptance. It 
 
 `/professionals` explains the relationship, including the 10% saving that is available only after verification and approval. It does not calculate that saving. `/professionals/apply` requires the existing customer session. A guest returns through the existing sign-in. The form collects the name, the read-only account email, the business or salon name, the professional type, the business postcode, the extension methods, an optional Instagram profile or website, and the required declaration. It does not collect an evidence file.
 
-The application is the customer metafield `ikona.professional_application`, type `json`, schema version 1. Admin access is `MERCHANT_READ`, Storefront access is `NONE`, and Customer Account access is `READ`. The schema and the missing `write_customers` scope are recorded in `docs/PROFESSIONAL-APPLICATION.md`. The definition has not been created. A new submission is `pending`. A repeated submission does not create a duplicate and does not replace a review decision. An unreadable value is left unchanged.
+The application is the customer metafield `$app:ikona.professional_application`, type `json`, schema version 1. Admin access is `MERCHANT_READ`, Storefront access is `NONE`, and Customer Account access is `READ`. Shopify rejected that access on an ordinary namespace, so the definition uses the app-owned namespace. The schema is recorded in `docs/PROFESSIONAL-APPLICATION.md`. A new submission is `pending` and is written with compare-and-set, so a concurrent request cannot replace an existing application or a review decision. An unreadable value is left unchanged.
 
 The homepage layout is unchanged. Its Professional access action now links to `/professionals`. The account page changes only the existing professional-access sentence. The footer professional links open the same page. No company, contact, location, or role is created. `professionalEligibility` is unchanged.
 
-Fixture screenshots live in `docs/design/review/phase-4d/`. They are not live Shopify results. The read-only development-store check is `npm run shopify:application:plan`. No customer application was submitted.
+Fixture screenshots live in `docs/design/review/phase-4d/`. They are not live Shopify results. The definition exists on the IKONA Development store. No customer application was submitted. The read-only check is `npm run shopify:application:plan`.
 
-The four Phase 4C security launch gates remain open: Customer A to Customer B isolation, previously opened checkout URLs, professional pricing isolation, and live order ownership. No review timeframe is promised and no confirmation email is sent. The submission limit is five new applications in ten minutes for each customer on one server process.
+The four Phase 4C security launch gates remain open: Customer A to Customer B isolation, previously opened checkout URLs, professional pricing isolation, and live order ownership. No review timeframe is promised and no confirmation email is sent. The submission limit is five new applications in ten minutes for each customer on one server process. It is not shared across Lambda instances, and no distributed limiter was added.
 
 ### Phase 4E — Professional eligibility and trade pricing
 

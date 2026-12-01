@@ -3,8 +3,13 @@ import { expect, test } from '@playwright/test'
 test('the professionals page explains the application and does not show a price', async ({ page }) => {
   await page.goto('/professionals')
   await expect(page.getByRole('heading', { level: 1, name: 'Exceptional hair. Exceptional professionals.' })).toBeVisible()
-  await expect(page.getByText('A 10% saving on the IKONA collection once an application has been verified and approved.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Apply for professional access' })).toHaveAttribute('href', '/professionals/apply')
+  await expect(page.getByRole('heading', { name: 'The IKONA professional difference' })).toBeVisible()
+  await expect(page.getByText('Exclusive access to IKONA professional pricing.')).toBeVisible()
+  await expect(page.getByText('Enjoy 10% off the IKONA collection as a verified professional.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Becoming an IKONA professional' })).toBeVisible()
+  await expect(page.getByRole('main').getByText(/basket/i)).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('link', { name: 'Apply for professional access' })).toHaveAttribute('href', '/professionals/apply')
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Apply for professional access' })).toHaveAttribute('href', '/professionals')
   await expect(page.getByRole('link', { name: 'Continue shopping' })).toHaveAttribute('href', '/shop')
   await expect(page.getByText('£')).toHaveCount(0)
   for (const width of [1440, 768, 390, 320]) {
@@ -58,7 +63,10 @@ test('the fixture screens show the form, the validation, the confirmation, and a
 
 test('the application form validates with the keyboard and does not submit a fixture', async ({ page }) => {
   await page.goto('/professionals/review?view=form')
-  await page.waitForFunction(() => document.querySelector('#__nuxt')?.__vue_app__)
+  await page.waitForFunction(() => {
+    const form = document.querySelector('form')
+    return Boolean(document.querySelector('#__nuxt')?.__vue_app__ && form && '__vueParentComponent' in form)
+  })
   await expect(page.getByText('Test fixture. This is not a live application.')).toBeVisible()
   await page.getByRole('textbox', { name: 'First name' }).fill('')
   await page.getByRole('textbox', { name: 'Last name' }).fill('')

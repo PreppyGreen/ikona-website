@@ -1,4 +1,5 @@
 import { adminGraphql } from '../shared/shopify/admin-token.ts'
+import { storefrontRequest } from '../shared/shopify/clients.ts'
 import { normaliseStoreDomain } from '../shared/shopify/config.ts'
 import { ShopifyRequestError } from '../shared/shopify/errors.ts'
 import { assertDevelopmentStore } from '../shared/shopify/professional-provision.ts'
@@ -27,7 +28,8 @@ catch (error) {
 
 const clientId = process.env.NUXT_SHOPIFY_ADMIN_CLIENT_ID?.trim() ?? ''
 const clientSecret = process.env.NUXT_SHOPIFY_ADMIN_CLIENT_SECRET?.trim() ?? ''
-secrets.push(clientId, clientSecret)
+const storefrontToken = process.env.NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim() ?? ''
+secrets.push(clientId, clientSecret, storefrontToken)
 if (clientId === '' || clientSecret === '') {
   fail('Admin API client credentials are not available. No Shopify changes were made.')
 }
@@ -36,7 +38,7 @@ const query = `
   query ProfessionalApplicationPlan {
     currentAppInstallation { accessScopes { handle } }
     metafieldDefinitions(first: 50, ownerType: CUSTOMER, namespace: "${PROFESSIONAL_APPLICATION_NAMESPACE}") {
-      nodes { namespace key }
+      nodes { namespace key type { name } access { admin storefront customerAccount } }
     }
   }
 `
@@ -44,7 +46,7 @@ const query = `
 try {
   const result = await adminGraphql<{
     currentAppInstallation?: { accessScopes?: { handle?: string }[] }
-    metafieldDefinitions?: { nodes?: { namespace?: string, key?: string }[] }
+    metafieldDefinitions?: { nodes?: { namespace?: string, key?: string, type?: { name?: string }, access?: { admin?: string, storefront?: string, customerAccount?: string } }[] }
   }>({
     storeDomain: domain,
     clientId,
@@ -52,18 +54,43 @@ try {
     query,
   })
   const scopes = (result.data.currentAppInstallation?.accessScopes ?? []).map(scope => scope.handle).filter((handle): handle is string => typeof handle === 'string').sort()
-  const defined = (result.data.metafieldDefinitions?.nodes ?? []).some(node => node.namespace === PROFESSIONAL_APPLICATION_NAMESPACE && node.key === PROFESSIONAL_APPLICATION_KEY)
+  let storefront: 'hidden' | 'empty' | 'denied' | 'blocked' | 'exposed' | 'not-checked' = 'not-checked'
+  let storefrontCodes: string[] = []
+  if (storefrontToken !== '') {
+    try {
+      const probe = await storefrontRequest<{ customer?: { metafield?: { value?: string | null } | null } | null }>({
+        storeDomain: domain,
+        token: storefrontToken,
+        query: `query { customer(customerAccessToken: "not-a-token") { metafield(namespace: "${PROFESSIONAL_APPLICATION_NAMESPACE}", key: "${PROFESSIONAL_APPLICATION_KEY}") { value } } }`,
+        extraSecrets: secrets,
+      })
+      storefront = probe.data.customer?.metafield?.value ? 'exposed' : 'empty'
+    }
+    catch (error) {
+      storefrontCodes = error instanceof ShopifyRequestError ? error.codes : []
+      storefront = storefrontCodes.includes('ACCESS_DENIED')
+        ? 'denied'
+        : error instanceof ShopifyRequestError && /metafield|undefinedField|undefined field|Cannot query field/i.test(error.message)
+          ? 'hidden'
+          : 'blocked'
+    }
+  }
+  const defined = (result.data.metafieldDefinitions?.nodes ?? []).find(node => node.key === PROFESSIONAL_APPLICATION_KEY)
   process.stdout.write(`${JSON.stringify({
     store: domain,
     changed: false,
     scopes,
     writeCustomers: scopes.includes('write_customers'),
+    storefront,
+    storefrontCodes,
     definition: {
       namespace: PROFESSIONAL_APPLICATION_NAMESPACE,
       key: PROFESSIONAL_APPLICATION_KEY,
       type: PROFESSIONAL_APPLICATION_TYPE,
       access: PROFESSIONAL_APPLICATION_ACCESS,
-      exists: defined,
+      exists: Boolean(defined),
+      storedType: defined?.type?.name ?? null,
+      storedAccess: defined?.access ?? null,
     },
   }, null, 2)}\n`)
 }

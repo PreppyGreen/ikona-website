@@ -4,11 +4,11 @@ Phase 4D is implemented and remains open until visual and functional acceptance.
 
 ## Metafield
 
-The application is one JSON metafield on the Shopify customer. An absent metafield means the customer has not applied.
+The application is one JSON metafield on the Shopify customer. An absent metafield means the customer has not applied. The namespace is `$app:ikona` because Shopify only allows merchant-read access on an app-owned namespace. An ordinary `ikona` namespace was rejected.
 
 | Field | Value |
 | --- | --- |
-| Namespace | `ikona` |
+| Namespace | `$app:ikona` |
 | Key | `professional_application` |
 | Type | `json` |
 | Schema version | `1` |
@@ -38,9 +38,9 @@ A new submission is always `pending`. That status is assigned by the server. The
 | Storefront | `NONE` |
 | Customer Account | `READ` |
 
-Staff can read the value in Shopify admin. The Storefront API cannot read it. The customer can read it and cannot write it, so a customer token cannot change the status or eligibility.
+Staff can read the value in Shopify admin. The stored Storefront access is `NONE`. A Storefront query for the field was refused with `ACCESS_DENIED`, and it returned no application value. The customer account can read it and cannot write it, so a customer token cannot change the status or eligibility.
 
-Creating the definition and writing the value need the Admin `write_customers` scope. A read-only check of the IKONA Development store on 1 December 2026 found that scope absent and found no `ikona.professional_application` definition. The check changed nothing. `npm run shopify:application:plan` remains read-only.
+Creating the definition and writing a value need the Admin `write_customers` scope. On 1 December 2026 that scope was present on the IKONA Development store. The definition was created there with the access below. No customer application value was written. `npm run shopify:application:plan` remains read-only.
 
 No company, company contact, ordering location, or role is created. `professionalEligibility` is unchanged. No confirmation email is sent, and no review timeframe is promised.
 
@@ -48,4 +48,8 @@ No company, company contact, ordering location, or role is created. `professiona
 
 `/professionals` is public. `/professionals/apply` and `/api/account/professional-application` require the existing customer session and are `private, no-store`. A guest is sent to the existing sign-in and returned to `/professionals/apply`. `/professionals/review` is a development fixture. It is not available in production and it is not linked from the site.
 
-The submission checks the site origin, validates the body on the server, and limits new submissions to five in ten minutes for each customer on that server process. Separate Lambda instances do not share that limit. Application values are not written to logs, analytics, or a shared cache. A failed read or write returns unavailable and does not show a decision.
+The submission checks the site origin, validates the body on the server, and limits new submissions to five in ten minutes for each customer. That limiter lives in the memory of one server process. It is not shared across Lambda instances, and this phase does not add a distributed store for it. Application values are not written to logs, analytics, or a shared cache. A failed read or write returns unavailable and does not show a decision.
+
+A new application is written with Shopify compare-and-set. `compareDigest` is `null`, so the write succeeds only when that metafield is still absent. If another request creates it first, the mutation does not replace the stored application or its review decision.
+
+`/professionals/review` is rendered only when `import.meta.dev` is true. The production build returns 404 for it. The fixture uses an example address and does not read a live customer.

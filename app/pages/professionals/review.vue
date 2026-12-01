@@ -51,13 +51,14 @@ const validationErrors = {
         <h1 class="ikona-h1 text-espresso">{{ applicationReceived.title }}</h1>
         <p class="ikona-body mt-4 text-espresso">{{ applicationReceived.body }}</p>
         <p class="ikona-body mt-4 text-espresso">{{ applicationReceived.next }}</p>
-        <div class="mt-8">
+        <div class="mt-8 flex flex-col items-start gap-4">
+          <IkonaTextLink href="/professionals/apply">{{ applicationReceived.viewAction }}</IkonaTextLink>
           <IkonaTextLink href="/shop">Continue shopping</IkonaTextLink>
         </div>
       </div>
-      <div v-else class="mt-6 max-w-[40rem]" :data-application-fixture="view === 'invalid' ? 'invalid' : 'form'">
+      <div v-else class="mt-6 max-w-[52rem]" :data-application-fixture="view === 'invalid' ? 'invalid' : 'form'">
         <h1 class="ikona-h1 text-espresso">Apply for professional access</h1>
-        <p class="ikona-body mt-4 text-ink-soft">Tell us about your work. Submitting an application does not change your prices or your basket.</p>
+        <p class="ikona-body mt-4 text-ink-soft">Tell us about your work. Submitting an application does not change the prices you see.</p>
         <ProfessionalApplicationForm
           :first-name="view === 'invalid' ? '' : 'Alexandra'"
           :last-name="view === 'invalid' ? '' : 'Montague'"

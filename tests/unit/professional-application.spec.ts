@@ -9,6 +9,7 @@ import {
   pendingApplicationRecord,
   PROFESSIONAL_APPLICATION_ACCESS,
   readProfessionalApplicationInput,
+  EXTENSION_METHODS,
   SET_PROFESSIONAL_APPLICATION,
   type ProfessionalApplicant,
 } from '../../shared/shopify/professional-application'
@@ -80,8 +81,10 @@ describe('professional application', () => {
     expect(JSON.stringify(decision.record)).not.toContain('intruder')
     const input = applicationMetafieldInput(applicant.id, decision.record)
     expect(input.ownerId).toBe(applicant.id)
-    expect(input.namespace).toBe('ikona')
+    expect(input.namespace).toBe('$app:ikona')
     expect(input.key).toBe('professional_application')
+    expect(input.compareDigest).toBeNull()
+    expect(EXTENSION_METHODS.map(method => method.label)).toEqual(['Wefts', 'Nano rings', 'Tape-ins'])
   })
 
   it('does not replace a review decision or a malformed application', () => {
@@ -125,6 +128,13 @@ describe('professional application', () => {
     expect(applicationRequestIsSameOrigin('https://localhost:3000', 'http://127.0.0.1:3001', 'https://localhost:3000', null)).toBe(true)
     expect(applicationRequestIsSameOrigin('https://localhost:3000', 'http://127.0.0.1:3001', 'http://127.0.0.1:3001', null)).toBe(true)
     expect(applicationRequestIsSameOrigin('https://localhost:3000', null, null, 'https://localhost:3000/professionals/apply')).toBe(true)
+  })
+
+  it('keeps the review fixture out of production and away from live customers', () => {
+    const fixture = readFileSync('app/pages/professionals/review.vue', 'utf8')
+    expect(fixture).toContain('if (!import.meta.dev)')
+    expect(fixture).toContain('example.com')
+    expect(fixture).not.toContain('ikonahair.com')
   })
 
   it('does not grant eligibility or change a basket from the application service', () => {

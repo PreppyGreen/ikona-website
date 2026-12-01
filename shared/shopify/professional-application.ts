@@ -1,5 +1,6 @@
 /** Customer-owned application. Absent means the customer has not applied. */
-export const PROFESSIONAL_APPLICATION_NAMESPACE = 'ikona'
+/** App-owned namespace. Merchant-read access is rejected on an ordinary namespace. */
+export const PROFESSIONAL_APPLICATION_NAMESPACE = '$app:ikona'
 export const PROFESSIONAL_APPLICATION_KEY = 'professional_application'
 export const PROFESSIONAL_APPLICATION_TYPE = 'json'
 export const PROFESSIONAL_APPLICATION_SCHEMA_VERSION = 1
@@ -7,7 +8,7 @@ export const PROFESSIONAL_APPLICATION_SCHEMA_VERSION = 1
 /**
  * Admin staff can read the value. The Storefront API cannot.
  * The customer account can read it and cannot write it, so a shopper cannot set a status.
- * Creating and writing the value needs the Admin `write_customers` scope. This app does not have that scope yet.
+ * Creating and writing the value needs the Admin `write_customers` scope.
  */
 export const PROFESSIONAL_APPLICATION_ACCESS = {
   admin: 'MERCHANT_READ',
@@ -28,9 +29,9 @@ export const PROFESSIONAL_TYPES = [
 ] as const
 
 export const EXTENSION_METHODS = [
-  { value: 'genius-wefts', label: 'Genius Wefts' },
-  { value: 'nano-extensions', label: 'Nanos' },
-  { value: 'invisi-tapes', label: 'Invisi Tapes' },
+  { value: 'genius-wefts', label: 'Wefts' },
+  { value: 'nano-extensions', label: 'Nano rings' },
+  { value: 'invisi-tapes', label: 'Tape-ins' },
 ] as const
 
 export type ProfessionalType = typeof PROFESSIONAL_TYPES[number]['value']
@@ -338,13 +339,14 @@ export function pendingApplicationRecord(applicant: ProfessionalApplicant, input
   }
 }
 
-export function applicationMetafieldInput(customerId: string, record: StoredProfessionalApplication): { ownerId: string, namespace: string, key: string, type: string, value: string } {
+export function applicationMetafieldInput(customerId: string, record: StoredProfessionalApplication): { ownerId: string, namespace: string, key: string, type: string, value: string, compareDigest: null } {
   return {
     ownerId: customerId,
     namespace: PROFESSIONAL_APPLICATION_NAMESPACE,
     key: PROFESSIONAL_APPLICATION_KEY,
     type: PROFESSIONAL_APPLICATION_TYPE,
     value: JSON.stringify(record),
+    compareDigest: null,
   }
 }
 

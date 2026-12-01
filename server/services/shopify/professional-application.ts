@@ -173,13 +173,19 @@ export async function submitProfessionalApplication(input: AccountRequest & {
     return { status: 409, body: { status: decision.status }, cookies: signedIn.result.cookies }
   }
   try {
-    const written = await queryAdmin<{ metafieldsSet?: { userErrors?: { message?: string }[] } }>(
+    const written = await queryAdmin<{ metafieldsSet?: { userErrors?: { code?: string }[] } }>(
       input.env,
       SET_PROFESSIONAL_APPLICATION,
       { metafields: [applicationMetafieldInput(signedIn.applicant.id, decision.record)] },
       input.fetchImpl,
     )
-    if (!written.data.metafieldsSet || (written.data.metafieldsSet.userErrors ?? []).length > 0) {
+    const writeErrors = written.data.metafieldsSet?.userErrors ?? []
+    if (!written.data.metafieldsSet || writeErrors.length > 0) {
+      const current = await storedApplication(input, signedIn.applicant.id)
+      const stored = typeof current === 'string' ? parseStoredProfessionalApplication(current) : null
+      if (stored) {
+        return { status: 409, body: { status: stored.status }, cookies: signedIn.result.cookies }
+      }
       return unavailable(signedIn.result.cookies)
     }
   }
