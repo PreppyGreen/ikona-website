@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PublicOrder } from '#shared/shopify/account-view'
+import { displayAmount } from '#shared/shopify/account-view'
 
 const route = useRoute()
 const id = computed(() => typeof route.params.id === 'string' ? route.params.id : '')
@@ -27,7 +28,7 @@ useSeoMeta({ title: () => order.value?.name || 'Order', robots: 'noindex, nofoll
         <section class="ikona-account-panel">
           <p class="ikona-small text-ink-soft">{{ order.date }}</p>
           <p class="ikona-body mt-2">{{ order.status }}</p>
-          <p class="ikona-price mt-4 text-espresso">{{ order.total }} {{ order.currencyCode }}</p>
+          <p class="ikona-price mt-4 text-espresso">{{ displayAmount(order.total, order.currencyCode) }}</p>
         </section>
         <section class="ikona-account-panel" aria-labelledby="purchased-products">
           <h2 id="purchased-products" class="ikona-h3 text-espresso">Purchased products</h2>
@@ -37,7 +38,7 @@ useSeoMeta({ title: () => order.value?.name || 'Order', robots: 'noindex, nofoll
               <p v-if="line.shade" class="ikona-small mt-1 text-ink-soft">Shade {{ line.shade }}</p>
               <p v-if="line.length" class="ikona-small mt-1 text-ink-soft">Length {{ line.length }}</p>
               <p class="ikona-small mt-1 text-ink-soft">Quantity {{ line.quantity }}</p>
-              <p v-if="line.total" class="ikona-price mt-2 text-espresso">{{ line.total }} {{ line.currencyCode }}</p>
+              <p v-if="line.total" class="ikona-price mt-2 text-espresso">{{ displayAmount(line.total, line.currencyCode) }}</p>
             </li>
           </ul>
           <p v-if="order.lines.length === 0" class="ikona-body mt-6 text-ink-soft">No products are listed for this order.</p>
@@ -49,7 +50,7 @@ useSeoMeta({ title: () => order.value?.name || 'Order', robots: 'noindex, nofoll
           <p v-if="order.delivery.length === 0" class="ikona-body mt-4 text-ink-soft">No delivery address is available.</p>
         </section>
         <section class="ikona-account-panel" aria-labelledby="order-fulfilment">
-          <h2 id="order-fulfilment" class="ikona-h3 text-espresso">Fulfilment</h2>
+          <h2 id="order-fulfilment" class="ikona-h3 text-espresso">Delivery updates</h2>
           <div v-for="(item, index) in order.fulfilment" :key="`${item.status}-${index}`" class="mt-4">
             <p class="ikona-body">{{ item.status }}</p>
             <p v-if="item.detail" class="ikona-small mt-1 text-ink-soft">{{ item.detail }}</p>
@@ -66,19 +67,19 @@ useSeoMeta({ title: () => order.value?.name || 'Order', robots: 'noindex, nofoll
           <dl class="ikona-account-details">
             <div v-if="order.subtotal">
               <dt>Subtotal</dt>
-              <dd>{{ order.subtotal }} {{ order.currencyCode }}</dd>
+              <dd>{{ displayAmount(order.subtotal, order.currencyCode) }}</dd>
             </div>
             <div v-if="order.shipping">
               <dt>Delivery</dt>
-              <dd>{{ order.shipping }} {{ order.currencyCode }}</dd>
+              <dd>{{ displayAmount(order.shipping, order.currencyCode) }}</dd>
             </div>
             <div v-if="order.tax">
               <dt>Tax</dt>
-              <dd>{{ order.tax }} {{ order.currencyCode }}</dd>
+              <dd>{{ displayAmount(order.tax, order.currencyCode) }}</dd>
             </div>
             <div>
               <dt>Total</dt>
-              <dd>{{ order.total }} {{ order.currencyCode }}</dd>
+              <dd>{{ displayAmount(order.total, order.currencyCode) }}</dd>
             </div>
           </dl>
         </section>

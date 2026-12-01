@@ -13,8 +13,8 @@ const route = useRoute()
 const view = computed(() => typeof route.query.view === 'string' ? route.query.view : 'orders')
 
 const orders: PublicOrderSummary[] = [
-  { id: '1001', name: '#1001', date: '1 Dec 2026', status: 'Paid · Not yet fulfilled', total: '£375.00', currencyCode: 'GBP' },
-  { id: '1000', name: '#1000', date: '12 Nov 2026', status: 'Paid · Fulfilled', total: '£750.00', currencyCode: 'GBP' },
+  { id: '1001', name: 'Order #1001', date: '1 Dec 2026', status: 'Preparing your order', total: '£375.00', currencyCode: 'GBP' },
+  { id: '1000', name: 'Order #1000', date: '12 Nov 2026', status: 'Dispatched', total: '£750.00', currencyCode: 'GBP' },
 ]
 
 const longName = 'Alexandra-Montague Worthington'
@@ -93,11 +93,10 @@ const dialog = computed(() => view.value === 'dialog' || view.value === 'default
     </div>
     <IkonaDialog :open="dialog" title="Remove this address?" @close="navigateTo('/account/review?view=addresses')">
       <p v-if="view === 'default-dialog'">This is the default delivery address. Add another address and set it as the default before removing this one.</p>
-      <template v-else>
-        <p>2 Test Lane will be removed from this account.</p>
-        <div class="ikona-account-actions mt-6">
-          <span class="ikona-button ikona-button-burgundy">Remove address</span>
-        </div>
+      <p v-else>2 Test Lane will be removed from this account.</p>
+      <template v-if="view !== 'default-dialog'" #actions>
+        <span class="ikona-button ikona-button-outline">Cancel</span>
+        <span class="ikona-button ikona-button-burgundy">Remove address</span>
       </template>
     </IkonaDialog>
   </AccountShell>

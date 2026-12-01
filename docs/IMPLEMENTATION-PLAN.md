@@ -1,6 +1,6 @@
 # Implementation plan
 
-Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is implemented and awaiting visual approval. Do not start 4C, 4D, 4E, or 4F without a separate approval. The account screenshots are not a frozen baseline.
+Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is complete. The account screenshots in `docs/design/review/phase-4b/` are the frozen visual baseline. Do not change that account layout, colour, or typography without a new approval. Do not start 4C, 4D, 4E, or 4F without a separate approval.
 
 ## Phase 1
 
@@ -22,7 +22,7 @@ Development-store professional pricing was also exercised on 29 November 2026: c
 
 ## Phase 2
 
-Phase 2A is the design system. Phase 2B is complete. It freezes the homepage and the shared header and footer. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references for 320, 390, 768 and 1440 pixels. They stay in place. A later visual change needs a new approval before those files are replaced. The official commercial photography, verified shade names, legal pages, and newsletter integration are still outstanding. Journal routes stay unpublished. The customer account is implemented in Phase 4B and is awaiting visual approval. The basket route is private. Shop and collection routes are published in Phase 3A and are frozen. Product routes are Phase 3B.
+Phase 2A is the design system. Phase 2B is complete. It freezes the homepage and the shared header and footer. The approved screenshots in `docs/design/review/phase-2c/` are the visual regression references for 320, 390, 768 and 1440 pixels. They stay in place. A later visual change needs a new approval before those files are replaced. The official commercial photography, verified shade names, legal pages, and newsletter integration are still outstanding. Journal routes stay unpublished. The customer account is complete in Phase 4B and its screenshots are frozen. The basket route is private. Shop and collection routes are published in Phase 3A and are frozen. Product routes are Phase 3B.
 
 Phase 2B does not launch the site. It does not deploy, change AWS, or change Shopify.
 
@@ -34,11 +34,11 @@ Technical acceptance, 30 November 2026:
 - Header utility icons are 30 pixels inside 44 pixel buttons. Primary actions and the focused skip link meet 44 pixels. Desktop navigation labels are 44 pixels high. The shortest label, Shop, is narrower than 44 pixels and remains as approved.
 - Hover is limited to a fine pointer: navigation underline, champagne button lightening, collection image scale, and footer social fill.
 - Every homepage image has width and height. The hero uses `picture` and `fetchpriority="high"`. Shade images are WebP with `srcset` and `sizes`. Later images are lazy. Display ratios are reserved, so the layout does not wait on the file.
-- On 30 November 2026, public HTML did not link to `/shop`, `/journal`, `/account`, or `/basket`. Phase 3A later added links to `/shop` and the published collection routes. Phase 3C publishes `/basket` as a private page. Journal stays unpublished. Phase 4B publishes the customer account, and that visual baseline is not frozen.
+- On 30 November 2026, public HTML did not link to `/shop`, `/journal`, `/account`, or `/basket`. Phase 3A later added links to `/shop` and the published collection routes. Phase 3C publishes `/basket` as a private page. Journal stays unpublished. Phase 4B publishes the customer account, and `docs/design/review/phase-4b/` is its frozen visual baseline.
 
 ## Phase 3
 
-Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is implemented and awaiting visual approval. Do not start 4C, 4D, 4E, or 4F without a separate approval. The account screenshots are not a frozen baseline. Do not deploy, change AWS, or change production Shopify.
+Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is complete and frozen. Do not change that account layout without a new approval. Do not start 4C, 4D, 4E, or 4F without a separate approval. Do not deploy, change AWS, or change production Shopify.
 
 The homepage visual design stays frozen. Shop and collection links may be added to the existing header and homepage cards once those routes exist. Layout, photography, colour, and typography on the homepage stay as approved.
 
@@ -236,7 +236,7 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is implemented and awaiting visual approval. Phase 4C is Shopify checkout branding and follows that visual approval. Phase 4D is professional applications. Phase 4E is professional eligibility and trade pricing. Phase 4F is the account and professional journey acceptance. None of 4C–4F has started. Do not start 4C, 4D, 4E, or 4F without a separate approval.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is Shopify checkout branding. It follows completion of Phase 4B and has not started. Phase 4D is professional applications. Phase 4E is professional eligibility and trade pricing. Phase 4F is the account and professional journey acceptance. None of 4C–4F has started. Do not start 4C, 4D, 4E, or 4F without a separate approval.
 
 Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
@@ -244,7 +244,7 @@ The development store stays `ikona-development.myshopify.com`. Password protecti
 
 ### Phase 4A — Customer authentication and session integration
 
-Closed on 1 December 2026. The header screenshots in `docs/design/review/phase-4a/` are visually approved. The live development-store browser acceptance, including the identity-removal check, is recorded below and in `docs/design/review/phase-4a-acceptance/`. Those files do not replace the retail baselines. Phase 4B is implemented and awaiting visual approval.
+Closed on 1 December 2026. The header screenshots in `docs/design/review/phase-4a/` are visually approved. The live development-store browser acceptance, including the identity-removal check, is recorded below and in `docs/design/review/phase-4a-acceptance/`. Those files do not replace the retail baselines. Phase 4B is complete.
 
 This milestone connects the existing Customer Account session to the retail storefront and the retail basket. It does not add a second sign-in flow. The OAuth flow in `server/services/shopify/customer-account.ts` and `shared/shopify/oauth.ts` still covers discovery, PKCE, state, the issuer check, the ID token, encrypted HttpOnly cookies, access-token refresh, and logout. The browser session on 29 November 2026 remains the authentication evidence. `npm run validate:shopify` still does not perform that browser session, so its `customer-login` check remains `not-run`.
 
@@ -308,7 +308,7 @@ Lint, type checking, 139 unit tests, 12 Playwright tests, and the production bui
 
 ### Phase 4B — Customer account experience, orders and addresses
 
-Implemented on 1 December 2026. Visual approval is outstanding, so this milestone is not closed and `docs/design/review/phase-4b/` is not a frozen baseline.
+Closed on 1 December 2026. The screenshots in `docs/design/review/phase-4b/` are the frozen visual baseline. They do not replace the retail baselines. Do not change that account layout, colour, or typography without a new approval.
 
 Phase 4A is closed and is the dependency. The signed-in header icon now opens `/account` and is named “My account”. The anonymous icon starts sign-in and is named “Sign in”. The account area uses the existing Customer Account API and the existing encrypted session. Shopify remains the source for the profile, orders, and addresses. Nothing from those responses is copied into DynamoDB or another store. The development store stays the only target. Password protection stays on. No production Shopify change, AWS deployment, DNS change, catalogue change, inventory change, or payment is included.
 
@@ -373,7 +373,7 @@ Loading uses `IkonaSkeleton` with `aria-busy` and a text alternative. A failed C
 
 Screenshots are taken at 320, 390, 768, and 1440 pixels and saved under `docs/design/review/phase-4b/`. The set covers the dashboard, order history, address management, both empty states, the signed-in header, the anonymous header, and the mobile menu. An order-detail screenshot is taken only from a real Shopify order. The retail test customer has none, and this proposal does not create one. Until a real order exists, the detail screen is covered by a mocked Customer Account test and the missing live screenshot is recorded. A mocked response is not saved as visual evidence.
 
-Explicit visual approval is required before Phase 4B is closed. The screenshots do not replace the retail baselines.
+The visual set was approved on 1 December 2026, subject to the closure refinements below. The screenshots do not replace the retail baselines.
 
 #### Live development-store result, 1 December 2026
 
@@ -389,7 +389,7 @@ The retail customer `hello@ikonahair.com` was used. No order was created, no pay
 
 #### Refinement, 1 December 2026
 
-The account area was refined after the functional acceptance above. Visual approval is still outstanding, and `docs/design/review/phase-4b/` is still not a frozen baseline. The approved desktop header, mobile header, and signed-in and anonymous menus were not redesigned.
+The account area was refined after the functional acceptance above. That refinement was approved subject to the closure changes below. The approved desktop header, mobile header, and signed-in and anonymous menus were not redesigned.
 
 The dashboard heading is now “My account”, with “Welcome back.” when no first name is stored. Empty personal details say “Not provided”. The empty order state no longer mentions a zero count. Address cards use a responsive grid. A rejected telephone number is kept on the form, and a created address is removed again if the telephone is rejected. The last default address explains why it cannot be removed.
 
@@ -402,6 +402,28 @@ Outstanding limitations:
 - The last default address still cannot be deleted. The development store still has 3 Test Lane, London, SW1A 2AA, United Kingdom, with no telephone. The address name is still Test Customer.
 - The earlier telephone `07700 900123` was rejected and was not stored. A valid UK number is normalised and sent. An invalid number is no longer dropped from a saved address.
 - Development-store password protection, the missing Storefront cart-customer read, and the unpublished customer-care route remain as previously recorded.
+
+#### Closure, 1 December 2026
+
+The visual review of commit `7241e6e` approved the account on desktop, tablet and mobile, subject to the refinements in this section. Those refinements are part of the frozen baseline.
+
+- An order reference reads `Order #1001`. A GBP amount reads `£375.00` without a currency suffix. Another currency keeps its code after the amount.
+- A paid order that Shopify has not fulfilled, and that has no shipment evidence, reads “Preparing your order”. “Dispatched” and “Delivered” appear only when the order or a shipment supports them. Payment, cancellation, refund, and partial fulfilment stay as Shopify reports them. Each populated row includes “View order”. The row is one keyboard-accessible link at every supported width.
+- Removing an address that is not the default offers Cancel beside Remove address where the row has room. The default address keeps its explanation and Close. Focus, Escape, and the existing mutation checks stay in place.
+- From 64rem, Sign out sits beneath the account navigation, with a divider and 40 pixels of separation. It does not follow the height of the main content. Below 64rem it stays under the account content.
+- A full-page screenshot can repeat the sticky header. The rendered page has one header. Account headings keep a 120 pixel scroll margin, which clears the measured 108 pixel header. Entering and leaving personal-details edit mode was not repeated in a signed-in session because that development session had ended. The approved header was not changed.
+- `/account/review` returns 404 in production, including when the development account flag is set. Fixture screenshots are not live Shopify orders or addresses.
+
+These launch checks remain outstanding. Fixture and mocked tests do not satisfy them:
+
+- Live populated order history and a live order detail.
+- Order ownership and cross-customer isolation against real order data.
+- An end-to-end test purchase.
+- A customer-care route for changes to the read-only email and telephone.
+- Cleanup of the development test address at 3 Test Lane, London, SW1A 2AA. The address name is still Test Customer.
+- The existing development-store and infrastructure limitations, including password protection, the missing Storefront cart-customer read, and the store’s inability to accept a payment.
+
+No order was created and no payment was submitted for this closure. Phase 4C has not started.
 
 #### Exclusions
 
@@ -418,11 +440,11 @@ Checkout branding stays in Phase 4C. Professional applications stay in Phase 4D.
 - Public catalogue HTML stays retail. Account responses stay `private, no-store` and contain no access token.
 - The header keeps its approved layout. The icon and mobile menu use My account or Sign in as specified.
 - Lint, type checking, unit tests, Playwright, and the production build pass.
-- The visual set is approved before the milestone is closed.
+- The visual set is approved and the milestone is closed.
 
 ### Phase 4C — Shopify checkout branding and visual acceptance
 
-Not started. Requires a separate approval after Phase 4B is complete and its screenshots have been visually approved. Do not start it before that approval.
+Not started. Phase 4B is complete. This milestone still requires a separate approval. Do not start it before that approval.
 
 Align the Shopify-hosted checkout with the approved IKONA identity. Shopify keeps the checkout, payment processing, and commerce security. Use Shopify’s supported branding configuration only. Use the existing design system: the official IKONA Hair logo, burgundy `#400D18`, champagne `#E3C99B`, ivory `#FAF7F2`, stone `#EBE1D5`, border `#D9CFC3`, primary text `#241D1C`, muted text `#726762`, and the storefront typography or the closest type Shopify supports.
 

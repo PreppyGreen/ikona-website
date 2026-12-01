@@ -230,14 +230,11 @@ const removingAddress = computed(() => addresses.value.find(address => address.i
       </div>
     </AccountState>
     <IkonaDialog :open="removingAddress !== null" title="Remove this address?" @close="removing = null">
-      <template v-if="removingAddress?.default">
-        <p>This is the default delivery address. Add another address and set it as the default before removing this one.</p>
-      </template>
-      <template v-else-if="removingAddress">
-        <p>{{ removingAddress.lines[0] }} will be removed from this account.</p>
-        <div class="ikona-account-actions mt-6">
-          <IkonaButton :loading="busy" :disabled="busy" @click="remove">Remove address</IkonaButton>
-        </div>
+      <p v-if="removingAddress?.default">This is the default delivery address. Add another address and set it as the default before removing this one.</p>
+      <p v-else-if="removingAddress">{{ removingAddress.lines[0] }} will be removed from this account.</p>
+      <template v-if="removingAddress && !removingAddress.default" #actions>
+        <IkonaButton variant="outline" @click="removing = null">Cancel</IkonaButton>
+        <IkonaButton :loading="busy" :disabled="busy" @click="remove">Remove address</IkonaButton>
       </template>
     </IkonaDialog>
   </AccountShell>

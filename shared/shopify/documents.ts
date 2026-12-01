@@ -372,6 +372,7 @@ const ACCOUNT_ORDER_SUMMARY = `
   financialStatus
   fulfillmentStatus
   totalPrice { amount currencyCode }
+  fulfillments(first: 5) { nodes { status latestShipmentStatus } }
 `
 
 export const CUSTOMER_ACCOUNT = `

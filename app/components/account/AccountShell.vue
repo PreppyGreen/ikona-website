@@ -15,19 +15,24 @@ const links = [
         <header class="ikona-account-heading">
           <slot name="heading" />
         </header>
-        <nav class="ikona-account-nav" aria-label="Account">
-          <a
-            v-for="link in links"
-            :key="link.href"
-            :href="link.href"
-            class="ikona-account-link"
-            :aria-current="link.current() ? 'page' : undefined"
-          >{{ link.label }}</a>
-        </nav>
+        <div class="ikona-account-side">
+          <nav class="ikona-account-nav" aria-label="Account">
+            <a
+              v-for="link in links"
+              :key="link.href"
+              :href="link.href"
+              class="ikona-account-link"
+              :aria-current="link.current() ? 'page' : undefined"
+            >{{ link.label }}</a>
+          </nav>
+          <div class="ikona-account-sign-out is-desktop">
+            <IkonaButton variant="text" href="/account/logout">Sign out</IkonaButton>
+          </div>
+        </div>
         <div class="ikona-account-main">
           <slot />
         </div>
-        <div class="ikona-account-sign-out">
+        <div class="ikona-account-sign-out is-mobile">
           <IkonaButton variant="text" href="/account/logout">Sign out</IkonaButton>
         </div>
       </div>

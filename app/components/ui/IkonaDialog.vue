@@ -54,10 +54,12 @@ function closeDialog() {
     <div class="ikona-body mt-4 text-espresso">
       <slot />
     </div>
-    <div class="mt-6">
-      <button type="button" class="ikona-button ikona-button-outline" @click="closeDialog">
-        Close
-      </button>
+    <div class="ikona-dialog-actions mt-6">
+      <slot name="actions">
+        <button type="button" class="ikona-button ikona-button-outline" @click="closeDialog">
+          Close
+        </button>
+      </slot>
     </div>
   </dialog>
 </template>

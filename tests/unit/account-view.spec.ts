@@ -4,6 +4,8 @@ import {
   addressGid,
   addressVariables,
   jsonHasSecret,
+  displayAmount,
+  orderStatus,
   publicMutationMessage,
   readAccount,
   readAddressInput,
@@ -129,8 +131,8 @@ describe('customer account view', () => {
     const order = readOrder(data, '1001')
     expect(order).toMatchObject({
       id: '1001',
-      name: '#1001',
-      status: 'Paid · Not yet fulfilled',
+      name: 'Order #1001',
+      status: 'Paid · Dispatched',
       total: '£375.00',
       currencyCode: 'GBP',
       lines: [{ title: 'IKONA Genius Weft', shade: 'Espresso', length: '20"', quantity: 1, total: '£375.00' }],
@@ -140,6 +142,19 @@ describe('customer account view', () => {
     expect(readOrder(data, '1002')).toBeNull()
     expect(jsonHasSecret(order)).toBe(false)
     expect(JSON.stringify(order)).not.toContain('gid://')
+  })
+
+  it('uses customer order language and keeps other currencies identified', () => {
+    expect(orderStatus('PAID', 'UNFULFILLED')).toBe('Preparing your order')
+    expect(orderStatus('PAID', 'FULFILLED')).toBe('Paid')
+    expect(orderStatus('PAID', 'FULFILLED', [{ fulfillment: 'SUCCESS', shipment: 'DELIVERED' }])).toBe('Paid · Delivered')
+    expect(orderStatus('PAID', 'FULFILLED', [{ fulfillment: 'SUCCESS', shipment: 'IN_TRANSIT' }])).toBe('Paid · Dispatched')
+    expect(orderStatus('PAID', 'PARTIALLY_FULFILLED')).toBe('Paid · Partially fulfilled')
+    expect(orderStatus('REFUNDED', 'UNFULFILLED')).toBe('Refunded')
+    expect(orderStatus('PARTIALLY_REFUNDED', 'FULFILLED', [{ fulfillment: 'SUCCESS', shipment: null }])).toBe('Partially refunded · Dispatched')
+    expect(orderStatus('VOIDED', null)).toBe('Voided')
+    expect(displayAmount('£375.00', 'GBP')).toBe('£375.00')
+    expect(displayAmount('10.00', 'USD')).toBe('10.00 USD')
   })
 
   it('normalises domestic and international UK telephone numbers', () => {
@@ -208,6 +223,14 @@ describe('customer account view', () => {
     expect(nav).toContain('aria-current')
     expect(nav).not.toContain('Sign out')
     expect(shell).toContain('ikona-account-sign-out')
+    expect(shell).toContain('is-desktop')
+    expect(shell).toContain('is-mobile')
+    const review = readFileSync('app/pages/account/review.vue', 'utf8')
+    expect(review).toContain("environment !== 'production'")
+    expect(review).toContain('data-account-fixture')
+    expect(files).not.toContain('"/account/review"')
+    expect(readFileSync('app/components/account/AccountOrderLink.vue', 'utf8')).toContain('View order')
+    expect(readFileSync('app/pages/account/addresses.vue', 'utf8')).toContain('>Cancel<')
     const css = readFileSync('app/assets/css/main.css', 'utf8')
     expect(css).toContain('max-width: 75rem')
     expect(css).toContain('max-width: 47.5rem')

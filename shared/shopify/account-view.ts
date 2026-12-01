@@ -18,31 +18,12 @@ const FINANCIAL: Record<string, string> = {
   VOIDED: 'Voided',
 }
 
-const FULFILMENT: Record<string, string> = {
-  FULFILLED: 'Fulfilled',
-  IN_PROGRESS: 'Being prepared',
-  ON_HOLD: 'On hold',
-  OPEN: 'Open',
-  PARTIALLY_FULFILLED: 'Partially fulfilled',
-  PENDING_FULFILLMENT: 'Awaiting fulfilment',
-  READY_FOR_DELIVERY: 'Ready for delivery',
-  READY_FOR_PICKUP: 'Ready for pickup',
-  RESTOCKED: 'Restocked',
-  SCHEDULED: 'Scheduled',
-  UNFULFILLED: 'Not yet fulfilled',
-  SUCCESS: 'Dispatched',
-  PENDING: 'Being prepared',
-  CANCELLED: 'Cancelled',
-  ERROR: 'Fulfilment problem',
-  FAILURE: 'Fulfilment problem',
-  CONFIRMED: 'Confirmed',
-  LABEL_PRINTED: 'Label printed',
-  LABEL_PURCHASED: 'Label purchased',
-  IN_TRANSIT: 'In transit',
-  OUT_FOR_DELIVERY: 'Out for delivery',
-  ATTEMPTED_DELIVERY: 'Delivery attempted',
-  DELIVERED: 'Delivered',
-  READY_FOR_PICKUP_SHIPMENT: 'Ready for pickup',
+const PREPARING = new Set(['', 'UNFULFILLED', 'OPEN', 'PENDING_FULFILLMENT', 'SCHEDULED', 'IN_PROGRESS'])
+const PAYMENT_SETTLED = new Set(['REFUNDED', 'PARTIALLY_REFUNDED', 'VOIDED'])
+
+interface ShipmentSignal {
+  fulfillment: string | null
+  shipment: string | null
 }
 
 export interface PublicMoney {
@@ -189,6 +170,28 @@ export function moneyLabel(value: PublicMoney | null): string {
   return value.amount
 }
 
+export function displayAmount(amount: string | null, currencyCode: string | null): string {
+  if (!amount) {
+    return ''
+  }
+  if (!currencyCode || currencyCode === 'GBP') {
+    return amount
+  }
+  return `${amount} ${currencyCode}`
+}
+
+export function orderReference(name: string | null, id: string): string {
+  const value = name?.trim() ?? ''
+  if (/^order\s+#/i.test(value)) {
+    return value.replace(/^order/i, 'Order')
+  }
+  const number = value.replace(/^#/, '')
+  if (number === id || /^[1-9]\d{0,18}$/.test(number)) {
+    return `Order #${number}`
+  }
+  return value ? `Order ${value}` : `Order #${id}`
+}
+
 function statusLabel(code: unknown, labels: Record<string, string>): string | null {
   const value = text(code)
   if (!value) {
@@ -197,9 +200,62 @@ function statusLabel(code: unknown, labels: Record<string, string>): string | nu
   return labels[value] ?? null
 }
 
-export function orderStatus(financial: unknown, fulfilment: unknown): string {
+function shipmentSignals(source: Record<string, unknown>): ShipmentSignal[] {
+  const connection = record(source.fulfillments)
+  const nodes = Array.isArray(connection?.nodes) ? connection.nodes : []
+  return nodes.flatMap((node) => {
+    const item = record(node)
+    if (!item) {
+      return []
+    }
+    return [{ fulfillment: text(item.status), shipment: text(item.latestShipmentStatus) }]
+  })
+}
+
+function deliveryLabel(fulfilmentCode: string, shipments: ShipmentSignal[]): string | null {
+  const shipmentCodes = shipments.flatMap(item => item.shipment ? [item.shipment] : [])
+  const fulfillmentCodes = shipments.flatMap(item => item.fulfillment ? [item.fulfillment] : [])
+  if (fulfilmentCode === 'PARTIALLY_FULFILLED') {
+    return 'Partially fulfilled'
+  }
+  if (shipmentCodes.includes('DELIVERED') && (fulfilmentCode === 'FULFILLED' || fulfilmentCode === '')) {
+    return 'Delivered'
+  }
+  if (shipmentCodes.some(code => code === 'IN_TRANSIT' || code === 'OUT_FOR_DELIVERY') || fulfillmentCodes.includes('SUCCESS')) {
+    return 'Dispatched'
+  }
+  if (fulfilmentCode === 'ON_HOLD') {
+    return 'On hold'
+  }
+  if (fulfilmentCode === 'READY_FOR_PICKUP' || shipmentCodes.includes('READY_FOR_PICKUP')) {
+    return 'Ready for pickup'
+  }
+  if (shipmentCodes.includes('ATTEMPTED_DELIVERY')) {
+    return 'Delivery attempted'
+  }
+  if (fulfilmentCode === 'CANCELLED' || fulfillmentCodes.includes('CANCELLED') || fulfilmentCode === 'RESTOCKED') {
+    return 'Cancelled'
+  }
+  if (fulfilmentCode === 'ERROR' || fulfilmentCode === 'FAILURE' || fulfillmentCodes.includes('ERROR') || fulfillmentCodes.includes('FAILURE') || shipmentCodes.includes('FAILURE')) {
+    return 'Delivery problem'
+  }
+  if (shipmentCodes.some(code => code === 'CONFIRMED' || code === 'LABEL_PRINTED' || code === 'LABEL_PURCHASED')) {
+    return 'Preparing your order'
+  }
+  return null
+}
+
+export function orderStatus(financial: unknown, fulfilment: unknown, shipments: ShipmentSignal[] = []): string {
+  const paymentCode = text(financial)
   const payment = statusLabel(financial, FINANCIAL)
-  const delivery = statusLabel(fulfilment, FULFILMENT)
+  const fulfilmentCode = text(fulfilment) ?? ''
+  const delivery = deliveryLabel(fulfilmentCode, shipments)
+  if (paymentCode && PAYMENT_SETTLED.has(paymentCode)) {
+    return delivery ? `${payment} · ${delivery}` : (payment ?? 'Status unavailable')
+  }
+  if (paymentCode === 'PAID' && PREPARING.has(fulfilmentCode) && !delivery) {
+    return 'Preparing your order'
+  }
   if (payment && delivery) {
     return `${payment} · ${delivery}`
   }
@@ -249,9 +305,9 @@ function summary(source: Record<string, unknown> | null): PublicOrderSummary | n
   }
   return {
     id,
-    name: text(source.name) || `Order ${id}`,
+    name: orderReference(text(source.name), id),
     date: accountDate(source.processedAt),
-    status: orderStatus(source.financialStatus, source.fulfillmentStatus),
+    status: orderStatus(source.financialStatus, source.fulfillmentStatus, shipmentSignals(source)),
     total: moneyLabel(priced),
     currencyCode: priced.currencyCode,
   }
@@ -399,18 +455,26 @@ function fulfilmentFrom(source: Record<string, unknown> | null): PublicFulfilmen
   if (!source) {
     return null
   }
-  const status = statusLabel(source.status, FULFILMENT) ?? statusLabel(source.latestShipmentStatus, FULFILMENT)
+  const fulfillmentStatus = text(source.status)
+  const shipmentStatus = text(source.latestShipmentStatus)
+  const status = deliveryLabel('', [{ fulfillment: fulfillmentStatus, shipment: shipmentStatus }])
   if (!status) {
     return null
   }
-  const shipment = statusLabel(source.latestShipmentStatus, FULFILMENT)
   const estimate = text(source.estimatedDeliveryAt) ? accountDate(source.estimatedDeliveryAt) : null
   const tracking = Array.isArray(source.trackingInformation) ? source.trackingInformation : []
   const first = record(tracking[0])
   const company = text(first?.company)
   const number = text(first?.number)
   const url = text(first?.url)
-  const detail = [shipment && shipment !== status ? shipment : null, estimate ? `Estimated delivery ${estimate}` : null].filter(Boolean).join(' · ')
+  const movement = shipmentStatus === 'IN_TRANSIT'
+    ? 'In transit'
+    : shipmentStatus === 'OUT_FOR_DELIVERY'
+      ? 'Out for delivery'
+      : shipmentStatus === 'ATTEMPTED_DELIVERY'
+        ? 'Delivery attempted'
+        : null
+  const detail = [movement && movement !== status ? movement : null, estimate ? `Estimated delivery ${estimate}` : null].filter(Boolean).join(' · ')
   return {
     status,
     detail: detail || null,
