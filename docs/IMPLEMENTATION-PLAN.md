@@ -1,6 +1,6 @@
 # Implementation plan
 
-Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A has its live development-store browser acceptance recorded and is awaiting final acceptance. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval.
+Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is proposed and has not been approved. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval.
 
 ## Phase 1
 
@@ -38,7 +38,7 @@ Technical acceptance, 30 November 2026:
 
 ## Phase 3
 
-Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A has its live development-store browser acceptance recorded and is awaiting final acceptance. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval. Do not deploy, change AWS, or change production Shopify.
+Phase 3A is approved and frozen. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is proposed and has not been approved. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval. Do not deploy, change AWS, or change production Shopify.
 
 The homepage visual design stays frozen. Shop and collection links may be added to the existing header and homepage cards once those routes exist. Layout, photography, colour, and typography on the homepage stay as approved.
 
@@ -236,7 +236,7 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A has its live development-store browser acceptance recorded and is awaiting final acceptance. Phase 4F is recorded and has not started. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is proposed and has not been approved. Phase 4F is recorded and has not started. Do not start 4B, 4C, 4D, 4E, or 4F without a separate approval.
 
 Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
@@ -244,13 +244,13 @@ The development store stays `ikona-development.myshopify.com`. Password protecti
 
 ### Phase 4A — Customer authentication and session integration
 
-Implemented on 1 December 2026. The header screenshots in `docs/design/review/phase-4a/` are visually approved. The live development-store browser acceptance is recorded below and in `docs/design/review/phase-4a-acceptance/`. Those files do not replace the retail baselines. Phase 4B has not started.
+Closed on 1 December 2026. The header screenshots in `docs/design/review/phase-4a/` are visually approved. The live development-store browser acceptance, including the identity-removal check, is recorded below and in `docs/design/review/phase-4a-acceptance/`. Those files do not replace the retail baselines. Phase 4B is proposed and has not been approved.
 
 This milestone connects the existing Customer Account session to the retail storefront and the retail basket. It does not add a second sign-in flow. The OAuth flow in `server/services/shopify/customer-account.ts` and `shared/shopify/oauth.ts` still covers discovery, PKCE, state, the issuer check, the ID token, encrypted HttpOnly cookies, access-token refresh, and logout. The browser session on 29 November 2026 remains the authentication evidence. `npm run validate:shopify` still does not perform that browser session, so its `customer-login` check remains `not-run`.
 
 The header account control now links to that login route and, once a session is open, to logout. Return paths are checked on the server. A product return keeps `shade` and `length` when those values are safe slugs. Protocol-relative, encoded external, and malformed paths return to `/`. A signed-in retail basket sends the server’s customer access token with country GB and no company location. Shopify must show that customer, country GB, and no company location before checkout. Signing out, a failed refresh, or a retired session removes that token. If Shopify does not confirm the change, checkout stays closed and the lines remain. Prices, availability, and totals stay the amounts Shopify returns. A browser body cannot set a token, customer, or company location. Overlapping basket changes and token refreshes share one in-flight refresh and one basket queue.
 
-The development Storefront token cannot read the cart customer without `unauthenticated_read_customers`. That scope is not added. Shopify confirms a retail identity when it accepts the buyer-identity change and returns country GB with no purchasing company. That confirmation is enough to open checkout and to know the hosted checkout recognised the signed-in email. It is not enough to read the customer id back, or to prove from the Storefront API that the customer association was removed after logout. After logout the storefront session is signed out and the retail basket stays checkout-ready. Hosted checkout was not opened again after logout, so that later email field was not inspected. The account page is still unpublished. A document request for `/account` starts sign-in and returns to `/`. `/account/dev` stays behind its flag.
+The development Storefront token cannot read the cart customer without `unauthenticated_read_customers`. That scope is not added. Shopify confirms a retail identity when it accepts the buyer-identity change and returns country GB with no purchasing company. That confirmation, with the hosted checkout account, is the signed-in association evidence. It still cannot read the customer id back from the cart. The account page is still unpublished. A document request for `/account` starts sign-in and returns to `/`. `/account/dev` stays behind its flag.
 
 #### Live browser acceptance, 1 December 2026
 
@@ -264,7 +264,11 @@ Hosted checkout was opened from the signed-in basket in an already authorised br
 
 `GET /account/refresh` rotated the access token and did not rotate the refresh token. The basket was unchanged. A separate check moved the stored access-token expiry into the past, then read `/api/basket`. That read refreshed the session: the remaining lifetime moved from 3,439 seconds to 3,598 seconds. The same line, quantity, and £375.00 price remained, and checkout stayed ready. The temporary route used to set that expiry was removed and is not part of the application.
 
-Lint, type checking, 139 unit tests, 12 Playwright tests, and the production build passed after these corrections. Those automated checks use mocked Shopify responses. The browser results above are the live evidence.
+The same browser session was used for the closing identity check. Cookies were not cleared and a new browser was not opened. While signed in as `hello@ikonahair.com`, hosted checkout showed that email as the account, with an account menu and no email field. Name and address fields were empty. After storefront sign-out, the basket was still one Espresso 20 inch pack at £375.00 and checkout was ready. Hosted checkout then showed a guest contact: an empty email field, a Sign in link, and no account menu. The page text did not contain `hello@ikonahair.com`. The order summary still showed IKONA Genius Weft, Espresso / 20 inch, quantity 1, and a GBP total of £375.00. Pay now stayed disabled. No payment was submitted.
+
+The signed-in account chip is the authenticated identity. The empty email field after sign-out is the guest contact, and its browser autocomplete did not fill an address. United Kingdom remains the retail basket country, not a retained customer. The Storefront API still cannot show a null customer id. The hosted checkout in the same browser is the evidence that the previous identity was not retained.
+
+Lint, type checking, 139 unit tests, 12 Playwright tests, and the production build passed after the earlier corrections. Those automated checks use mocked Shopify responses. The browser results above are the live evidence. No further code change was required for the identity-removal check.
 
 #### Dependencies
 
@@ -303,21 +307,89 @@ Lint, type checking, 139 unit tests, 12 Playwright tests, and the production bui
 
 ### Phase 4B — Customer account experience, orders and addresses
 
-Not started. Requires a separate approval after Phase 4A has received final acceptance. Do not implement it as part of the Phase 4A acceptance.
+Proposed on 1 December 2026. Not approved and not started. Do not implement this proposal until it is approved. The Phase 4A header stays as it is until then: the signed-in icon signs out, and the anonymous icon starts sign-in.
 
-Publish the account experience described in `docs/DESIGN-SYSTEM.md`: profile, orders, addresses, and sign-out inside the account area. Orders and addresses render only what Shopify returns, including the empty states. The page uses the existing design system. It does not show a trade price or an application decision.
+Phase 4A is closed and is the dependency. The account area uses the existing Customer Account API and the existing encrypted session. Shopify remains the source for the profile, orders, and addresses. Nothing from those responses is copied into DynamoDB or another store. The development store stays the only target. Password protection stays on. No production Shopify change, AWS deployment, DNS change, catalogue change, inventory change, or payment is included.
 
-The header changes below are part of this milestone and are not implemented yet. The Phase 4A header stays as approved until then: the signed-in icon signs out, and the anonymous icon starts sign-in.
+#### Routes
 
-- The authenticated header account icon opens My account rather than signing out.
-- The anonymous account icon starts sign-in.
-- The mobile menu displays Sign in for anonymous customers and My account for authenticated customers.
-- Sign out is available within the account area.
-- The existing header layout, photography, colour, and typography stay as approved.
+- `/account` is the dashboard. It replaces the current document redirect to sign-in once the page has real content. Until then that redirect stays, so an empty account route is not published.
+- `/account/orders` lists the signed-in customer’s orders.
+- `/account/orders/[id]` shows one order.
+- `/account/addresses` lists, adds, edits, and removes that customer’s addresses.
+- Personal details sit on `/account`. A separate profile route is not added.
+- Sign-out is a text button in the account area and uses the existing `GET /account/logout`. It is not the header icon.
+- `/account/dev` stays behind its flag and is not the customer experience.
 
-Depends on Phase 4A. Does not include the professional application, trade prices, or a new checkout. Public catalogue pages stay retail. Account responses stay `private, no-store`.
+A guest who opens any of these HTML routes is sent to the existing login with that page as the safe return path. Login, callback, and logout stay as they are.
 
-Acceptance: a signed-in customer sees their Shopify profile, orders, and addresses; an empty Shopify result is shown as empty; sign-out returns to the shop; a guest is sent to sign in and then back to the account page; no customer data appears in a public cache.
+#### Customer Account API
+
+Reads and changes go through the authenticated server session. The existing `CUSTOMER_PROFILE` query already asks for the customer id, first name, last name, email, address ids, and order id and name. Phase 4B extends the Customer Account queries only far enough to render an address and an order: the address fields Shopify returns, and the order date, status, totals, and lines Shopify returns. It does not add `unauthenticated_read_customers` or any other API permission.
+
+On 29 November 2026 the retail test customer had no first name, no last name, no addresses, and no orders. The live account therefore starts from those empty results. The implementation does not invent a name, an order, or an address for screenshots or fixtures that are presented as live.
+
+Personal details are limited to what the Customer Account API accepts for this client. First name and last name are editable when `customerUpdate` accepts them. Email is shown and stays read-only unless a verified Customer Account change is confirmed before that form is built. A telephone number is shown when Shopify returns one, and it is edited only when the same update accepts it. Otherwise it stays read-only.
+
+Address create, update, and delete use the Customer Account mutations for the signed-in customer. The server loads that customer’s addresses and accepts a change only when the address id is in that list. An order page loads the order through the same customer and returns 404 when the order is not one of theirs. The browser cannot submit another customer’s id, an access token, or a company location.
+
+#### Header
+
+The icon, size, colour, and position stay as approved. Only the destination and the accessible name change.
+
+- A signed-in header icon opens `/account` and is named “My account”.
+- An anonymous header icon starts the existing sign-in and is named “Sign in”.
+- The mobile menu uses the same words: “Sign in” or “My account”. It does not contain Sign out.
+- Sign out remains inside the account area.
+- Professional eligibility is not shown in the header.
+
+#### Design
+
+The page uses the default layout, so the approved header and footer stay in place apart from the account control above. The account area is ivory. Headings use the existing serif. Text and navigation use Montserrat. The current section is burgundy. Panels use the existing account treatment: ivory, a soft-stone border, one heading, then the Shopify content. Empty values say that Shopify returned none. Shared components do not gain new colours. No hex value is added to a shared component.
+
+From 64rem, My account, Orders, Addresses, and Sign out sit in a narrow column beside the section. Below 64rem those links stack under the page heading. They are not a second header. Each control is at least 44 pixels high. Keyboard order follows the visual order.
+
+`/account` shows the name only when Shopify returned one. Otherwise it shows the email, or “My account” when neither is present. It links to orders and addresses with the counts Shopify returned, and it holds the personal-details form and the sign-out button. Professional access is a text link to the existing destination. It says that applications are not open. It does not say the customer is approved, and it does not show a trade price or `IkonaEligibility`.
+
+`/account/orders` lists the order name, date, status, and total that Shopify returned. The first page asks for a bounded connection, and a further page is requested only when Shopify reports one. An empty connection uses `IkonaEmpty`, with the words “You have no orders yet” and a link to the shop. There is no reorder action.
+
+`/account/orders/[id]` shows the lines, quantities, totals, delivery address, and fulfilment Shopify returned for that order. A missing or foreign order is a 404, not an empty order.
+
+`/account/addresses` lists the saved addresses. Add, edit, and remove are available. Delete asks for confirmation. The labels use British English, including postcode, and the fields follow the address Shopify accepts. An empty list uses `IkonaEmpty` and says that no address has been saved.
+
+Loading uses `IkonaSkeleton` with `aria-busy` and a text alternative. A failed Customer Account read uses `IkonaNotice` and a way to try again. It does not substitute sample data. An expired access token uses the existing refresh. If the refresh fails, the shopper is sent to sign in and returned to the account page they requested. The basket is left unchanged.
+
+#### Security
+
+- Account data is read and changed only on the server, with the encrypted session cookies.
+- Account HTML and account responses stay `private, no-store`, with `noindex`.
+- The HTML does not contain an access token, a refresh token, a cart id, or a checkout URL.
+- The customer id is not printed. An order id or address id may appear in its own URL or form because the server checks that it belongs to the session before using it.
+- Address and profile changes are POST requests and pass the existing origin-secret check, together with the SameSite Lax session cookie.
+- A browser-supplied customer id, access token, or company location is ignored.
+
+#### Visual acceptance
+
+Screenshots are taken at 320, 390, 768, and 1440 pixels and saved under `docs/design/review/phase-4b/`. The set covers the dashboard, order history, address management, both empty states, the signed-in header, the anonymous header, and the mobile menu. An order-detail screenshot is taken only from a real Shopify order. The retail test customer has none, and this proposal does not create one. Until a real order exists, the detail screen is covered by a mocked Customer Account test and the missing live screenshot is recorded. A mocked response is not saved as visual evidence.
+
+Explicit visual approval is required before Phase 4B is closed. The screenshots do not replace the retail baselines.
+
+#### Exclusions
+
+Professional applications, eligibility, and trade prices stay in Phase 4C and Phase 4D. Checkout branding stays in Phase 4F. Journal, search, and shade matching stay unpublished. No second authentication flow, no DynamoDB customer record, and no local copy of an order or address.
+
+#### Acceptance
+
+- A signed-in customer sees only the profile, orders, and addresses Shopify returned for that session.
+- The retail test customer’s empty orders and empty addresses are shown as empty.
+- Another customer’s order id or address id returns 404 or is rejected, and does not render their data.
+- Sign-out from the account area ends the session and returns to the shop. The basket lines remain.
+- A guest is sent to sign in and then back to the requested account page.
+- An expired session refreshes or returns to sign-in without clearing the basket.
+- Public catalogue HTML stays retail. Account responses stay `private, no-store` and contain no access token.
+- The header keeps its approved layout. The icon and mobile menu use My account or Sign in as specified.
+- Lint, type checking, unit tests, Playwright, and the production build pass.
+- The visual set is approved before the milestone is closed.
 
 ### Phase 4C — Professional access and trade applications
 

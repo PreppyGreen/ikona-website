@@ -43,7 +43,11 @@ The header account control now starts sign-in and sign-out. The screenshots in `
 
 ## Phase 4A acceptance
 
-The live development-store session on 1 December 2026 is recorded in `review/phase-4a-acceptance/`. The files show the signed-in product selection, the basket before and after sign-out, the return to the basket, and the hosted checkout contact and order line. They are evidence of that session. They do not replace the retail baselines, and they are not a Phase 4F branding review. No payment was submitted.
+The live development-store session on 1 December 2026 is recorded in `review/phase-4a-acceptance/`. The files show the signed-in product selection, the basket before and after sign-out, the return to the basket, the signed-in hosted checkout account, and the guest checkout after sign-out. They are evidence of that session. They do not replace the retail baselines, and they are not a Phase 4F branding review. No payment was submitted. Phase 4A is closed.
+
+## Phase 4B account
+
+Not started. A proposal is in `docs/IMPLEMENTATION-PLAN.md`. Visual evidence, once approved for implementation, will be saved in `review/phase-4b/` at 320, 390, 768 and 1440 pixels. Those files will not replace the retail baselines.
 
 ## Phase 4F checkout branding
 
