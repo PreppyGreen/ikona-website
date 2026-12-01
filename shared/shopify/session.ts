@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
-import { SESSION_COOKIE_NAMES } from '../cache/policy.ts'
+import { BASKET_COOKIE_NAME, SESSION_COOKIE_NAMES } from '../cache/policy.ts'
+import { safeReturnPath } from './oauth.ts'
 import { BROWSER_COOKIE_LIMIT_BYTES, SESSION_COOKIE_BUDGET_BYTES } from './version.ts'
 
 const SESSION_COOKIE = 'ikona_session'
@@ -66,7 +67,7 @@ export function loginCookies(transaction: LoginTransaction, keyMaterial: string)
   ]
 }
 
-export function readLoginTransaction(state: string | undefined, pkce: string | undefined, keyMaterial: string): LoginTransaction | null {
+export function readLoginTransaction(state: string | undefined, pkce: string | undefined, keyMaterial: string, devUi = false): LoginTransaction | null {
   if (!state || !pkce) {
     return null
   }
@@ -78,7 +79,7 @@ export function readLoginTransaction(state: string | undefined, pkce: string | u
     state,
     verifier: stored.verifier,
     nonce: stored.nonce,
-    returnPath: stored.returnPath === '/account/dev' ? '/account/dev' : '/',
+    returnPath: safeReturnPath(typeof stored.returnPath === 'string' ? stored.returnPath : undefined, devUi),
   }
 }
 
@@ -97,7 +98,7 @@ export function sessionCookies(session: CustomerSession, keyMaterial: string): P
 
 export function clearedAuthCookies(): PlannedCookie[] {
   return SESSION_COOKIE_NAMES
-    .filter(name => name !== 'ikona_preview')
+    .filter(name => name !== 'ikona_preview' && name !== BASKET_COOKIE_NAME)
     .map(name => ({ name, value: '', maxAge: 0 }))
 }
 

@@ -96,6 +96,7 @@ export async function completeCustomerLogin(input: {
   query: Record<string, string | string[] | undefined>
   stateCookie?: string
   pkceCookie?: string
+  devUi?: boolean
   fetchImpl?: typeof fetch
 }): Promise<AccountResult> {
   const readiness = shopifyReadiness(input.env)
@@ -103,7 +104,7 @@ export async function completeCustomerLogin(input: {
     return notConfigured(readiness.missing)
   }
   const key = input.env.NUXT_SHOPIFY_SESSION_KEY!.trim()
-  const transaction = readLoginTransaction(input.stateCookie, input.pkceCookie, key)
+  const transaction = readLoginTransaction(input.stateCookie, input.pkceCookie, key, input.devUi === true)
   const assessment = assessCallback(input.query, transaction?.state)
   if (!assessment.ok || !transaction) {
     return {

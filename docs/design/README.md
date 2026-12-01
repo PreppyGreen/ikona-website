@@ -39,7 +39,11 @@ The basket page, basket drawer, and responsive header are frozen. The screenshot
 
 ## Phase 4A authentication
 
-The header account control now starts sign-in and sign-out. The screenshots in `review/phase-4a/` show that control on desktop and mobile. They do not replace the frozen homepage, shop, product, or basket baselines.
+The header account control now starts sign-in and sign-out. The screenshots in `review/phase-4a/` show that control on desktop and mobile. They are visually approved and do not replace the frozen homepage, shop, product, or basket baselines.
+
+## Phase 4A acceptance
+
+The live development-store session on 1 December 2026 is recorded in `review/phase-4a-acceptance/`. The files show the signed-in product selection, the basket before and after sign-out, the return to the basket, and the hosted checkout contact and order line. They are evidence of that session. They do not replace the retail baselines, and they are not a Phase 4F branding review. No payment was submitted.
 
 ## Phase 4F checkout branding
 

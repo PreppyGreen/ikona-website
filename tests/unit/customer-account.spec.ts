@@ -4,7 +4,7 @@ import { classifyCache } from '../../shared/cache/policy'
 import { accountCookieAttributes } from '../../server/utils/account-response'
 import { displayCustomerId, endCustomerSession, mapCustomerProfile, refreshCustomerSession } from '../../server/services/shopify/customer-account'
 import { accountDevUiEnabled, safeReturnPath, verifyIdToken } from '../../shared/shopify/oauth'
-import { decryptPayload, encryptPayload, sessionCookieSizes, sessionFitsHeaderBudget } from '../../shared/shopify/session'
+import { decryptPayload, encryptPayload, loginCookies, readLoginTransaction, sessionCookieSizes, sessionFitsHeaderBudget } from '../../shared/shopify/session'
 import { BROWSER_COOKIE_LIMIT_BYTES, SESSION_COOKIE_BUDGET_BYTES, SHOPIFY_API_VERSION } from '../../shared/shopify/version'
 import type { CustomerProfileQuery } from '../../shared/shopify/types'
 
@@ -79,6 +79,15 @@ describe('customer account authentication', () => {
     expect(safeReturnPath('/products/not-a-product?shade=espresso', false)).toBe('/')
     expect(safeReturnPath('/%', false)).toBe('/')
     expect(safeReturnPath('/\\evil.example', false)).toBe('/')
+    const productReturn = '/products/genius-weft?shade=shade-001&length=20'
+    const stored = loginCookies({ state: 'state-value', verifier: 'a'.repeat(43), nonce: 'nonce-value', returnPath: productReturn }, sessionKey)
+    expect(readLoginTransaction('state-value', stored[1]?.value, sessionKey)?.returnPath).toBe(productReturn)
+    expect(readLoginTransaction('state-value', stored[1]?.value, sessionKey, false)?.returnPath).toBe(productReturn)
+    const devReturn = loginCookies({ state: 'state-value', verifier: 'a'.repeat(43), nonce: 'nonce-value', returnPath: '/account/dev' }, sessionKey)
+    expect(readLoginTransaction('state-value', devReturn[1]?.value, sessionKey, false)?.returnPath).toBe('/')
+    expect(readLoginTransaction('state-value', devReturn[1]?.value, sessionKey, true)?.returnPath).toBe('/account/dev')
+    const external = loginCookies({ state: 'state-value', verifier: 'a'.repeat(43), nonce: 'nonce-value', returnPath: 'https://evil.example' }, sessionKey)
+    expect(readLoginTransaction('state-value', external[1]?.value, sessionKey, true)?.returnPath).toBe('/')
   })
 
   it('maps the customer profile without using an ID token claim', () => {
@@ -198,6 +207,8 @@ describe('customer account authentication', () => {
     expect(result.redirect?.startsWith(`https://${domain}/authentication/logout`)).toBe(true)
     expect(JSON.stringify(result.body)).not.toContain(idToken)
     expect(result.cookies.every(cookie => cookie.maxAge === 0)).toBe(true)
+    expect(result.cookies.some(cookie => cookie.name === 'ikona_session')).toBe(true)
+    expect(result.cookies.some(cookie => cookie.name === 'ikona_basket')).toBe(false)
   })
 
   it('uses HttpOnly Secure SameSite cookies and keeps account pages private', () => {
