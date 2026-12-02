@@ -46,15 +46,15 @@ test('the professional desk is private and does not use the storefront', async (
   await expect(page.getByRole('heading', { name: 'Fixture Applicant' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Back to applications' })).toBeVisible()
   await expect(page.getByText('No review record exists.')).toBeVisible()
-  await expect(page.locator('s-button', { hasText: 'Approve application' })).toHaveAttribute('disabled', '')
+  await expect(page.locator('s-button', { hasText: 'Approve application' })).toHaveAttribute('disabled', 'true')
   await expect(page.getByText('Notes are read only in this version.')).toBeVisible()
   await expect(page.getByText('Technical Shopify details')).toBeVisible()
-  await expect(page.getByText('Not recorded').first()).toBeVisible()
+  await expect(page.getByText('Not supplied').first()).toBeVisible()
 
   await page.goto('/admin/professionals/90000001?fixture=disagreement')
   await expect(page.getByText('Professional access is not active.')).toBeVisible()
   await expect(page.getByText('does not read the application status')).toHaveCount(0)
-  await expect(page.locator('s-button', { hasText: 'Approve application' })).toHaveAttribute('disabled', '')
+  await expect(page.locator('s-button', { hasText: 'Approve application' })).toHaveAttribute('disabled', 'true')
 
   await page.goto('/admin/professionals/block?fixture=eligible')
   await expect(page.getByText('Professional access active')).toBeVisible()

@@ -39,7 +39,7 @@ onMounted(() => {
     <a class="ikona-desk__skip" href="#desk-main">Skip to content</a>
     <header class="ikona-desk__bar">
       <p v-if="!embedded" class="ikona-desk__title">IKONA Professionals</p>
-      <p>Read only</p>
+      <p>Development store</p>
     </header>
     <main id="desk-main" tabindex="-1">
       <slot />

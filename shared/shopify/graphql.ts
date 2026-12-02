@@ -7,6 +7,20 @@ interface GraphQLErrorBody {
   extensions?: { code?: string }
 }
 
+function graphQLErrors(value: unknown): GraphQLErrorBody[] {
+  if (Array.isArray(value)) {
+    return value.flatMap(item => graphQLErrors(item))
+  }
+  if (typeof value === 'string' && value.trim().length > 0) {
+    return [{ message: value }]
+  }
+  if (!value || typeof value !== 'object') {
+    return []
+  }
+  const error = value as GraphQLErrorBody
+  return typeof error.message === 'string' || error.extensions ? [error] : []
+}
+
 interface GraphQLBody<T> {
   data?: T
   errors?: GraphQLErrorBody[]
@@ -63,9 +77,10 @@ export async function executeGraphQL<T>(input: {
     }
   }
 
-  const codes = (body?.errors ?? []).flatMap(error => error.extensions?.code ? [error.extensions.code] : [])
-  if (!response.ok || !body || body.errors?.length || body.data === undefined || body.data === null) {
-    const detail = (body?.errors ?? [])
+  const errors = graphQLErrors(body?.errors)
+  const codes = errors.flatMap(error => error.extensions?.code ? [error.extensions.code] : [])
+  if (!response.ok || !body || errors.length > 0 || body.data === undefined || body.data === null) {
+    const detail = errors
       .map(error => error.message ?? '')
       .filter(Boolean)
       .join('; ')

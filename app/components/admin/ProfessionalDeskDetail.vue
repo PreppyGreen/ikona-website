@@ -1,8 +1,72 @@
 <script setup lang="ts">
-import { deskStatusLabel, deskStatusTone, formatDeskTimestamp, type DeskDetail } from '#shared/shopify/professional-desk'
+import { deskStatusLabel, deskStatusTone, formatDeskTimestamp, type DeskAction, type DeskDetail } from '#shared/shopify/professional-desk'
 
 const props = defineProps<{ detail: DeskDetail, compact?: boolean }>()
+const emit = defineEmits<{ decided: [] }>()
 const route = useRoute()
+const session = useDeskSession()
+const pendingAction = ref<DeskAction['id'] | null>(null)
+const busy = ref(false)
+const decisionMessage = ref('')
+const address1 = ref('')
+const city = ref('')
+const postcode = ref('')
+const customerReason = ref('')
+const internalNotes = ref('')
+
+const pendingLabel = computed(() => props.detail.actions.find(item => item.id === pendingAction.value)?.label ?? 'decision')
+const confirmCopy = computed(() => {
+  if (pendingAction.value === 'approve') {
+    return 'Approval creates or reuses one company and location, assigns Ordering only, and adds that location to IKONA Professional UK. It is recorded only after Shopify returns a professional price.'
+  }
+  if (pendingAction.value === 'decline') {
+    return 'Decline keeps retail pricing and does not create a company. The reason below is visible to the customer. Internal notes are not.'
+  }
+  if (pendingAction.value === 'suspend') {
+    return 'Suspension revokes Ordering only. The customer, company, and history stay in place.'
+  }
+  if (pendingAction.value === 'reinstate') {
+    return 'Reinstatement assigns Ordering only again on the existing location after Shopify returns a professional price.'
+  }
+  return 'Reopening returns the application to pending review and does not create a company.'
+})
+
+function begin(id: DeskAction['id']) {
+  pendingAction.value = id
+  decisionMessage.value = ''
+}
+
+async function confirm() {
+  if (!pendingAction.value || busy.value) {
+    return
+  }
+  busy.value = true
+  decisionMessage.value = 'Applying the decision.'
+  try {
+    const shopify = (window as Window & { shopify?: { idToken?: () => Promise<string> } }).shopify
+    const token = shopify?.idToken ? await shopify.idToken() : session.token.value
+    const response = await $fetch<{ message?: string }>(`/api/admin/professionals/${props.detail.customerNumber}/decision`, {
+      method: 'POST',
+      headers: token ? { authorization: `Bearer ${token}` } : undefined,
+      body: {
+        action: pendingAction.value,
+        address: pendingAction.value === 'approve' ? { address1: address1.value, city: city.value, postcode: postcode.value, countryCode: 'GB' } : null,
+        customerReason: customerReason.value,
+        internalNotes: internalNotes.value,
+      },
+    })
+    decisionMessage.value = response.message ?? 'The decision has been recorded.'
+    pendingAction.value = null
+    emit('decided')
+  }
+  catch (error) {
+    const data = error && typeof error === 'object' && 'data' in error ? (error as { data?: { message?: string } }).data : null
+    decisionMessage.value = data?.message ?? 'The decision could not be completed. Resume it if a claim is still open.'
+  }
+  finally {
+    busy.value = false
+  }
+}
 
 function shown(value: string | null, empty = 'Not supplied') {
   return value && value.length > 0 ? value : empty
@@ -88,9 +152,9 @@ const accessSummary = computed(() => {
             <dt>Submitted</dt>
             <dd>{{ formatDeskTimestamp(detail.submittedAt) }}</dd>
             <dt>Verified address</dt>
-            <dd>Not recorded</dd>
+            <dd>{{ shown(detail.verifiedAddress) }}</dd>
             <dt>Customer decision reason</dt>
-            <dd>Not recorded</dd>
+            <dd>{{ shown(detail.customerDecisionReason) }}</dd>
           </dl>
         </section>
         <section class="ikona-desk__card" aria-labelledby="professional-access">
@@ -102,16 +166,39 @@ const accessSummary = computed(() => {
               <dd>{{ row.value }}</dd>
             </template>
           </dl>
+          <p v-if="detail.operationSummary">{{ detail.operationSummary }}</p>
           <p v-if="detail.actions.length === 0">There is no application decision to make.</p>
           <div v-else class="ikona-desk__actions">
-            <s-button v-for="item in detail.actions" :key="item.id" type="button" disabled :title="item.reason">{{ item.label }}</s-button>
+            <s-button
+              v-for="item in detail.actions"
+              :key="item.id"
+              type="button"
+              :disabled="!item.enabled || busy"
+              :title="item.reason"
+              @click="begin(item.id)"
+            >{{ item.label }}</s-button>
           </div>
-          <p v-if="detail.actions.length > 0">These actions are unavailable in this version.</p>
+          <p v-if="detail.actions.length > 0 && detail.actions.every(item => !item.enabled)">These actions are unavailable in this version.</p>
+          <form v-if="pendingAction" class="ikona-desk__stack" @submit.prevent="confirm">
+            <s-banner tone="warning" :heading="`Confirm ${pendingLabel}`">
+              <s-paragraph>{{ confirmCopy }}</s-paragraph>
+            </s-banner>
+            <label v-if="pendingAction === 'approve'" class="ikona-desk__field">Street<input v-model="address1" name="address1" autocomplete="off" required></label>
+            <label v-if="pendingAction === 'approve'" class="ikona-desk__field">City<input v-model="city" name="city" autocomplete="off" required></label>
+            <label v-if="pendingAction === 'approve'" class="ikona-desk__field">Postcode<input v-model="postcode" name="postcode" autocomplete="off" required></label>
+            <label v-if="pendingAction === 'decline'" class="ikona-desk__field">Reason the customer will see<textarea v-model="customerReason" name="customerReason" required /></label>
+            <label class="ikona-desk__field">Internal notes<textarea v-model="internalNotes" name="internalNotes" /></label>
+            <p v-if="decisionMessage" role="status">{{ decisionMessage }}</p>
+            <div class="ikona-desk__actions">
+              <s-button type="submit" :disabled="busy">Confirm {{ pendingLabel }}</s-button>
+              <s-button type="button" variant="secondary" :disabled="busy" @click="pendingAction = null">Cancel</s-button>
+            </div>
+          </form>
         </section>
         <section class="ikona-desk__card" aria-labelledby="internal-notes">
           <h2 id="internal-notes">Internal notes</h2>
           <p>{{ detail.internalNotes }}</p>
-          <p>Notes are read only in this version.</p>
+          <p v-if="detail.actions.every(item => !item.enabled)">Notes are read only in this version.</p>
         </section>
         <section class="ikona-desk__card" aria-labelledby="activity-history">
           <h2 id="activity-history">Activity and audit history</h2>

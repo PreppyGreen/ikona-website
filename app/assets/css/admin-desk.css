@@ -190,7 +190,9 @@ html:has(.ikona-desk) {
 }
 
 .ikona-desk input,
-.ikona-desk select {
+.ikona-desk select,
+.ikona-desk textarea {
+  width: 100%;
   min-height: 2.25rem;
   border: 1px solid #c9cccf;
   border-radius: 0.5rem;
@@ -198,6 +200,11 @@ html:has(.ikona-desk) {
   background: #fff;
   color: inherit;
   font: inherit;
+}
+
+.ikona-desk textarea {
+  min-height: 4.5rem;
+  resize: vertical;
 }
 
 .ikona-desk__button,

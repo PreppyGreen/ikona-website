@@ -44,7 +44,7 @@ export interface DeskHistoryEntry {
 export interface DeskAction {
   id: 'approve' | 'decline' | 'suspend' | 'reinstate' | 'reopen'
   label: string
-  enabled: false
+  enabled: boolean
   reason: string
 }
 
@@ -67,7 +67,7 @@ export interface DeskDetail {
   declarationAcceptedAt: string | null
   submittedAt: string | null
   applicationStatus: ProfessionalApplicationStatus | 'not-applied' | 'unreadable'
-  verifiedAddress: null
+  verifiedAddress: string | null
   companyName: string | null
   locationName: string | null
   roleName: string | null
@@ -82,7 +82,8 @@ export interface DeskDetail {
   reviewRecord: string
   reviewIndexStatus: ProfessionalApplicationStatus | null
   internalNotes: string
-  customerDecisionReason: null
+  customerDecisionReason: string | null
+  operationSummary: string | null
   history: DeskHistoryEntry[]
   actions: DeskAction[]
   customerBlock: DeskCustomerBlock
@@ -259,24 +260,21 @@ function labelFor(value: string | null, options: readonly { value: string, label
   return options.find(option => option.value === value)?.label ?? null
 }
 
-function action(id: DeskAction['id']): DeskAction {
-  return { id, label: ACTION_LABELS[id], enabled: false, reason: ACTION_REASON }
+function action(id: DeskAction['id'], enabled: boolean): DeskAction {
+  return { id, label: ACTION_LABELS[id], enabled, reason: enabled ? 'Confirm this decision before it is applied.' : ACTION_REASON }
 }
 
-function actionsFor(status: DeskDetail['applicationStatus']): DeskAction[] {
-  if (status === 'pending') {
-    return [action('approve'), action('decline')]
-  }
-  if (status === 'approved') {
-    return [action('suspend')]
-  }
-  if (status === 'declined') {
-    return [action('reopen')]
-  }
-  if (status === 'suspended') {
-    return [action('reinstate')]
-  }
-  return []
+function actionsFor(status: DeskDetail['applicationStatus'], enabled: boolean, only?: DeskAction['id']): DeskAction[] {
+  const actions = status === 'pending'
+    ? [action('approve', enabled), action('decline', enabled)]
+    : status === 'approved'
+      ? [action('suspend', enabled)]
+      : status === 'declined'
+        ? [action('reopen', enabled)]
+        : status === 'suspended'
+          ? [action('reinstate', enabled)]
+          : []
+  return only ? actions.filter(item => item.id === only) : actions
 }
 
 export function deskDetailFromApplication(input: {
@@ -294,6 +292,13 @@ export function deskDetailFromApplication(input: {
   marketLocationIds: string[] | null
   reviewRecord: 'absent' | 'present' | 'unreadable'
   reviewIndexStatus?: ProfessionalApplicationStatus | null
+  verifiedAddress?: string | null
+  customerDecisionReason?: string | null
+  internalNotes?: string | null
+  operationSummary?: string | null
+  historyEntries?: DeskHistoryEntry[]
+  decisionsEnabled?: boolean
+  onlyAction?: DeskAction['id']
 }): DeskDetail {
   const application = input.application
   const status: DeskDetail['applicationStatus'] = input.applicationUnreadable
@@ -393,7 +398,7 @@ export function deskDetailFromApplication(input: {
     declarationAcceptedAt: application?.declarationAcceptedAt ?? null,
     submittedAt: application?.submittedAt ?? null,
     applicationStatus: status,
-    verifiedAddress: null,
+    verifiedAddress: input.verifiedAddress ?? null,
     companyName: primary?.companyName ?? null,
     locationName: primary?.locationName ?? null,
     roleName: primary?.roleName ?? null,
@@ -404,7 +409,7 @@ export function deskDetailFromApplication(input: {
     eligibilitySummary,
     storefrontSummary: SHARED_ELIGIBILITY_SUMMARY,
     disagreement,
-    provisioning: 'Not started. No company, location, contact, or role is created from this desk.',
+    provisioning: input.operationSummary ?? 'Not started. No company, location, contact, or role is created from this desk.',
     reviewRecord: input.reviewRecord === 'present'
       ? (indexDisagreement
           ? 'The private review record does not match the customer application.'
@@ -415,12 +420,13 @@ export function deskDetailFromApplication(input: {
           ? 'No application is stored, so no review record is required.'
           : 'No review record exists. The customer application remains visible, and its audit history has not been stored.',
     reviewIndexStatus: indexStatus,
-    internalNotes: input.reviewRecord === 'present'
+    internalNotes: input.internalNotes ?? (input.reviewRecord === 'present'
       ? 'Internal notes stay on the private review record.'
-      : 'No internal notes are stored. They are not written on the customer application.',
-    customerDecisionReason: null,
-    history,
-    actions: actionsFor(status),
+      : 'No internal notes are stored. They are not written on the customer application.'),
+    customerDecisionReason: input.customerDecisionReason ?? null,
+    operationSummary: input.operationSummary ?? null,
+    history: [...history, ...(input.historyEntries ?? [])],
+    actions: actionsFor(status, input.decisionsEnabled === true, input.onlyAction),
     customerBlock,
     customerDetails: customerDetailsFor({
       status,

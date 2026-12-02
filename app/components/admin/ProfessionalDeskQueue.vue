@@ -82,7 +82,7 @@ const showPager = computed(() => props.queue.records.length > 0 && (props.queue.
       <s-paragraph>{{ queue.label }}</s-paragraph>
     </s-banner>
     <h1 class="ikona-desk__heading">Professional applications</h1>
-    <p class="ikona-desk__lede">Find and read an application. Decision actions are not available in this version.</p>
+    <p class="ikona-desk__lede">Open an application to approve, decline, suspend, reinstate, or reopen it.</p>
     <div class="ikona-desk__meta">
       <s-button type="button" variant="secondary" :disabled="refreshing" @click="emit('refresh')">Refresh</s-button>
       <span>Last updated {{ formatDeskTimestamp(queue.refreshedAt) }}</span>

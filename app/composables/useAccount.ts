@@ -28,9 +28,10 @@ export function accountMessage(error: unknown, fallback: string): string {
 
 export async function useAccountData<T>(key: string, request: () => Promise<T>) {
   const route = useRoute()
+  const nuxtApp = useNuxtApp()
   const result = await useAsyncData(key, request)
   if (accountStatus(result.error.value) === 401) {
-    await navigateTo(`/account/login?return=${encodeURIComponent(route.path)}`, { redirectCode: 302 })
+    await nuxtApp.runWithContext(() => navigateTo(`/account/login?return=${encodeURIComponent(route.path)}`, { redirectCode: 302 }))
   }
   return result
 }

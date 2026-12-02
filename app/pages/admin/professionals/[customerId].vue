@@ -55,6 +55,6 @@ const waiting = computed(() => loadingFixture.value || status.value === 'pending
     </s-banner>
     <p><NuxtLink to="/admin/professionals">Back to applications</NuxtLink></p>
   </section>
-  <ProfessionalDeskDetail v-else-if="detail" :detail="detail" />
+  <ProfessionalDeskDetail v-else-if="detail" :detail="detail" @decided="refresh()" />
   </ClientOnly>
 </template>

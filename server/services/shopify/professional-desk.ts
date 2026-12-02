@@ -1,6 +1,7 @@
 import { adminRequest } from '../../../shared/shopify/clients'
 import { queryAdmin } from './admin'
-import { PROFESSIONAL_APPLICATION_KEY, PROFESSIONAL_APPLICATION_NAMESPACE, PROFESSIONAL_APPLICATION_STATUSES, parseStoredProfessionalApplication, type ProfessionalApplicationStatus } from '../../../shared/shopify/professional-application'
+import { parseDecisionApplication, operationObservation, parseAudit } from '../../../shared/shopify/professional-decision'
+import { PROFESSIONAL_APPLICATION_KEY, PROFESSIONAL_APPLICATION_NAMESPACE, PROFESSIONAL_APPLICATION_STATUSES, type ProfessionalApplicationStatus } from '../../../shared/shopify/professional-application'
 import {
   DESK_PAGE_SIZE,
   PROFESSIONAL_MARKET_HANDLE,
@@ -231,7 +232,7 @@ export async function readProfessionalDeskCustomer(input: {
     const market = await deskGraphql<MarketPayload>(input, MARKET_QUERY)
     let review = await readReviewRecord(input, input.customerNumber)
     const stored = customer.customer.metafield?.value ?? null
-    const application = stored ? parseStoredProfessionalApplication(stored) : null
+    const application = stored ? parseDecisionApplication(stored) : null
     const recovery = reviewIndexRecovery({
       applicationStatus: application?.status ?? null,
       indexStatus: review.status,
@@ -267,6 +268,13 @@ export async function readProfessionalDeskCustomer(input: {
         marketLocationIds: marketUnreadable ? null : (locations?.nodes.map(node => node.id) ?? []),
         reviewRecord: review.state,
         reviewIndexStatus: review.status,
+        verifiedAddress: application?.verifiedAddress ? `${application.verifiedAddress.address1}, ${application.verifiedAddress.city}, ${application.verifiedAddress.postcode}` : review.verifiedAddress,
+        customerDecisionReason: application?.customerDecisionReason ?? review.customerDecisionReason,
+        internalNotes: review.internalNotes,
+        operationSummary: operationSummary(application?.operation ?? null),
+        historyEntries: review.history,
+        decisionsEnabled: input.auth.mode === 'staff' && operationObservation(application?.operation ?? null, Date.now()) !== 'active',
+        onlyAction: operationObservation(application?.operation ?? null, Date.now()) === 'interrupted' ? application?.operation?.action : undefined,
       }),
     }
   }
@@ -302,24 +310,53 @@ function rolesFrom(customer: NonNullable<CustomerPayload['customer']>): { roles:
   return { roles, unreadable: false }
 }
 
+function operationSummary(operation: NonNullable<ReturnType<typeof parseDecisionApplication>>['operation']): string | null {
+  if (!operation) {
+    return null
+  }
+  const observed = operationObservation(operation, Date.now())
+  const state = observed === 'active' ? 'In progress' : 'Interrupted'
+  return `${state}. ${operation.action} is at ${operation.stage}. Reviewer ${operation.reviewerId}. Started ${operation.startedAt}.`
+}
+
 async function readReviewRecord(input: {
   auth: DeskAuthSuccess
   env: ShopifyEnv
   fetchImpl?: typeof fetch
-}, customerNumber: string): Promise<{ state: 'absent' | 'present' | 'unreadable', status: ProfessionalApplicationStatus | null }> {
+}, customerNumber: string): Promise<{
+  state: 'absent' | 'present' | 'unreadable'
+  status: ProfessionalApplicationStatus | null
+  internalNotes: string | null
+  customerDecisionReason: string | null
+  verifiedAddress: string | null
+  history: Array<{ at: string, label: string }>
+}> {
   try {
     const result = await deskGraphql<{ metaobjectByHandle: ReviewNode | null }>(input, REVIEW_QUERY, {
       handle: { type: PROFESSIONAL_REVIEW_TYPE, handle: reviewHandle(customerNumber) },
     })
     const review = result.metaobjectByHandle
     if (!review) {
-      return { state: 'absent', status: null }
+      return { state: 'absent', status: null, internalNotes: null, customerDecisionReason: null, verifiedAddress: null, history: [] }
     }
-    const status = PROFESSIONAL_APPLICATION_STATUSES.find(item => item === fieldMap(review).get('status')) ?? null
-    return { state: 'present', status }
+    const fields = fieldMap(review)
+    const status = PROFESSIONAL_APPLICATION_STATUSES.find(item => item === fields.get('status')) ?? null
+    const address = [fields.get('verified_address1'), fields.get('verified_city'), fields.get('verified_postcode')].filter(Boolean).join(', ')
+    const history = parseAudit(fields.get('audit') ?? null).map(entry => ({
+      at: entry.at,
+      label: `${entry.outcome} ${entry.action} by ${entry.reviewerId}`,
+    }))
+    return {
+      state: 'present',
+      status,
+      internalNotes: fields.get('internal_notes') ?? null,
+      customerDecisionReason: fields.get('customer_decision_reason') ?? null,
+      verifiedAddress: address.length > 0 ? address : null,
+      history,
+    }
   }
   catch {
-    return { state: 'unreadable', status: null }
+    return { state: 'unreadable', status: null, internalNotes: null, customerDecisionReason: null, verifiedAddress: null, history: [] }
   }
 }
 
