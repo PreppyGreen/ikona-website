@@ -281,6 +281,50 @@ describe('retail basket service', () => {
     expect(queries.some(query => query.includes('cartCreate') || query.includes('cartDeliveryAddressesUpdate'))).toBe(false)
   })
 
+  it('gives the next signed-in customer their own location after a professional sign-out', async () => {
+    const previous = 'gid://shopify/CompanyLocation/45186023754'
+    const next = 'gid://shopify/CompanyLocation/45099090250'
+    const anonymousId = 'gid://shopify/Cart/anonymous-copy'
+    const identities: unknown[] = []
+    let switched = false
+    const fetchImpl = cartFetch((query, variables) => {
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        identities.push(variables?.buyerIdentity)
+        const location = typeof variables?.buyerIdentity === 'object' && variables.buyerIdentity && 'companyLocationId' in variables.buyerIdentity
+          ? variables.buyerIdentity.companyLocationId
+          : null
+        switched = location === next
+        return mutation({ ...payload(null, typeof location === 'string' ? location : null), id: String(variables?.cartId ?? cartId) })
+      }
+      if (query.includes('cartCreate')) {
+        return { cartCreate: { cart: { ...payload(null), id: anonymousId }, userErrors: [], warnings: [] } }
+      }
+      if (query.includes('CartResidue')) {
+        return { cart: { buyerIdentity: { email: null, phone: null, purchasingCompany: null }, delivery: { addresses: [] } } }
+      }
+      if (query.includes('cartDeliveryAddressesUpdate')) {
+        return { cartDeliveryAddressesUpdate: { cart: { id: cartId }, userErrors: [], warnings: [] } }
+      }
+      const id = variables?.cartId
+      if (id === anonymousId) {
+        return { cart: { ...payload(null, switched ? next : null), id: anonymousId } }
+      }
+      return { cart: payload(null, previous) }
+    })
+    const released = await loadRetailBasket(env, cartId, fetchImpl, async () => ({ signedIn: false, accessToken: null, releaseCustomer: true }))
+    expect(released.cartId).toBe(anonymousId)
+    expect(released.basket?.purchasingLocationId).toBeNull()
+    const checkout = await prepareRetailCheckout(env, released.cartId, fetchImpl, async () => ({
+      signedIn: true,
+      accessToken: 'next-token',
+      companyLocationId: next,
+    }), '203.0.113.20')
+    expect(identities.at(-1)).toEqual({ countryCode: 'GB', customerAccessToken: 'next-token', companyLocationId: next })
+    expect(JSON.stringify(identities)).not.toContain(previous)
+    expect(checkout.url).toMatch(/^https:\/\/ikona-development\.myshopify\.com\//)
+    expect(checkout.result.basket?.purchasingLocationId).toBe(next)
+  })
+
   it('copies merchandise into an anonymous cart without the previous customer or address', async () => {
     const calls: { query: string, variables?: Record<string, unknown> }[] = []
     const fetchImpl = cartFetch((query, variables) => {
