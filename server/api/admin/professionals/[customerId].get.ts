@@ -38,5 +38,5 @@ export default defineEventHandler(async (event) => {
   if (!result.ok) {
     return finish(event, result.status, { status: 'error', message: result.reason })
   }
-  return finish(event, 200, result.detail)
+  return finish(event, 200, { ...result.detail, reviewer: auth.reviewer })
 })

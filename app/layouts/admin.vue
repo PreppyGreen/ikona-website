@@ -7,13 +7,21 @@ const clientId = String(config.public.shopifyAdminClientId ?? '')
 const embedded = computed(() => clientId.length > 0 && typeof route.query.host === 'string')
 useHead({
   meta: computed(() => embedded.value ? [{ name: 'shopify-api-key', content: clientId }] : []),
+  script: computed(() => embedded.value
+    ? [{
+        src: 'https://cdn.shopify.com/shopifycloud/app-bridge.js',
+        key: 'shopify-app-bridge',
+        tagPosition: 'head',
+        async: false,
+        defer: false,
+      }]
+    : []),
 })
 useDeskSession()
 
 onMounted(() => {
   for (const src of [
     'https://cdn.shopify.com/shopifycloud/polaris-2.js',
-    ...(embedded.value ? ['https://cdn.shopify.com/shopifycloud/app-bridge.js'] : []),
   ]) {
     if (document.querySelector(`script[src="${src}"]`)) {
       continue

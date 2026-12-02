@@ -8,7 +8,7 @@ const route = useRoute()
 const session = useDeskSession()
 const fixture = computed(() => typeof route.query.fixture === 'string' ? route.query.fixture : '')
 const loadingFixture = computed(() => fixture.value === 'loading')
-const { data, error, status, refresh } = await useFetch<DeskQueuePage | { status: 'error', message: string }>('/api/admin/professionals', {
+const { data, error, status, refresh } = await useFetch<DeskQueuePage | { status: 'error', message: string }>(() => new URL('/api/admin/professionals', import.meta.client ? window.location.origin : 'https://localhost').toString(), {
   query: computed(() => ({
     fixture: loadingFixture.value ? undefined : fixture.value || undefined,
     status: route.query.status,
@@ -43,7 +43,11 @@ const failure = computed(() => {
     return 'Shopify Admin did not provide a session.'
   }
   if (error.value) {
-    return 'The application queue could not be read.'
+    const body = error.value.data
+    if (typeof body === 'object' && body !== null && 'message' in body && typeof body.message === 'string') {
+      return body.message
+    }
+    return 'Refresh the page and try again.'
   }
   return typeof data.value === 'object' && data.value !== null && 'message' in data.value && typeof data.value.message === 'string' ? data.value.message : null
 })
@@ -72,7 +76,7 @@ function retry() {
   </p>
   <section v-else-if="failure" class="ikona-desk__main">
     <s-banner tone="critical" heading="The application queue could not be read">
-      <s-paragraph>Refresh the page and try again.</s-paragraph>
+      <s-paragraph>{{ failure }}</s-paragraph>
       <!-- eslint-disable-next-line vue/no-deprecated-slot-attribute -->
       <s-button slot="secondary-actions" type="button" variant="secondary" @click="retry">Try again</s-button>
     </s-banner>
