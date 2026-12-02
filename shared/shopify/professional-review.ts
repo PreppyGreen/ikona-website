@@ -1,4 +1,4 @@
-import { PROFESSIONAL_APPLICATION_STATUSES } from './professional-application.ts'
+import { PROFESSIONAL_APPLICATION_STATUSES, type ProfessionalApplicationStatus, type StoredProfessionalApplication } from './professional-application.ts'
 
 /** App-owned review record. It is also the application queue index. */
 export const PROFESSIONAL_REVIEW_TYPE = '$app:professional_review'
@@ -104,6 +104,50 @@ export function reviewQueueQuery(filter: 'all' | typeof REVIEW_STATUSES[number],
  * A missing application does not get an index. Two creates for one customer use the same handle.
  * This does not write either record.
  */
+export interface ReviewIndexField {
+  key: string
+  value: string
+}
+
+/**
+ * Creates the index once, or aligns only its status.
+ * An existing record keeps its submission time, notes, audit history, and operation claim.
+ */
+export function reviewIndexMutation(input: {
+  customerNumber: string
+  application: StoredProfessionalApplication
+  existingStatus: ProfessionalApplicationStatus | null
+}): { action: 'create' | 'align' | 'skip', fields: ReviewIndexField[] } {
+  if (input.existingStatus === input.application.status) {
+    return { action: 'skip', fields: [] }
+  }
+  if (input.existingStatus !== null) {
+    return { action: 'align', fields: [{ key: 'status', value: input.application.status }] }
+  }
+  const fields: ReviewIndexField[] = [
+    { key: 'schema_version', value: String(input.application.schemaVersion) },
+    { key: 'customer_id', value: input.customerNumber },
+    { key: 'status', value: input.application.status },
+    { key: 'applicant_name', value: `${input.application.firstName} ${input.application.lastName}` },
+    { key: 'business_name', value: input.application.businessName },
+    { key: 'email', value: input.application.email },
+    { key: 'submitted_at', value: input.application.submittedAt },
+    { key: 'professional_type', value: input.application.professionalType },
+    { key: 'postcode', value: input.application.postcode },
+    { key: 'methods', value: JSON.stringify(input.application.methods) },
+    { key: 'declaration_accepted_at', value: input.application.declarationAcceptedAt },
+    { key: 'operation_claim', value: JSON.stringify({ state: 'idle', action: null, operationId: null }) },
+    { key: 'audit', value: JSON.stringify([{ at: input.application.submittedAt, action: 'index-created', status: input.application.status }]) },
+  ]
+  if (input.application.instagram) {
+    fields.push({ key: 'instagram', value: input.application.instagram })
+  }
+  if (input.application.website) {
+    fields.push({ key: 'website', value: input.application.website })
+  }
+  return { action: 'create', fields }
+}
+
 export function reviewIndexRecovery(input: {
   applicationStatus: typeof REVIEW_STATUSES[number] | null
   indexStatus: typeof REVIEW_STATUSES[number] | null

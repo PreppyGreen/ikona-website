@@ -269,6 +269,34 @@ html:has(.ikona-desk) {
 
 .ikona-desk__card {
   padding: 1rem 1.1rem;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.ikona-desk__queue s-table,
+.ikona-desk__queue s-table-cell,
+.ikona-desk__queue a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ikona-desk__queue s-table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .ikona-desk__filters s-button {
+    flex: 1 1 100%;
+  }
+
+  .ikona-desk__meta,
+  .ikona-desk__toolbar,
+  .ikona-desk__pager {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }
 
 .ikona-desk__card h2,

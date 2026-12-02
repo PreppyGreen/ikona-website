@@ -15,7 +15,7 @@ export default defineEventHandler((event) => {
   }
   setHeader(event, 'access-control-allow-origin', origin)
   setHeader(event, 'vary', 'Origin')
-  setHeader(event, 'access-control-allow-headers', 'Authorization, Content-Type')
+  setHeader(event, 'access-control-allow-headers', 'Authorization, Content-Type, ngrok-skip-browser-warning')
   setHeader(event, 'access-control-allow-methods', 'GET, OPTIONS')
   if (event.method === 'OPTIONS') {
     setResponseStatus(event, 204)

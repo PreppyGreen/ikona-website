@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { buildQueue, deskDetailFromApplication, deskStatusLabel, fixtureDetail, fixtureQueueRecords, STOREFRONT_ELIGIBILITY_DISCREPANCY, unprovisionedQueue } from '../../shared/shopify/professional-desk'
-import { claimOperation, externalIdRecovery, reviewIndexRecovery, reviewQueueQuery } from '../../shared/shopify/professional-review'
+import { buildQueue, deskDetailFromApplication, deskStatusLabel, fixtureDetail, fixtureQueueRecords, unprovisionedQueue } from '../../shared/shopify/professional-desk'
+import { claimOperation, externalIdRecovery, reviewIndexMutation, reviewIndexRecovery, reviewQueueQuery } from '../../shared/shopify/professional-review'
 import type { StoredProfessionalApplication } from '../../shared/shopify/professional-application'
 
 const application: StoredProfessionalApplication = {
@@ -57,9 +57,16 @@ describe('professional review desk', () => {
       reviewRecord: 'absent',
     })
     expect(detail.applicationStatus).toBe('pending')
-    expect(detail.disagreement).toBe(STOREFRONT_ELIGIBILITY_DISCREPANCY)
-    expect(detail.disagreement).not.toContain('withholds professional pricing')
-    expect(detail.eligibilitySummary).not.toContain('withheld')
+    expect(detail.disagreement).toBeNull()
+    expect(detail.pricingSummary).toBe('Professional pricing is not active.')
+    expect(detail.eligibilitySummary).toBe('Pending review. Professional access is not active.')
+    expect(detail.customerDetails.lines).toEqual([
+      { label: 'Application status', value: 'Pending review' },
+      { label: 'Business name', value: 'Example Salon' },
+      { label: 'Submission date', value: expect.stringContaining('2026') },
+      { label: 'Professional pricing', value: 'Not active' },
+    ])
+    expect(detail.customerDetails.actionLabel).toBe('Open the professional application')
     expect(detail.customerBlock).toMatchObject({
       variant: 'pending',
       badge: 'Pending review',
@@ -95,6 +102,24 @@ describe('professional review desk', () => {
       { label: 'Application', value: 'Not required' },
     ])
     expect(detail.actions).toEqual([])
+    expect(detail.customerDetails.lines.map(line => line.value)).toEqual([
+      'Active',
+      'Fixture Salon',
+      'Fixture Salon UK',
+      'Verified professional pricing eligibility',
+    ])
+  })
+
+  it('shows no professional application when the customer is not eligible', () => {
+    const detail = fixtureDetail('empty')
+    expect(detail.customerDetails).toEqual({
+      lines: [
+        { label: 'Application', value: 'No professional application' },
+        { label: 'Professional access', value: 'Not active' },
+      ],
+      actionLabel: null,
+    })
+    expect(detail.actions).toEqual([])
   })
 
   it('repairs the review index from the customer application without scanning customers', () => {
@@ -105,6 +130,18 @@ describe('professional review desk', () => {
     expect(reviewIndexRecovery({ applicationStatus: 'pending', indexStatus: 'approved' })).toBe('align-index')
     expect(reviewIndexRecovery({ applicationStatus: null, indexStatus: null })).toBe('leave-absent')
     expect(reviewIndexRecovery({ applicationStatus: null, indexStatus: 'pending' })).toBe('orphan-index')
+    const created = reviewIndexMutation({ customerNumber: '1', application, existingStatus: null })
+    expect(created.action).toBe('create')
+    expect(created.fields.find(field => field.key === 'submitted_at')?.value).toBe(application.submittedAt)
+    expect(created.fields.some(field => field.key === 'internal_notes' || field.key === 'audit' && field.value.includes('notes'))).toBe(false)
+    expect(created.fields.find(field => field.key === 'audit')?.value).toContain('index-created')
+    const repeat = reviewIndexMutation({ customerNumber: '1', application, existingStatus: 'pending' })
+    expect(repeat).toEqual({ action: 'skip', fields: [] })
+    const aligned = reviewIndexMutation({ customerNumber: '1', application, existingStatus: 'approved' })
+    expect(aligned).toEqual({ action: 'align', fields: [{ key: 'status', value: 'pending' }] })
+    const service = readFileSync('server/services/shopify/professional-application.ts', 'utf8')
+    expect(service).toContain('ensureReviewIndex')
+    expect(service).not.toContain('customers(')
   })
 
   it('stops recovery when an external ID is ambiguous', () => {

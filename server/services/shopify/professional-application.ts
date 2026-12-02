@@ -195,5 +195,14 @@ export async function submitProfessionalApplication(input: AccountRequest & {
     }
     throw error
   }
-  return { status: 200, body: { status: 'pending' }, cookies: signedIn.result.cookies }
+  const customerNumber = /^gid:\/\/shopify\/Customer\/(\d{1,20})$/.exec(signedIn.applicant.id)?.[1] ?? ''
+  const { ensureReviewIndex } = await import('./professional-review-index')
+  const reviewIndex = customerNumber
+    ? await ensureReviewIndex({
+      customerNumber,
+      application: decision.record,
+      request: async <T>(query: string, variables?: Record<string, unknown>) => (await queryAdmin<T>(input.env, query, variables, input.fetchImpl)).data,
+    })
+    : 'incomplete'
+  return { status: 200, body: { status: 'pending', reviewIndex }, cookies: signedIn.result.cookies }
 }

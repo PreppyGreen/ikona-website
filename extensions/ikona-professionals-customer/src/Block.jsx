@@ -1,16 +1,22 @@
+import '@shopify/ui-extensions/preact'
 import { render } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 
 const APP_ORIGIN = 'https://splashing-enforced-jittery.ngrok-free.dev'
 const CUSTOMER_GID = /^gid:\/\/shopify\/Customer\/(\d{1,20})$/
 
-export default async function extension() {
+export default function extension() {
   render(<CustomerBlock />, document.body)
 }
 
+function customerNumber() {
+  const selected = shopify.data?.selected
+  const id = Array.isArray(selected) ? selected[0]?.id : ''
+  return CUSTOMER_GID.exec(typeof id === 'string' ? id : '')?.[1] ?? ''
+}
+
 function CustomerBlock() {
-  const customerId = shopify.data.selected?.[0]?.id ?? ''
-  const number = CUSTOMER_GID.exec(customerId)?.[1] ?? ''
+  const number = customerNumber()
   const [detail, setDetail] = useState(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -25,7 +31,11 @@ function CustomerBlock() {
     setDetail(null)
     void shopify.auth.idToken().then(async (token) => {
       const response = await fetch(`${APP_ORIGIN}/api/admin/professionals/${number}`, {
-        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+          'ngrok-skip-browser-warning': '1',
+        },
       })
       if (!response.ok) {
         throw new Error('unavailable')
@@ -44,11 +54,18 @@ function CustomerBlock() {
     }
   }, [number, attempt])
 
-  const reviewUrl = `https://admin.shopify.com/store/ikona-development/apps/${shopify.config.apiKey}/admin/professionals/${number}`
-  const block = detail?.customerBlock ?? null
+  const summary = detail?.customerDetails ?? null
+  const collapsed = summary?.lines?.[0]
+    ? `${summary.lines[0].label}: ${summary.lines[0].value}`.slice(0, 30)
+    : 'Professional record'
+  const apiKey = shopify.config?.apiKey || 'eda64edaf71498701eaf58ee6836baaa'
+  const reviewUrl = number
+    ? `https://admin.shopify.com/store/ikona-development/apps/${apiKey}/admin/professionals/${number}`
+    : ''
+
   return (
-    <s-admin-block heading="IKONA Professionals">
-      {!detail
+    <s-admin-block heading="IKONA Professionals" collapsedSummary={collapsed}>
+      {!summary
         ? (
             <s-stack gap="base">
               <s-text>{failed ? 'The professional record could not be read.' : 'Loading the professional record.'}</s-text>
@@ -57,12 +74,11 @@ function CustomerBlock() {
           )
         : (
             <s-stack gap="base">
-              <s-badge tone={block?.tone ?? 'neutral'}>{block?.badge ?? 'Professional record'}</s-badge>
-              {(block?.rows ?? []).map(row => (
-                <s-text key={row.label}>{row.label}: {row.value}</s-text>
+              {summary.lines.map(line => (
+                <s-text key={line.label}>{line.label}: {line.value}</s-text>
               ))}
-              {block?.actionLabel
-                ? <s-button href={reviewUrl}>{block.actionLabel}</s-button>
+              {summary.actionLabel && reviewUrl
+                ? <s-button href={reviewUrl} target="_top">{summary.actionLabel}</s-button>
                 : null}
             </s-stack>
           )}

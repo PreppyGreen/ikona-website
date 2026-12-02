@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { customerRequest, discoverCustomerGraphql, discoverOpenId, fetchJsonWebKeySet, postTokenRequest } from '../../../shared/shopify/clients'
 import { shopifyReadiness, type ShopifyEnv } from '../../../shared/shopify/config'
-import { CUSTOMER_COMPANY_CONTACTS, CUSTOMER_IDENTITY, CUSTOMER_PROFILE } from '../../../shared/shopify/documents'
-import { parseCompanyContacts, professionalEligibility, type ProfessionalEligibility } from '../../../shared/shopify/professional'
+import { CUSTOMER_IDENTITY, CUSTOMER_PROFILE } from '../../../shared/shopify/documents'
+import type { ProfessionalEligibility } from '../../../shared/shopify/professional'
 import { ShopifyRequestError } from '../../../shared/shopify/errors'
 import {
   accountDevUiEnabled,
@@ -336,24 +336,15 @@ export async function readProfessionalEligibility(input: {
   session: CustomerSession
   fetchImpl?: typeof fetch
 }): Promise<ProfessionalEligibility> {
-  const readiness = shopifyReadiness(input.env)
-  if (!readiness.storeDomain) {
+  if (!input.session.customerId) {
     return { eligible: false, reason: 'unreadable' }
   }
-  try {
-    const contacts = await customerRequest<unknown>({
-      storeDomain: readiness.storeDomain,
-      graphqlUrl: input.session.graphqlUrl,
-      accessToken: input.session.accessToken,
-      query: CUSTOMER_COMPANY_CONTACTS,
-      origin: siteOrigin(input.siteUrl),
-      fetchImpl: input.fetchImpl,
-    })
-    return professionalEligibility(parseCompanyContacts(contacts.data))
-  }
-  catch {
-    return { eligible: false, reason: 'unreadable' }
-  }
+  const { readStoredProfessionalAccess } = await import('./professional-access')
+  return readStoredProfessionalAccess({
+    env: input.env,
+    customerId: input.session.customerId,
+    fetchImpl: input.fetchImpl,
+  })
 }
 
 export function publicProfessionalStatus(eligibility: ProfessionalEligibility): { eligible: boolean, reason: string, locationName: string | null } {

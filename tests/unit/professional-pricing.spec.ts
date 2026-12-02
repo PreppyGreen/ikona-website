@@ -27,23 +27,50 @@ function contacts(locations = [location]) {
   })
 }
 
+function access(parsed: ReturnType<typeof contacts>, applicationStatus: 'not-applied' | 'pending' | 'approved' | 'declined' | 'suspended' | 'unreadable' = 'not-applied') {
+  const ids = parsed?.flatMap(contact => contact.locations.map(item => item.id)) ?? []
+  return professionalEligibility({
+    contacts: parsed,
+    applicationStatus,
+    marketLocationIds: parsed === null ? null : ids,
+    orderingLocationIds: parsed === null ? null : ids,
+  })
+}
+
 describe('professional eligibility and prices', () => {
   it('accepts only the single location Shopify returned for the customer', () => {
-    expect(professionalEligibility(contacts())).toEqual({ eligible: true, locationId: location.id, locationName: location.name })
-    expect(professionalEligibility(contacts([]))).toEqual({ eligible: false, reason: 'retail' })
-    expect(professionalEligibility(contacts([
+    expect(access(contacts())).toEqual({ eligible: true, locationId: location.id, locationName: location.name })
+    expect(access(contacts([]))).toEqual({ eligible: false, reason: 'retail' })
+    expect(access(contacts([
       location,
       { id: 'gid://shopify/CompanyLocation/2', name: 'Another location' },
     ]))).toEqual({ eligible: false, reason: 'ambiguous' })
-    expect(professionalEligibility(null)).toEqual({ eligible: false, reason: 'unreadable' })
+    expect(access(null)).toEqual({ eligible: false, reason: 'unreadable' })
     expect(parseCompanyContacts({
       customer: { companyContacts: { pageInfo: { hasNextPage: true }, nodes: [] } },
     })).toBeNull()
   })
 
+  it('withholds professional pricing while an application is pending, declined, or suspended', () => {
+    for (const applicationStatus of ['pending', 'declined', 'suspended'] as const) {
+      const decision = access(contacts(), applicationStatus)
+      expect(decision).toEqual({ eligible: false, reason: 'withheld' })
+      expect(buyerIdentityFor(decision, 'server-token').companyLocationId).toBeNull()
+    }
+    expect(access(contacts(), 'approved')).toEqual({ eligible: true, locationId: location.id, locationName: location.name })
+    expect(access(contacts(), 'not-applied')).toMatchObject({ eligible: true })
+    const offMarket = professionalEligibility({
+      contacts: contacts(),
+      applicationStatus: 'not-applied',
+      marketLocationIds: [],
+      orderingLocationIds: [location.id],
+    })
+    expect(offMarket).toEqual({ eligible: false, reason: 'market' })
+  })
+
   it('does not use a contextual price from a different company location', () => {
     const retail = [{ id: 'gid://shopify/ProductVariant/1', sku: 'IK-GW-20-001', price: { amount: '375.00', currencyCode: 'GBP' } }]
-    const eligibility = professionalEligibility(contacts())
+    const eligibility = access(contacts())
     const rejected = mapProfessionalPrices({
       eligibility,
       retail,
@@ -66,7 +93,7 @@ describe('professional eligibility and prices', () => {
     ])
     expect(professionalBasketRequest([{ sku: 'IK-GW-20-001', quantity: 2 }])).toEqual([{ sku: 'IK-GW-20-001', quantity: 2 }])
     expect(professionalBasketRequest([{ sku: 'IK-OTHER', quantity: 1, companyLocationId: location.id }])).toBeNull()
-    const identity = buyerIdentityFor(professionalEligibility(contacts()), 'server-token')
+    const identity = buyerIdentityFor(access(contacts()), 'server-token')
     expect(identity.companyLocationId).toBe(location.id)
     expect(redact(identity)).toMatchObject({ customerAccessToken: '[redacted]', companyLocationId: '[redacted]' })
     expect(buyerIdentityFor({ eligible: false, reason: 'retail' }, 'server-token').companyLocationId).toBeNull()
@@ -192,7 +219,7 @@ describe('professional catalogue validation', () => {
   it('accepts all 54 Shopify contextual prices for the approved location only', () => {
     expect(retail).toHaveLength(54)
     expect(new Set(retail.map(variant => variant.sku)).size).toBe(54)
-    const eligible = professionalEligibility(contacts())
+    const eligible = access(contacts())
     const prices = mapProfessionalPrices({
       eligibility: eligible,
       retail,
@@ -213,12 +240,12 @@ describe('professional catalogue validation', () => {
 
   it('drops professional prices when a later read revokes eligibility', () => {
     const first = mapProfessionalPrices({
-      eligibility: professionalEligibility(contacts()),
+      eligibility: access(contacts()),
       retail,
       contextual: { locationId: location.id, prices: contextual },
     })
     expect(first?.[0]?.trade).toBe(true)
-    const revoked = professionalEligibility(contacts([]))
+    const revoked = access(contacts([]))
     const second = mapProfessionalPrices({
       eligibility: revoked,
       retail,

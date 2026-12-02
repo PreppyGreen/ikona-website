@@ -1,21 +1,17 @@
 import { assessCheckoutUrl, decimalAmount } from './basket.ts'
+import type { CompanyContactLocation, CompanyContactRecord, ProfessionalEligibility } from './professional-access.ts'
 import { priceForAudience } from './pricing.ts'
 import { sanitiseShopifyText } from './sanitize.ts'
 import type { Money } from './types.ts'
 
-export interface CompanyContactLocation {
-  id: string
-  name: string
-}
-
-export interface CompanyContactRecord {
-  companyName: string | null
-  locations: CompanyContactLocation[]
-}
-
-export type ProfessionalEligibility =
-  | { eligible: true, locationId: string, locationName: string }
-  | { eligible: false, reason: 'retail' | 'ambiguous' | 'unreadable' }
+export type {
+  CompanyContactLocation,
+  CompanyContactRecord,
+  ProfessionalAccessInput,
+  ProfessionalApplicationGate,
+  ProfessionalEligibility,
+} from './professional-access.ts'
+export { professionalEligibility } from './professional-access.ts'
 
 export interface CataloguePrice {
   id: string
@@ -31,29 +27,6 @@ export interface ProfessionalPrice {
 }
 
 const SKU = /^IK-(?:GW|NA|IT)-(?:20|22|24)-00[1-6]$/
-
-export function professionalEligibility(contacts: CompanyContactRecord[] | null): ProfessionalEligibility {
-  if (contacts === null) {
-    return { eligible: false, reason: 'unreadable' }
-  }
-  const locations = new Map<string, CompanyContactLocation>()
-  for (const contact of contacts) {
-    for (const location of contact.locations) {
-      locations.set(location.id, location)
-    }
-  }
-  if (locations.size === 0) {
-    return { eligible: false, reason: 'retail' }
-  }
-  if (locations.size > 1) {
-    return { eligible: false, reason: 'ambiguous' }
-  }
-  const location = [...locations.values()][0]
-  if (!location?.id.startsWith('gid://shopify/CompanyLocation/')) {
-    return { eligible: false, reason: 'unreadable' }
-  }
-  return { eligible: true, locationId: location.id, locationName: location.name }
-}
 
 export function parseCompanyContacts(value: unknown): CompanyContactRecord[] | null {
   if (!value || typeof value !== 'object') {

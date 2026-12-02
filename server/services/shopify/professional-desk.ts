@@ -14,7 +14,8 @@ import {
   type DeskQueueRecord,
   type DeskStatusFilter,
 } from '../../../shared/shopify/professional-desk'
-import { PROFESSIONAL_REVIEW_TYPE, reviewHandle, reviewQueueQuery } from '../../../shared/shopify/professional-review'
+import { PROFESSIONAL_REVIEW_TYPE, reviewHandle, reviewIndexRecovery, reviewQueueQuery } from '../../../shared/shopify/professional-review'
+import { ensureReviewIndex } from './professional-review-index'
 import type { ShopifyEnv } from '../../../shared/shopify/config'
 import { ShopifyRequestError } from '../../../shared/shopify/errors'
 import { deskFailureStatus, type DeskAuthSuccess } from './professional-desk-auth'
@@ -189,7 +190,7 @@ export async function readProfessionalDeskQueue(input: {
         counts: Object.values(counts).some(count => count === null) ? null : counts as Record<ProfessionalApplicationStatus, number>,
         records,
         page: 1,
-        pageCount: result.page.pageInfo.hasNextPage ? 2 : 1,
+        pageCount: 1,
         pageSize: DESK_PAGE_SIZE,
         filter: input.filter,
         search: input.search,
@@ -228,15 +229,27 @@ export async function readProfessionalDeskCustomer(input: {
       return { ok: false, status: 404, reason: 'That customer was not found.' }
     }
     const market = await deskGraphql<MarketPayload>(input, MARKET_QUERY)
-    const review = await readReviewRecord(input, input.customerNumber)
+    let review = await readReviewRecord(input, input.customerNumber)
+    const stored = customer.customer.metafield?.value ?? null
+    const application = stored ? parseStoredProfessionalApplication(stored) : null
+    const recovery = reviewIndexRecovery({
+      applicationStatus: application?.status ?? null,
+      indexStatus: review.status,
+    })
+    if (application && (recovery === 'create-index' || recovery === 'align-index')) {
+      await ensureReviewIndex({
+        customerNumber: input.customerNumber,
+        application,
+        request: (query, variables) => deskGraphql(input, query, variables),
+      })
+      review = await readReviewRecord(input, input.customerNumber)
+    }
     const roles = rolesFrom(customer.customer)
     const markets = market.markets.nodes.filter(item => item.handle === PROFESSIONAL_MARKET_HANDLE)
     const selected = markets.length === 1 ? markets[0] : null
     const locations = selected?.conditions?.companyLocationsCondition?.companyLocations
     const marketUnreadable = market.markets.pageInfo.hasNextPage || markets.length !== 1 || locations?.pageInfo.hasNextPage === true
     const accountName = [customer.customer.firstName, customer.customer.lastName].filter(Boolean).join(' ')
-    const stored = customer.customer.metafield?.value ?? null
-    const application = stored ? parseStoredProfessionalApplication(stored) : null
     return {
       ok: true,
       detail: deskDetailFromApplication({

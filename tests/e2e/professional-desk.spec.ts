@@ -52,8 +52,9 @@ test('the professional desk is private and does not use the storefront', async (
   await expect(page.getByText('Not recorded').first()).toBeVisible()
 
   await page.goto('/admin/professionals/90000001?fixture=disagreement')
-  await expect(page.getByText('does not read the application status')).toBeVisible()
-  await expect(page.getByText('withholds professional pricing')).toHaveCount(0)
+  await expect(page.getByText('Professional access is not active.')).toBeVisible()
+  await expect(page.getByText('does not read the application status')).toHaveCount(0)
+  await expect(page.locator('s-button', { hasText: 'Approve application' })).toHaveAttribute('disabled', '')
 
   await page.goto('/admin/professionals/block?fixture=eligible')
   await expect(page.getByText('Professional access active')).toBeVisible()

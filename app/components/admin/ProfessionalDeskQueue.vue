@@ -127,7 +127,7 @@ const showPager = computed(() => props.queue.records.length > 0 && (props.queue.
         <s-button type="submit" variant="primary">Open application</s-button>
       </form>
     </section>
-    <section v-else class="ikona-desk__card">
+    <section v-else class="ikona-desk__card ikona-desk__queue">
       <s-section v-if="queue.records.length === 0" heading="No applications">
         <s-paragraph>{{ emptyCopy() }}</s-paragraph>
         <s-paragraph v-if="queue.filter !== 'all'">
