@@ -53,3 +53,11 @@ The submission checks the site origin, validates the body on the server, and lim
 A new application is written with Shopify compare-and-set. `compareDigest` is `null`, so the write succeeds only when that metafield is still absent. If another request creates it first, the mutation does not replace the stored application or its review decision.
 
 `/professionals/review` is rendered only when `import.meta.dev` is true. The production build returns 404 for it. The fixture uses an example address and does not read a live customer.
+
+## Read-only review desk
+
+Phase 4E.2 adds `/admin/professionals` for staff. It is not the storefront, and it is not accepted. The public framing rules are unchanged except on that document, which may be framed by `https://admin.shopify.com`. Staff routes require a Shopify Admin session token and are `private, no-store`. A customer session is not accepted.
+
+The queue cannot list every application yet. On 2 December 2026 the Admin `customers` query ignored metafield filters, so the desk does not scan customers. The proposed index is an app-owned metaobject, `$app:professional_review`, with admin access `MERCHANT_READ`, storefront access `NONE`, and customer-account access `NONE`. Its status, name, business, email, and submission time are the filterable fields. Internal notes and the audit history stay on that record. The customer-friendly decision reason is a separate field and is not copied to the customer in this milestone. `npm run shopify:review:plan` reads whether the definition exists and does not create it. No existing customer is backfilled.
+
+Until that index is approved, a staff member opens one customer by Shopify customer number. A missing review record stays visible. Decision actions are shown and disabled. The proposed app name is IKONA Professionals. `shopify.app.toml` and `extensions/ikona-professionals-customer/` are the configuration to approve before any app release, extension install, or rename. The installed app remains IKONA Commerce Integration Dev.

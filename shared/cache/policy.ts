@@ -12,7 +12,7 @@ export const SESSION_COOKIE_NAMES = [
 ] as const
 
 /** Exact paths and their wildcard children are private. `/api` does not match `/api/` unless both are listed via the prefix rule. */
-export const PRIVATE_ROUTES = ['/api', '/account', '/basket', '/search', '/preview', '/professionals/apply', '/professionals/review'] as const
+export const PRIVATE_ROUTES = ['/api', '/account', '/basket', '/search', '/preview', '/professionals/apply', '/professionals/review', '/admin/professionals'] as const
 
 export const PUBLIC_ROUTES = [
   '/',

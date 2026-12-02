@@ -1,0 +1,15 @@
+# Proposed customer-details block. Do not deploy until the app configuration is approved.
+api_version = "2026-10"
+
+[[extensions]]
+name = "IKONA Professionals"
+handle = "ikona-professionals-customer"
+type = "ui_extension"
+
+[[extensions.targeting]]
+module = "./src/Block.js"
+target = "admin.customer-details.block.render"
+
+[extensions.capabilities]
+api_access = true
+network_access = true

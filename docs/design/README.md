@@ -57,5 +57,9 @@ Closed on 1 December 2026. The settings and limitations are in `SHOPIFY-CHECKOUT
 
 Closed on 2 December 2026. The visual design is commit `b00e22d` and the live acceptance is commit `a592b77`. Screenshots in `review/phase-4d/` show the public page, the application form, validation, the confirmation, and a pending account panel at 320, 390, 768 and 1440 pixels. The form, validation, confirmation, and account files are fixtures. They are labelled on the page and they are not live Shopify applications. The live development-store session is in `review/phase-4d-acceptance/`. Those files do not replace the frozen homepage or account baselines.
 
+## Phase 4E.2 professional desk
+
+Not accepted. Screenshots in `review/phase-4e-desk/` show the local read-only desk. Files with `fixture` in the name are labelled fixtures. `local-detail-pending.png` and `local-detail-existing-professional.png` are development-store reads through the local preview, not a Shopify Admin session. They do not change the frozen storefront or account baselines.
+
 ## Implementation constraints
 Use official logo, burgundy #400D18, deep burgundy #28080E, champagne #E3C99B, ivory #FAF7F2. Serif display and existing approved sans-serif functional typography. Consumer shopping first; professional access secondary. Shopify is authoritative for prices, inventory and eligibility. Hosted checkout only. Fixed pack weights 85g weft and 50g nanos/tapes. Six provisional shades, three lengths. No invented reviews, claims, delivery promises, wishlist or unapproved products. All imagery is provisional. Do not extract commercial imagery from mockups. Keep these files outside public/. Review with owner before implementation.

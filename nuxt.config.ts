@@ -25,6 +25,27 @@ function developmentAllowedHost(value: string | undefined) {
 
 const devAllowedHost = developmentAllowedHost(process.env.NUXT_DEV_ALLOWED_HOST)
 
+function adminFrameHeaders(production: boolean) {
+  return {
+    xFrameOptions: false as const,
+    contentSecurityPolicy: production
+      ? {
+          'base-uri': ["'none'"],
+          'connect-src': ["'self'", 'https://cdn.shopify.com', 'https://admin.shopify.com', 'https://*.myshopify.com'],
+          'font-src': ["'self'", 'https://cdn.shopify.com'],
+          'form-action': ["'self'"],
+          'frame-ancestors': ['https://admin.shopify.com'],
+          'img-src': ["'self'", 'data:', 'https://cdn.shopify.com'],
+          'object-src': ["'none'"],
+          'script-src': ["'self'", 'https://cdn.shopify.com', "'strict-dynamic'", "'nonce-{{nonce}}'"],
+          'script-src-attr': ["'none'"],
+          'style-src': ["'self'", "'unsafe-inline'", 'https://cdn.shopify.com'],
+          'upgrade-insecure-requests': true,
+        }
+      : false as const,
+  }
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-28',
   devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
@@ -70,6 +91,7 @@ export default defineNuxtConfig({
       siteUrl: localHttps ? 'https://localhost:3000' : 'http://127.0.0.1:3000',
       environment: 'local',
       accountDevUi: false,
+      professionalDeskPreview: false,
     },
   },
   app: {
@@ -123,5 +145,9 @@ export default defineNuxtConfig({
         microphone: [],
       },
     },
+  },
+  routeRules: {
+    '/admin/professionals': { security: { headers: adminFrameHeaders(isProduction) } },
+    '/admin/professionals/**': { security: { headers: adminFrameHeaders(isProduction) } },
   },
 })

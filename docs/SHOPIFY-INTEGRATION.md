@@ -206,7 +206,7 @@ Local security checks, distinct from deployed CloudFront behaviour:
 | Anonymous and retail professional prices | The price and basket routes require a signed-in session. A retail customer receives no professional amount. A browser company location is not used. |
 | Public catalogue prices | The public homepage does not render a Shopify price. A retail audience cannot receive a contextual price. |
 | Private responses | Account, basket, and trade-pricing responses are classified `private, no-store`. Run validation also reads the local Cache-Control header. |
-| Planned CloudFront separation | The undeployed template forwards no cookies on public HTML and uses the managed caching-disabled policy on `/api`, `/account`, and `/basket`. A cached public response therefore cannot vary by the professional session. This has not been observed on a distribution. |
+| Planned CloudFront separation | The undeployed template forwards no cookies on public HTML and uses the managed caching-disabled policy on `/api`, `/account`, and `/basket`. A cached public response therefore cannot vary by the professional session. This has not been observed on a distribution. The professional desk needs two further private behaviours before any deployment: `/admin/professionals` and `/api/admin/professionals`. Both must forward `Authorization`, cache nothing, and must not use the static response-headers policy that sends `X-Frame-Options: DENY`. The public behaviour stays unchanged. |
 | Diagnostics | Validation output is refused if it contains a URL, a cart identifier, an access token, or a session cookie. |
 
 Phase 1B development integration is complete. These production readiness gates remain open:

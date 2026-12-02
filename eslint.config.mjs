@@ -11,5 +11,6 @@ export default withNuxt({
     'test-results/**',
     'infrastructure/**',
     'docs/**',
+    'extensions/**',
   ],
 })
