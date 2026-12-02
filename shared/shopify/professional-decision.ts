@@ -260,7 +260,7 @@ const NEXT_STAGE: Record<ReviewAction, DecisionStage[]> = {
   approve: ['company', 'location', 'contact', 'role', 'market', 'price', 'recorded'],
   decline: ['recorded'],
   reopen: ['recorded'],
-  suspend: ['role', 'recorded'],
+  suspend: ['role', 'market', 'price', 'recorded'],
   reinstate: ['role', 'market', 'price', 'recorded'],
 }
 
@@ -341,6 +341,42 @@ export function marketStillContains(actual: MarketMembership, requiredIds: reado
     return false
   }
   return requiredIds.every(id => actual.ids.includes(id))
+}
+
+/** Removing one location must keep every other location already read. A truncated page is not a safe set. */
+export function marketRemovalPlan(current: MarketMembership, locationId: string): { ok: true, remove: boolean, remainingIds: string[] } | { ok: false, reason: 'truncated' | 'invalid' } {
+  if (!GID.test(locationId) || current.ids.some(id => !GID.test(id))) {
+    return { ok: false, reason: 'invalid' }
+  }
+  if (current.truncated) {
+    return { ok: false, reason: 'truncated' }
+  }
+  const remainingIds = current.ids.filter(id => id !== locationId)
+  return { ok: true, remove: remainingIds.length !== current.ids.length, remainingIds }
+}
+
+export type LocationRetention = 'remove' | 'shared' | 'unmanaged' | 'unreadable'
+
+/**
+ * Only the location created for this customer can leave the market.
+ * Another ordering contact, a different external id, or an incomplete contact read keeps the location in place.
+ */
+export function locationRetention(input: {
+  customerNumber: string
+  externalId: string | null
+  otherOrderingContacts: number
+  contactsReadable: boolean
+}): LocationRetention {
+  if (!input.contactsReadable || !Number.isInteger(input.otherOrderingContacts) || input.otherOrderingContacts < 0 || !/^\d{1,20}$/.test(input.customerNumber)) {
+    return 'unreadable'
+  }
+  if (input.externalId !== locationExternalId(input.customerNumber)) {
+    return 'unmanaged'
+  }
+  if (input.otherOrderingContacts > 0) {
+    return 'shared'
+  }
+  return 'remove'
 }
 
 export function idleMarketLock(): MarketLock {
@@ -456,6 +492,54 @@ function moneyScale(value: string): string | null {
   }
   const fraction = (match[2] ?? '').padEnd(4, '0')
   return `${match[1] ?? '0'}.${fraction}`
+}
+
+export const GENIUS_WEFT_PRICE_SKUS = ['IK-GW-20-001', 'IK-GW-22-001', 'IK-GW-24-001'] as const
+
+/** Amounts Shopify has returned for these development-store variants. They are not calculated here. */
+export const GENIUS_WEFT_RETAIL_AMOUNTS = {
+  'IK-GW-20-001': '375.00',
+  'IK-GW-22-001': '425.00',
+  'IK-GW-24-001': '475.00',
+} as const
+
+export const GENIUS_WEFT_PROFESSIONAL_AMOUNTS = {
+  'IK-GW-20-001': '337.50',
+  'IK-GW-22-001': '382.50',
+  'IK-GW-24-001': '427.50',
+} as const
+
+export interface ObservedVariantPrice {
+  sku: string
+  retailAmount: string
+  contextualAmount: string | null
+  currencyCode: string | null
+}
+
+export function moneyMatches(left: string, right: string): boolean {
+  const first = moneyScale(left)
+  const second = moneyScale(right)
+  return first !== null && first === second
+}
+
+export function cataloguePricesConfirmed(variants: readonly ObservedVariantPrice[], expected: Readonly<Record<string, string>>, kind: 'professional' | 'retail'): { ok: true, amount: string, currency: 'GBP' } | { ok: false } {
+  for (const sku of GENIUS_WEFT_PRICE_SKUS) {
+    const variant = variants.find(item => item.sku === sku)
+    const target = expected[sku]
+    const retail = GENIUS_WEFT_RETAIL_AMOUNTS[sku]
+    if (!variant || !target || variant.currencyCode !== 'GBP' || variant.contextualAmount === null) {
+      return { ok: false }
+    }
+    if (!moneyMatches(variant.retailAmount, retail) || !moneyMatches(variant.contextualAmount, target)) {
+      return { ok: false }
+    }
+    const professional = !moneyMatches(variant.contextualAmount, variant.retailAmount)
+    if (kind === 'professional' ? !professional : professional) {
+      return { ok: false }
+    }
+  }
+  const twenty = variants.find(item => item.sku === 'IK-GW-20-001')
+  return twenty?.contextualAmount ? { ok: true, amount: twenty.contextualAmount, currency: 'GBP' } : { ok: false }
 }
 
 export function professionalPriceObserved(retailAmount: string, contextual: { amount: string, currencyCode: string } | null): { ok: true, amount: string, currency: 'GBP' } | { ok: false } {

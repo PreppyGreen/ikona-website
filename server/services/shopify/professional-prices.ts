@@ -1,3 +1,4 @@
+import { decimalAmount } from '../../../shared/shopify/basket'
 import { shopifyReadiness, type ShopifyEnv } from '../../../shared/shopify/config'
 import { PROFESSIONAL_BUYER_PRICES, PROFESSIONAL_RETAIL_PRICES } from '../../../shared/shopify/documents'
 import {
@@ -18,6 +19,34 @@ import {
   type AccountResult,
 } from './customer-account'
 import { queryStorefront } from './storefront'
+
+/** Shopify contextual variant amounts for one approved company location. Null leaves the retail catalogue unchanged. */
+export async function professionalVariantAmounts(input: {
+  env: ShopifyEnv
+  accessToken: string
+  companyLocationId: string
+  fetchImpl?: typeof fetch
+}): Promise<Map<string, string> | null> {
+  const result = await queryStorefront<unknown>(input.env, PROFESSIONAL_BUYER_PRICES, {
+    customerAccessToken: input.accessToken,
+    companyLocationId: input.companyLocationId,
+  }, input.fetchImpl, [input.accessToken])
+  const prices = parseProfessionalCatalogue(result.data)
+  if (!prices) {
+    return null
+  }
+  const amounts = new Map<string, string>()
+  for (const price of prices) {
+    if (price.price.currencyCode !== 'GBP') {
+      continue
+    }
+    const amount = decimalAmount(price.price.amount)
+    if (amount) {
+      amounts.set(price.id, amount)
+    }
+  }
+  return amounts.size > 0 ? amounts : null
+}
 
 export async function readAuthenticatedProfessionalPrices(input: {
   env: ShopifyEnv

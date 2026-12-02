@@ -3,6 +3,7 @@ import { pendingApplicationRecord, type ProfessionalApplicant } from '../../shar
 import {
   advanceOperation,
   appendAudit,
+  cataloguePricesConfirmed,
   claimWasLost,
   completeDecision,
   customerIsProtected,
@@ -10,11 +11,15 @@ import {
   decisionMetafieldValue,
   externalIdSearch,
   DECISION_LEASE_MS,
+  GENIUS_WEFT_PROFESSIONAL_AMOUNTS,
+  GENIUS_WEFT_RETAIL_AMOUNTS,
   heldMarketLock,
   idleMarketLock,
   interruptOperation,
+  locationRetention,
   marketLockMove,
   marketMembershipPlan,
+  marketRemovalPlan,
   marketStillContains,
   nextDecisionStage,
   operationObservation,
@@ -52,6 +57,10 @@ function pending(): DecisionApplication {
 }
 
 const address = { address1: '1 Test Lane', city: 'London', postcode: 'SW1A 1AA', countryCode: 'GB' as const }
+
+function variant(sku: string, retailAmount: string, contextualAmount: string) {
+  return { sku, retailAmount, contextualAmount, currencyCode: 'GBP' }
+}
 
 describe('professional decision claims', () => {
   it('refuses the accepted development customers', () => {
@@ -169,6 +178,73 @@ describe('professional decision claims', () => {
       ids: ['gid://shopify/CompanyLocation/1', 'gid://shopify/CompanyLocation/3'],
       truncated: false,
     }, ['gid://shopify/CompanyLocation/1', 'gid://shopify/CompanyLocation/2'])).toBe(false)
+  })
+
+  it('removes one dedicated location and keeps every other market location', () => {
+    const plan = marketRemovalPlan({
+      ids: ['gid://shopify/CompanyLocation/1', 'gid://shopify/CompanyLocation/2', 'gid://shopify/CompanyLocation/3'],
+      truncated: false,
+    }, 'gid://shopify/CompanyLocation/2')
+    expect(plan).toEqual({
+      ok: true,
+      remove: true,
+      remainingIds: ['gid://shopify/CompanyLocation/1', 'gid://shopify/CompanyLocation/3'],
+    })
+    expect(marketRemovalPlan({
+      ids: ['gid://shopify/CompanyLocation/1'],
+      truncated: false,
+    }, 'gid://shopify/CompanyLocation/9')).toEqual({
+      ok: true,
+      remove: false,
+      remainingIds: ['gid://shopify/CompanyLocation/1'],
+    })
+    expect(marketRemovalPlan({ ids: ['gid://shopify/CompanyLocation/1'], truncated: true }, 'gid://shopify/CompanyLocation/1')).toEqual({ ok: false, reason: 'truncated' })
+  })
+
+  it('keeps a shared or unmanaged location in the professional market', () => {
+    expect(locationRetention({
+      customerNumber: '29620304576842',
+      externalId: 'ikona-customer-29620304576842-location',
+      otherOrderingContacts: 0,
+      contactsReadable: true,
+    })).toBe('remove')
+    expect(locationRetention({
+      customerNumber: '29620304576842',
+      externalId: 'ikona-customer-29620304576842-location',
+      otherOrderingContacts: 1,
+      contactsReadable: true,
+    })).toBe('shared')
+    expect(locationRetention({
+      customerNumber: '29620304576842',
+      externalId: 'salon-uk',
+      otherOrderingContacts: 0,
+      contactsReadable: true,
+    })).toBe('unmanaged')
+    expect(locationRetention({
+      customerNumber: '29620304576842',
+      externalId: 'ikona-customer-29620304576842-location',
+      otherOrderingContacts: 0,
+      contactsReadable: false,
+    })).toBe('unreadable')
+    expect(nextDecisionStage('suspend', 'role')).toBe('market')
+    expect(nextDecisionStage('suspend', 'price')).toBe('recorded')
+  })
+
+  it('accepts Shopify professional and retail catalogue amounts only when they match the variant', () => {
+    const professional = [
+      variant('IK-GW-20-001', '375.00', '337.50'),
+      variant('IK-GW-22-001', '425.00', '382.50'),
+      variant('IK-GW-24-001', '475.00', '427.50'),
+    ]
+    const retail = [
+      variant('IK-GW-20-001', '375.00', '375.00'),
+      variant('IK-GW-22-001', '425.00', '425.00'),
+      variant('IK-GW-24-001', '475.00', '475.00'),
+    ]
+    expect(cataloguePricesConfirmed(professional, GENIUS_WEFT_PROFESSIONAL_AMOUNTS, 'professional')).toEqual({ ok: true, amount: '337.50', currency: 'GBP' })
+    expect(cataloguePricesConfirmed(retail, GENIUS_WEFT_PROFESSIONAL_AMOUNTS, 'professional').ok).toBe(false)
+    expect(cataloguePricesConfirmed(retail, GENIUS_WEFT_RETAIL_AMOUNTS, 'retail')).toEqual({ ok: true, amount: '375.00', currency: 'GBP' })
+    expect(cataloguePricesConfirmed(professional, GENIUS_WEFT_RETAIL_AMOUNTS, 'retail').ok).toBe(false)
   })
 
   it('lets one operation hold the market lock and makes the other wait', () => {

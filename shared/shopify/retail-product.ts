@@ -276,6 +276,20 @@ export function mapRetailProductDetail(data: RetailProductQuery, packWeights: Re
   }
 }
 
+/** Replaces a variant amount only with a Shopify contextual amount for that same variant. */
+export function applyProfessionalProductPrices(product: ResolvedRetailProduct, amounts: ReadonlyMap<string, string>): { product: ResolvedRetailProduct, applied: boolean } {
+  let applied = false
+  const variants = product.variants.map((variant) => {
+    const amount = amounts.get(variant.merchandiseId)
+    if (!amount || amount === variant.price) {
+      return variant
+    }
+    applied = true
+    return { ...variant, price: amount }
+  })
+  return { product: applied ? { ...product, variants } : product, applied }
+}
+
 export function toPublicRetailProduct(product: ResolvedRetailProduct): RetailProductDetail {
   return {
     handle: product.handle,

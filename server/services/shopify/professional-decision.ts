@@ -15,7 +15,10 @@ import {
   locationLookupId,
   marketLockMove,
   marketLockValue,
+  cataloguePricesConfirmed,
+  locationRetention,
   marketMembershipPlan,
+  marketRemovalPlan,
   marketStillContains,
   nextDecisionStage,
   parseAudit,
@@ -23,7 +26,8 @@ import {
   parseMarketLock,
   prepareDecision,
   PROFESSIONAL_MARKET_LOCK_KEY,
-  professionalPriceObserved,
+  GENIUS_WEFT_PROFESSIONAL_AMOUNTS,
+  GENIUS_WEFT_RETAIL_AMOUNTS,
   readCustomerReason,
   readInternalNotes,
   readVerifiedAddress,
@@ -202,9 +206,24 @@ const ADD_MARKET_LOCATIONS = `
   }
 `
 
+const REMOVE_MARKET_LOCATIONS = `
+  mutation DecisionMarketRemove($id: ID!, $locationIds: [ID!]!) {
+    marketUpdate(id: $id, input: { conditions: { conditionsToDelete: { companyLocationsCondition: { companyLocationIds: $locationIds } } } }) {
+      market { id }
+      userErrors { field message }
+    }
+  }
+`
+
+const READ_LOCATION = `
+  query DecisionLocation($id: ID!) {
+    companyLocation(id: $id) { id externalId company { id } }
+  }
+`
+
 const READ_PRICE = `
   query DecisionPrice($query: String!, $locationId: ID!) {
-    productVariants(first: 3, query: $query) {
+    productVariants(first: 10, query: $query) {
       nodes {
         sku
         price
@@ -408,10 +427,14 @@ async function runStage(input: {
       : ensureOrdering(input.request, input.application)
   }
   if (input.stage === 'market') {
-    return ensureMarket(input.request, number, input.application, Date.parse(input.now))
+    return input.application.operation?.action === 'suspend'
+      ? removeDedicatedMarket(input.request, number, input.customerId, input.application, Date.parse(input.now))
+      : ensureMarket(input.request, number, input.application, Date.parse(input.now))
   }
   if (input.stage === 'price') {
-    return ensurePrice(input.request, input.application)
+    return input.application.operation?.action === 'suspend'
+      ? confirmSuspendedAccess(input.request, number, input.customerId, input.application)
+      : ensurePrice(input.request, input.application)
   }
   return { ok: true, resources: {} }
 }
@@ -624,19 +647,186 @@ async function ensureMarket(request: Graphql, customerNumberValue: string, appli
   }
 }
 
+async function removeDedicatedMarket(request: Graphql, customerNumberValue: string, customerId: string, application: DecisionApplication, now: number) {
+  const locationId = application.operation?.locationId
+  const companyId = application.operation?.companyId
+  const contactId = application.operation?.contactId
+  const operationId = application.operation?.operationId
+  if (!locationId || !companyId || !contactId || !operationId) {
+    return { ok: false as const, message: 'The company location could not be identified, so the professional market was not changed.' }
+  }
+  const ordering = await orderingCleared(request, contactId, locationId)
+  if (!ordering.ok) {
+    return ordering
+  }
+  const retention = await readLocationRetention(request, customerNumberValue, customerId, companyId, contactId, locationId)
+  if (!retention.ok) {
+    return retention
+  }
+  if (retention.retention === 'unreadable') {
+    return { ok: false as const, message: 'The company contacts could not be read completely. The professional market was not changed.' }
+  }
+  if (retention.retention !== 'remove') {
+    return { ok: true as const, resources: {} }
+  }
+  const acquired = await acquireMarketLock(request, operationId, customerNumberValue, now)
+  if (!acquired.ok) {
+    return acquired
+  }
+  try {
+    const before = await readMarket(request)
+    if (!before.ok) {
+      return before
+    }
+    const plan = marketRemovalPlan(before.membership, locationId)
+    if (!plan.ok) {
+      return { ok: false as const, message: plan.reason === 'truncated'
+        ? 'The professional market has more locations than this update can read. It was not changed.'
+        : 'The professional market location could not be confirmed. It was not changed.' }
+    }
+    if (plan.remove) {
+      const removed = await removeLocations(request, before.marketId, [locationId])
+      if (!removed.ok) {
+        return removed
+      }
+    }
+    const after = await readMarket(request)
+    if (!after.ok) {
+      return after
+    }
+    if (!marketStillContains(after.membership, plan.remainingIds) || after.membership.ids.includes(locationId)) {
+      const missing = plan.remainingIds.filter(id => !after.membership.ids.includes(id))
+      const repaired = await addLocations(request, before.marketId, missing)
+      if (!repaired.ok) {
+        return repaired
+      }
+      const checked = await readMarket(request)
+      if (!checked.ok || !marketStillContains(checked.membership, plan.remainingIds) || checked.membership.ids.includes(locationId)) {
+        return { ok: false as const, message: 'The professional market did not keep the other locations. Suspension has not been recorded.' }
+      }
+    }
+    return { ok: true as const, resources: {} }
+  }
+  finally {
+    await releaseMarketLock(request, operationId, customerNumberValue)
+  }
+}
+
+async function confirmSuspendedAccess(request: Graphql, customerNumberValue: string, customerId: string, application: DecisionApplication) {
+  const locationId = application.operation?.locationId
+  const companyId = application.operation?.companyId
+  const contactId = application.operation?.contactId
+  if (!locationId || !companyId || !contactId) {
+    return { ok: false as const, message: 'The company location could not be identified, so suspension was not recorded.' }
+  }
+  const ordering = await orderingCleared(request, contactId, locationId)
+  if (!ordering.ok) {
+    return ordering
+  }
+  const retention = await readLocationRetention(request, customerNumberValue, customerId, companyId, contactId, locationId)
+  if (!retention.ok) {
+    return retention
+  }
+  const market = await readMarket(request)
+  if (!market.ok) {
+    return market
+  }
+  if (retention.retention === 'unreadable') {
+    return { ok: false as const, message: 'The company contacts could not be read completely. Suspension has not been recorded.' }
+  }
+  if (retention.retention === 'remove') {
+    if (market.membership.truncated || market.membership.ids.includes(locationId)) {
+      return { ok: false as const, message: 'The dedicated location is still in the professional market. Suspension has not been recorded.' }
+    }
+    const prices = await readVariantPrices(request, locationId)
+    const observed = cataloguePricesConfirmed(prices.variants, GENIUS_WEFT_RETAIL_AMOUNTS, 'retail')
+    if (!observed.ok) {
+      return { ok: false as const, message: 'Shopify still returned a professional price for this location. Suspension has not been recorded.' }
+    }
+    return { ok: true as const, resources: {}, price: { amount: observed.amount, currency: observed.currency } }
+  }
+  if (!market.membership.ids.includes(locationId)) {
+    return { ok: false as const, message: 'A shared location is no longer in the professional market. Suspension has not been recorded.' }
+  }
+  return { ok: true as const, resources: {} }
+}
+
+async function readLocationRetention(request: Graphql, customerNumberValue: string, customerId: string, companyId: string, contactId: string, locationId: string) {
+  const location = await request<{ companyLocation: { id: string, externalId: string | null, company: { id: string } | null } | null }>(READ_LOCATION, { id: locationId })
+  if (!location.companyLocation || location.companyLocation.company?.id !== companyId) {
+    return { ok: false as const, message: 'The company location could not be confirmed, so the professional market was not changed.' }
+  }
+  const access = await readCompanyAccess(request, companyId)
+  if (!access.ok) {
+    return access
+  }
+  let otherOrderingContacts = 0
+  for (const contact of access.contacts) {
+    if (contact.id === contactId || contact.customerId === customerId) {
+      continue
+    }
+    const assignments = await readAssignments(request, contact.id)
+    if (!assignments.ok) {
+      return assignments
+    }
+    if (assignments.assignments.some(item => item.locationId === locationId && item.roleName.trim().toLowerCase() === 'ordering only')) {
+      otherOrderingContacts += 1
+    }
+  }
+  return {
+    ok: true as const,
+    retention: locationRetention({
+      customerNumber: customerNumberValue,
+      externalId: location.companyLocation.externalId,
+      otherOrderingContacts,
+      contactsReadable: true,
+    }),
+  }
+}
+
+async function orderingCleared(request: Graphql, contactId: string, locationId: string) {
+  const assignments = await readAssignments(request, contactId)
+  if (!assignments.ok) {
+    return assignments
+  }
+  if (assignments.assignments.some(item => item.locationId === locationId && item.roleName.trim().toLowerCase() === 'ordering only')) {
+    return { ok: false as const, message: 'Ordering only is still assigned, so the professional market was not changed.' }
+  }
+  return { ok: true as const }
+}
+
+interface VariantPriceNode {
+  sku: string | null
+  price: string
+  contextualPricing: { price: { amount: string, currencyCode: string } | null } | null
+}
+
+async function readVariantPrices(request: Graphql, locationId: string) {
+  const result = await request<{ productVariants: { nodes: VariantPriceNode[] } }>(READ_PRICE, {
+    query: 'sku:IK-GW-20-001 OR sku:IK-GW-22-001 OR sku:IK-GW-24-001',
+    locationId,
+  })
+  return { ok: true as const, variants: variantsFrom(result.productVariants.nodes) }
+}
+
+function variantsFrom(nodes: VariantPriceNode[]) {
+  return nodes.flatMap(node => node.sku ? [{
+    sku: node.sku,
+    retailAmount: node.price,
+    contextualAmount: node.contextualPricing?.price?.amount ?? null,
+    currencyCode: node.contextualPricing?.price?.currencyCode ?? null,
+  }] : [])
+}
+
 async function ensurePrice(request: Graphql, application: DecisionApplication) {
   const locationId = application.operation?.locationId
   if (!locationId) {
     return { ok: false as const, message: 'The location is missing, so Shopify’s professional price was not read.' }
   }
-  const result = await request<{ productVariants: { nodes: Array<{ sku: string | null, price: string, contextualPricing: { price: { amount: string, currencyCode: string } | null } | null }> } }>(READ_PRICE, {
-    query: 'sku:IK-GW-20-001',
-    locationId,
-  })
-  const variant = result.productVariants.nodes.find(item => item.sku === 'IK-GW-20-001')
-  const observed = professionalPriceObserved(variant?.price ?? '', variant?.contextualPricing?.price ?? null)
+  const prices = await readVariantPrices(request, locationId)
+  const observed = cataloguePricesConfirmed(prices.variants, GENIUS_WEFT_PROFESSIONAL_AMOUNTS, 'professional')
   if (!observed.ok) {
-    return { ok: false as const, message: 'Shopify did not return a professional price for this location. The application has not been approved.' }
+    return { ok: false as const, message: 'Shopify did not return the professional prices for this location. The decision has not been recorded.' }
   }
   return { ok: true as const, resources: {}, price: { amount: observed.amount, currency: observed.currency } }
 }
@@ -705,6 +895,17 @@ async function readMarket(request: Graphql): Promise<{ ok: true, marketId: strin
     marketId: matches[0]!.id,
     membership: { ids: locations.nodes.map(node => node.id), truncated: locations.pageInfo.hasNextPage },
   }
+}
+
+async function removeLocations(request: Graphql, marketId: string, locationIds: string[]) {
+  if (locationIds.length === 0) {
+    return { ok: true as const }
+  }
+  const result = await request<{ marketUpdate: { market: { id: string } | null, userErrors: Array<{ message: string }> } }>(REMOVE_MARKET_LOCATIONS, { id: marketId, locationIds })
+  if (result.marketUpdate.userErrors.length > 0 || !result.marketUpdate.market) {
+    return { ok: false as const, message: result.marketUpdate.userErrors.map(error => error.message).join(' ') || 'Shopify did not update the professional market.' }
+  }
+  return { ok: true as const }
 }
 
 async function addLocations(request: Graphql, marketId: string, locationIds: string[]) {

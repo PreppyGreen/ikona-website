@@ -60,6 +60,151 @@ describe('retail basket service', () => {
     expect(JSON.stringify(view)).not.toContain('gid://')
   })
 
+  it('reconciles an existing basket to the approved company location', async () => {
+    const locationId = 'gid://shopify/CompanyLocation/45186023754'
+    const identities: unknown[] = []
+    const fetchImpl = cartFetch((query, variables) => {
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        identities.push(variables?.buyerIdentity)
+        return mutation({
+          ...payload(null, locationId),
+          lines: {
+            nodes: [{
+              id: 'gid://shopify/CartLine/1',
+              quantity: 1,
+              merchandise: {
+                __typename: 'ProductVariant',
+                id: 'gid://shopify/ProductVariant/1',
+                sku: 'IK-GW-20-001',
+                title: 'Espresso / 20 inch',
+                availableForSale: true,
+                quantityAvailable: 4,
+                selectedOptions: [{ name: 'Colour', value: 'Espresso' }, { name: 'Length', value: '20 inch' }],
+                price: { amount: '337.50', currencyCode: 'GBP' },
+                product: { handle: 'genius-weft', title: 'IKONA Genius Weft' },
+              },
+              cost: {
+                amountPerQuantity: { amount: '337.50', currencyCode: 'GBP' },
+                totalAmount: { amount: '337.50', currencyCode: 'GBP' },
+              },
+            }],
+          },
+          cost: {
+            totalAmount: { amount: '337.50', currencyCode: 'GBP' },
+            subtotalAmount: { amount: '337.50', currencyCode: 'GBP' },
+          },
+        })
+      }
+      return { cart: payload(null) }
+    })
+    const loaded = await loadRetailBasket(env, cartId, fetchImpl, async () => ({
+      signedIn: true,
+      accessToken: 'server-token',
+      companyLocationId: locationId,
+    }))
+    expect(identities).toEqual([{ countryCode: 'GB', customerAccessToken: 'server-token', companyLocationId: locationId }])
+    expect(loaded.identityConfirmed).toBe(true)
+    expect(loaded.basket?.purchasingLocationId).toBe(locationId)
+    expect(loaded.basket?.lines[0]?.unitPrice.amount).toBe('337.50')
+  })
+
+  it('opens checkout from a fresh cart query and forwards the buyer address', async () => {
+    const locationId = 'gid://shopify/CompanyLocation/45186023754'
+    const mutationUrl = 'https://ikona-development.myshopify.com/cart/c/mutation-url'
+    const queryUrl = 'https://ikona-development.myshopify.com/cart/c/query-url'
+    const buyerAddresses: string[] = []
+    const professional = {
+      ...payload(null, locationId),
+      cost: {
+        subtotalAmount: { amount: '337.50', currencyCode: 'GBP' },
+        totalAmount: { amount: '337.50', currencyCode: 'GBP' },
+        totalTaxAmount: null,
+      },
+    }
+    const fetchImpl = (async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { query: string }
+      const headers = new Headers(init?.headers)
+      const buyer = headers.get('Shopify-Storefront-Buyer-IP')
+      if (buyer) buyerAddresses.push(buyer)
+      const data = body.query.includes('cartBuyerIdentityUpdate')
+        ? mutation({ ...professional, checkoutUrl: mutationUrl })
+        : { cart: { ...professional, checkoutUrl: queryUrl } }
+      return new Response(JSON.stringify({ data }), { status: 200, headers: { 'content-type': 'application/json' } })
+    }) as typeof fetch
+    const checkout = await prepareRetailCheckout(env, cartId, fetchImpl, async () => ({
+      signedIn: true,
+      accessToken: 'server-token',
+      companyLocationId: locationId,
+    }), '203.0.113.10')
+    expect(checkout.url).toBe(queryUrl)
+    expect(checkout.result.basket?.purchasingLocationId).toBe(locationId)
+    expect(checkout.result.basket?.subtotal.amount).toBe('337.50')
+    expect(checkout.result.basket?.lines).toHaveLength(1)
+    expect(buyerAddresses).toContain('203.0.113.10')
+  })
+
+  it('keeps checkout closed when the fresh cart query loses the company location', async () => {
+    const locationId = 'gid://shopify/CompanyLocation/45186023754'
+    let cartReads = 0
+    const fetchImpl = cartFetch((query) => {
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        return mutation(payload(null, locationId))
+      }
+      cartReads += 1
+      return { cart: cartReads === 1 ? payload(null) : payload(null) }
+    })
+    const checkout = await prepareRetailCheckout(env, cartId, fetchImpl, async () => ({
+      signedIn: true,
+      accessToken: 'server-token',
+      companyLocationId: locationId,
+    }))
+    expect(checkout.url).toBeNull()
+    expect(checkout.result.identityConfirmed).toBe(false)
+    expect(checkout.result.basket?.checkoutUrl).toBe('')
+  })
+
+  it('reads the cart again when the identity mutation returns the professional price before the company', async () => {
+    const locationId = 'gid://shopify/CompanyLocation/45186023754'
+    let reads = 0
+    const fetchImpl = cartFetch((query) => {
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        return mutation(payload(null))
+      }
+      reads += 1
+      return { cart: reads === 1 ? payload(null) : payload(null, locationId) }
+    })
+    const loaded = await loadRetailBasket(env, cartId, fetchImpl, async () => ({
+      signedIn: true,
+      accessToken: 'server-token',
+      companyLocationId: locationId,
+    }))
+    expect(reads).toBe(2)
+    expect(loaded.identityConfirmed).toBe(true)
+    expect(loaded.basket?.purchasingLocationId).toBe(locationId)
+    expect(loaded.unavailableMessage).toBeNull()
+  })
+
+  it('keeps checkout closed when Shopify rejects the buyer identity', async () => {
+    const locationId = 'gid://shopify/CompanyLocation/45186023754'
+    let reads = 0
+    const fetchImpl = cartFetch((query) => {
+      if (query.includes('cartBuyerIdentityUpdate')) {
+        return mutation(payload(null, locationId), ['Buyer cannot purchase for this company location.'])
+      }
+      reads += 1
+      return { cart: payload(null, locationId) }
+    })
+    const loaded = await loadRetailBasket(env, cartId, fetchImpl, async () => ({
+      signedIn: true,
+      accessToken: 'server-token',
+      companyLocationId: locationId,
+    }))
+    expect(reads).toBe(1)
+    expect(loaded.identityConfirmed).toBe(false)
+    expect(loaded.basket?.checkoutUrl).toBe('')
+    expect(loaded.unavailableMessage).toContain('paused')
+  })
+
   it('keeps the lines and blocks checkout when Shopify does not confirm the identity', async () => {
     const fetchImpl = cartFetch((query) => {
       if (query.includes('cartBuyerIdentityUpdate')) {

@@ -3,7 +3,7 @@ import { isProductHandle } from '../../../../shared/content/shop'
 import { retailProductSelection } from '../../../../shared/shopify/retail-identity'
 import { accountCookieAttributes, shopifyEnv } from '../../../utils/account-response'
 import { addRetailProductLine } from '../../../services/shopify/retail-product'
-import { retailAudienceFor } from '../../../utils/retail-request'
+import { retailAudienceFor, retailBuyerIp } from '../../../utils/retail-request'
 import { readVerifiedTaxesIncluded } from '../../../services/shopify/tax'
 
 const BASKET_MAX_AGE = 60 * 60 * 24 * 10
@@ -24,6 +24,7 @@ export default defineEventHandler(async (event) => {
     quantity: selection.quantity,
     cartId: getCookie(event, BASKET_COOKIE_NAME) ?? null,
     resolveAudience: () => retailAudienceFor(event),
+    buyerIp: retailBuyerIp(event),
   })
   if (!result.ok) {
     throw createError({ statusCode: result.status, statusMessage: result.message })

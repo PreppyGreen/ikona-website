@@ -15,11 +15,11 @@ import {
 import type { ShopifyEnv } from '../../../shared/shopify/config'
 import { queryStorefront } from './storefront'
 
-function gateway(env: ShopifyEnv, fetchImpl?: typeof fetch, extraSecrets?: readonly string[]): BasketGateway {
+function gateway(env: ShopifyEnv, fetchImpl?: typeof fetch, extraSecrets?: readonly string[], buyerIp?: string | null): BasketGateway {
   assertBasketDevelopmentStore(env.NUXT_SHOPIFY_STORE_DOMAIN)
   return {
     async request<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
-      const result = await queryStorefront<T>(env, query, variables, fetchImpl, extraSecrets)
+      const result = await queryStorefront<T>(env, query, variables, fetchImpl, extraSecrets, buyerIp)
       return result.data
     },
   }
@@ -31,12 +31,13 @@ export function createDevelopmentBasket(
   fetchImpl?: typeof fetch,
   buyerIdentity?: CartBuyerIdentity,
   extraSecrets?: readonly string[],
+  buyerIp?: string | null,
 ): Promise<BasketOutcome> {
-  return createBasket(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets), lines, buyerIdentity)
+  return createBasket(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets, buyerIp), lines, buyerIdentity)
 }
 
-export function readDevelopmentBasket(env: ShopifyEnv, cartId: string, fetchImpl?: typeof fetch, extraSecrets?: readonly string[]): Promise<BasketOutcome> {
-  return readBasket(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets), cartId)
+export function readDevelopmentBasket(env: ShopifyEnv, cartId: string, fetchImpl?: typeof fetch, extraSecrets?: readonly string[], buyerIp?: string | null): Promise<BasketOutcome> {
+  return readBasket(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets, buyerIp), cartId)
 }
 
 export function addDevelopmentBasketLines(
@@ -45,12 +46,13 @@ export function addDevelopmentBasketLines(
   lines: { merchandiseId: string, quantity: number }[],
   fetchImpl?: typeof fetch,
   extraSecrets?: readonly string[],
+  buyerIp?: string | null,
 ): Promise<BasketOutcome> {
-  return addBasketLines(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets), cartId, lines)
+  return addBasketLines(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets, buyerIp), cartId, lines)
 }
 
-export function updateDevelopmentBasketLines(env: ShopifyEnv, cartId: string, lines: { id: string, quantity: number }[], fetchImpl?: typeof fetch): Promise<BasketOutcome> {
-  return updateBasketLines(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl), cartId, lines)
+export function updateDevelopmentBasketLines(env: ShopifyEnv, cartId: string, lines: { id: string, quantity: number }[], fetchImpl?: typeof fetch, buyerIp?: string | null): Promise<BasketOutcome> {
+  return updateBasketLines(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, undefined, buyerIp), cartId, lines)
 }
 
 export function updateDevelopmentBasketBuyer(
@@ -59,8 +61,9 @@ export function updateDevelopmentBasketBuyer(
   buyerIdentity: { countryCode: 'GB', customerAccessToken: string | null, companyLocationId: string | null },
   fetchImpl?: typeof fetch,
   extraSecrets?: readonly string[],
+  buyerIp?: string | null,
 ): Promise<BasketOutcome> {
-  return updateBasketBuyer(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets), cartId, buyerIdentity)
+  return updateBasketBuyer(env.NUXT_SHOPIFY_STORE_DOMAIN ?? '', gateway(env, fetchImpl, extraSecrets, buyerIp), cartId, buyerIdentity)
 }
 
 export function restoreDevelopmentBasket(

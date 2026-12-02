@@ -11,12 +11,14 @@ Node.js 24, matching `.nvmrc`, CircleCI, and AWS Lambda. This project does not s
 ```bash
 nvm use
 npm ci
-cp .env.example .env
+test -f .env || cp .env.example .env
 npm run certs:local
 npm run dev
+
+ngrok http https://localhost:3000 --url=splashing-enforced-jittery.ngrok-free.dev
 ```
 
-`npm run dev` serves https://localhost:3000 when the mkcert certificate in `.certs/` is present. It trusts that local certificate authority through `NODE_EXTRA_CA_CERTS` and leaves public certificate checks unchanged. ngrok publishes that server at `https://splashing-enforced-jittery.ngrok-free.dev`, which is `NUXT_PUBLIC_SITE_URL`. Shopify Customer Account API uses that public origin: callback `https://splashing-enforced-jittery.ngrok-free.dev/account/callback`, JavaScript origin `https://splashing-enforced-jittery.ngrok-free.dev`, and logout `https://splashing-enforced-jittery.ngrok-free.dev/`. The hostname changes when the free tunnel restarts. Copy `.env.example` to `.env` and keep the real tokens there. `.env.example` is the committed name list.
+`npm run dev` serves https://localhost:3000 when the mkcert certificate in `.certs/` is present. It trusts that local certificate authority through `NODE_EXTRA_CA_CERTS` and leaves public certificate checks unchanged. ngrok publishes that server at `https://splashing-enforced-jittery.ngrok-free.dev`, which is `NUXT_PUBLIC_SITE_URL`. Shopify Customer Account API uses that public origin: callback `https://splashing-enforced-jittery.ngrok-free.dev/account/callback`, JavaScript origin `https://splashing-enforced-jittery.ngrok-free.dev`, and logout `https://splashing-enforced-jittery.ngrok-free.dev/`. The hostname changes when the free tunnel restarts. Create `.env` from `.env.example` only when `.env` is absent. Never replace an existing `.env`. `.env.example` is the committed name list and contains no credentials.
 
 `npm run certs:local` installs the mkcert local certificate authority and writes `.certs/localhost.pem` and `.certs/localhost-key.pem`. macOS asks for your password so the authority can be trusted. Do not turn off TLS verification. The certificate files and private keys are gitignored. Automated browser tests stay on `http://127.0.0.1:3001` and do not use this certificate.
 

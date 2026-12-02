@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { classifyCache } from '../../shared/cache/policy'
 import { accountCookieAttributes } from '../../server/utils/account-response'
 import { displayCustomerId, endCustomerSession, mapCustomerProfile, refreshCustomerSession } from '../../server/services/shopify/customer-account'
-import { accountDevUiEnabled, safeReturnPath, verifyIdToken } from '../../shared/shopify/oauth'
+import { accountDevUiEnabled, loginReturnPath, safeReturnPath, verifyIdToken } from '../../shared/shopify/oauth'
 import { decryptPayload, encryptPayload, loginCookies, readLoginTransaction, sessionCookieSizes, sessionFitsHeaderBudget } from '../../shared/shopify/session'
 import { BROWSER_COOKIE_LIMIT_BYTES, SESSION_COOKIE_BUDGET_BYTES, SHOPIFY_API_VERSION } from '../../shared/shopify/version'
 import type { CustomerProfileQuery } from '../../shared/shopify/types'
@@ -69,6 +69,9 @@ describe('customer account authentication', () => {
     expect(safeReturnPath('/account/dev', true)).toBe('/account/dev')
     expect(safeReturnPath('https://evil.example', true)).toBe('/')
     expect(safeReturnPath('/products/genius-weft?shade=espresso&length=20', false)).toBe('/products/genius-weft?shade=espresso&length=20')
+    expect(loginReturnPath('/products/genius-weft?length=20', {}, false)).toBe('/products/genius-weft?length=20')
+    expect(loginReturnPath('/products/genius-weft', { length: '20', next: 'https://evil.example' }, false)).toBe('/products/genius-weft?length=20')
+    expect(loginReturnPath('/account', { length: '20' }, false)).toBe('/account')
     expect(safeReturnPath('/collections/hair-extensions?sort=featured&page=2', false)).toBe('/collections/hair-extensions?sort=featured&page=2')
     expect(safeReturnPath('/products/genius-weft?shade=espresso&next=https://evil.example', false)).toBe('/products/genius-weft?shade=espresso')
     expect(safeReturnPath('//evil.example', false)).toBe('/')

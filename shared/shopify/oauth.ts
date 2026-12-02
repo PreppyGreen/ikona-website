@@ -175,6 +175,26 @@ export function safeReturnPath(value: string | undefined, devUi: boolean): strin
   return storefrontReturnPath(value) ?? '/'
 }
 
+/** Keeps a storefront return path when a decoded question mark splits its query into sibling parameters. */
+export function loginReturnPath(returnTo: string | undefined, query: Record<string, unknown>, devUi: boolean): string {
+  const path = safeReturnPath(returnTo, devUi)
+  if (path === '/' || path.startsWith('/account')) {
+    return path
+  }
+  const url = new URL(path, 'https://return.invalid')
+  for (const key of RETURN_QUERY_KEYS) {
+    if (url.searchParams.has(key)) {
+      continue
+    }
+    const value = query[key]
+    if (typeof value === 'string' && safeReturnQuery(key, value)) {
+      url.searchParams.set(key, value)
+    }
+  }
+  const serialised = url.searchParams.toString()
+  return serialised ? `${url.pathname}?${serialised}` : url.pathname
+}
+
 export interface RsaJwk {
   kid?: string
   kty?: string

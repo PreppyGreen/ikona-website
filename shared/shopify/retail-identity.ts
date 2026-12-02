@@ -5,6 +5,11 @@ export const RETAIL_IDENTITY_PAUSE = 'Checkout is paused until the basket identi
 export interface RetailAudience {
   signedIn: boolean
   accessToken: string | null
+  /**
+   * Company location selected by server-side eligibility. The browser cannot supply it.
+   * Null removes a professional location. Absent means this audience does not change one.
+   */
+  companyLocationId?: string | null
   /** Keep the current Shopify buyer identity and block checkout. Used when the session cannot be read. */
   preserve?: boolean
   /** The authenticated session is ending. Replace the cart with an anonymous copy of its merchandise. */
@@ -15,18 +20,19 @@ export const GUEST_AUDIENCE: RetailAudience = { signedIn: false, accessToken: nu
 
 export const RELEASED_GUEST_AUDIENCE: RetailAudience = { signedIn: false, accessToken: null, releaseCustomer: true }
 
-/** Retail identity never includes a company location. Phase 4E owns professional purchasing context. */
-export function retailBuyerIdentity(accessToken: string | null): CartBuyerIdentity {
+/** The server chooses the company location. A signed-out buyer never keeps one. */
+export function retailBuyerIdentity(accessToken: string | null, companyLocationId: string | null = null): CartBuyerIdentity {
   return {
     countryCode: 'GB',
     customerAccessToken: accessToken,
-    companyLocationId: null,
+    companyLocationId: accessToken ? companyLocationId : null,
   }
 }
 
-/** The Storefront token cannot read the cart customer. Shopify confirms the change by accepting it and returning country GB with no company location. */
+/** Shopify confirms buyer identity by accepting the update and returning the location this server selected. */
 export function retailIdentityConfirmed(basket: Basket, audience: RetailAudience): boolean {
-  if (audience.preserve || basket.countryCode !== 'GB' || basket.purchasingLocationId !== null) {
+  const expectedLocation = audience.accessToken ? (audience.companyLocationId ?? null) : null
+  if (audience.preserve || basket.countryCode !== 'GB' || basket.purchasingLocationId !== expectedLocation) {
     return false
   }
   return !audience.signedIn || audience.accessToken !== null

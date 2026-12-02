@@ -218,7 +218,7 @@ Phase 1B development integration is complete. These production readiness gates r
 - Final UK VAT verification.
 - Test payment and order lifecycle.
 - Deployed CloudFront cache isolation. The local Cache-Control checks are not a deployed distribution.
-- Previously issued checkout URL behaviour following eligibility revocation.
+- Previously issued checkout URL revocation. Removing a dedicated location from the professional market has been demonstrated, on the development store, to reprice an already issued checkout to retail. The URL stayed open. The Storefront integration cannot explicitly revoke it, and a displayed retail price is not a completed payment. Production Grow compatibility and a test payment remain launch gates.
 - Existing professional basket handling during live role revocation. The revocation validation did not run basket quantity or restoration, because the session was no longer eligible and no professional basket was created.
 
 No production shop, AWS deployment, DNS change, payment, or order was made. Phase 2 has not started.

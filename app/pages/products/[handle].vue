@@ -7,6 +7,7 @@ import { homePhotographs } from '../../components/home/photography'
 const route = useRoute()
 const router = useRouter()
 const requestUrl = useRequestURL()
+const requestFetch = useRequestFetch()
 const handle = computed(() => String(route.params.handle))
 
 if (!isProductHandle(handle.value)) {
@@ -15,7 +16,7 @@ if (!isProductHandle(handle.value)) {
 
 const product = useAsyncData(
   () => `retail-product:${handle.value}`,
-  () => $fetch<RetailProductDetail>(`/catalogue/products/${handle.value}`),
+  () => requestFetch<RetailProductDetail>(`/catalogue/products/${handle.value}`),
   { watch: [handle] },
 )
 const { data, error, status } = product

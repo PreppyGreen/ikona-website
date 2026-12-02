@@ -23,10 +23,10 @@ const confirmCopy = computed(() => {
     return 'Decline keeps retail pricing and does not create a company. The reason below is visible to the customer. Internal notes are not.'
   }
   if (pendingAction.value === 'suspend') {
-    return 'Suspension revokes Ordering only. The customer, company, and history stay in place.'
+    return 'Suspension revokes Ordering only and removes that customer\'s dedicated location from IKONA Professional UK. The customer, company, location, and history stay in place. A location used by another ordering contact stays in the market.'
   }
   if (pendingAction.value === 'reinstate') {
-    return 'Reinstatement assigns Ordering only again on the existing location after Shopify returns a professional price.'
+    return 'Reinstatement assigns Ordering only again and returns the existing location to IKONA Professional UK. It is recorded only after Shopify returns the professional prices.'
   }
   return 'Reopening returns the application to pending review and does not create a company.'
 })

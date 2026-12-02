@@ -199,6 +199,41 @@ export function mapRetailProduct(product: RetailProductNode, packWeights: Record
   }
 }
 
+/** Replaces collection variant amounts only with Shopify contextual amounts for those variant ids. */
+export function applyProfessionalCollectionPrices(data: RetailCollectionQuery, amounts: ReadonlyMap<string, string>): { data: RetailCollectionQuery, applied: boolean } {
+  const collection = data.collection
+  if (!collection) {
+    return { data, applied: false }
+  }
+  let applied = false
+  const nodes = collection.products.nodes.map(product => ({
+    ...product,
+    variants: {
+      ...product.variants,
+      nodes: product.variants.nodes.map((variant) => {
+        const amount = amounts.get(variant.id)
+        if (!amount || variant.price.currencyCode !== 'GBP' || variant.price.amount === amount) {
+          return variant
+        }
+        applied = true
+        return { ...variant, price: { amount, currencyCode: variant.price.currencyCode } }
+      }),
+    },
+  }))
+  if (!applied) {
+    return { data, applied: false }
+  }
+  return {
+    applied: true,
+    data: {
+      collection: {
+        ...collection,
+        products: { ...collection.products, nodes },
+      },
+    },
+  }
+}
+
 export function mapRetailCollection(data: RetailCollectionQuery, packWeights: Record<string, string> = configuredPackWeights()): RetailCollection | null {
   const collection = data.collection
   if (!collection) {

@@ -5,6 +5,7 @@ import { homePhotographs } from '../../components/home/photography'
 
 const route = useRoute()
 const requestUrl = useRequestURL()
+const requestFetch = useRequestFetch()
 const handle = computed(() => String(route.params.handle))
 
 if (!isCollectionHandle(handle.value)) {
@@ -14,7 +15,7 @@ if (!isCollectionHandle(handle.value)) {
 const page = computed(() => isCollectionHandle(handle.value) ? collectionPages[handle.value] : null)
 const collection = useAsyncData(
   () => `retail-collection:${handle.value}`,
-  () => $fetch<RetailCollection>(`/catalogue/collections/${handle.value}`),
+  () => requestFetch<RetailCollection>(`/catalogue/collections/${handle.value}`),
   { watch: [handle] },
 )
 const { data, error, status } = collection
