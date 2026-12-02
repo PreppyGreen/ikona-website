@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for Phase 5. Not installed in Phase 1.
+Accepted for Phase 5. Not installed. Phase 5 is planned and comes before any UAT deployment. It has not started.
 
 ## Context
 
@@ -20,7 +20,7 @@ Nuxt Content and Nuxt Studio. Product specifications stay in Shopify metafields 
 
 ## Consequences
 
-Publication goes through Git until a restricted content-only pipeline is proven. That pipeline must not deploy infrastructure or application code. Application and infrastructure changes keep a manual production approval.
+Publication goes through Git until a restricted content-only pipeline is proven. That pipeline must not deploy infrastructure or application code. Application and infrastructure changes keep a manual production approval. Development and UAT stay out of search indexes while the production SEO output is built. Public indexing waits for the production-launch approval.
 
 Before implementation, validate Nuxt 4 on `aws-lambda`, the content adapter on Lambda, GitHub OAuth for authorised staff, draft isolation, branch protection, media uploads, cache invalidation, and content-only deployment.
 

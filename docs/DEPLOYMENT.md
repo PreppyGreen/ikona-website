@@ -1,6 +1,6 @@
 # Deployment and rollback
 
-Phase 1 does not deploy. CircleCI runs verification on every pipeline. The UAT and live workflows are off unless the pipeline parameters `deploy_uat` or `deploy_live` are set, and each of those workflows stops for a manual approval. Production approval is that hold, not an automatic promotion.
+Phase 1 does not deploy. UAT deployment waits until Phase 5 is accepted. CircleCI runs verification on every pipeline. The UAT and live workflows are off unless the pipeline parameters `deploy_uat` or `deploy_live` are set, and each of those workflows stops for a manual approval. Production approval is that hold, not an automatic promotion.
 
 A future apply, after a separate approval, is:
 

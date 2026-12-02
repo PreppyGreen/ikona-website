@@ -2,7 +2,7 @@
 
 IKONA Hair is a premium UK storefront for professional hair extensions, planned for a January 2027 launch subject to product readiness. It serves retail customers and verified salons in one shop. The language is British English, the currency is GBP, and the locale is `en-GB`. The primary domain is `ikonahair.com`.
 
-Shopify owns products, variants, inventory, prices, discounts, carts, customers, orders, refunds, and fulfilment. Editorial content will live in Nuxt Content. This application renders pages, enforces cache boundaries, and calls Shopify from the server. It does not collect card details.
+Shopify owns products, variants, inventory, prices, discounts, carts, customers, orders, refunds, and fulfilment. Editorial content will live in Nuxt Content. That work is Phase 5 and comes before any UAT deployment. It has not started. This application renders pages, enforces cache boundaries, and calls Shopify from the server. It does not collect card details.
 
 The existing signup website stays in its own repository and remains operational. Its newsletter records stay in the existing DynamoDB table. This project must not recreate, modify, or migrate that table. Signup infrastructure and branding will be supplied separately.
 

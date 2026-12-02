@@ -2,6 +2,19 @@
 
 Phase 2B is complete. The homepage design is frozen. Phase 3A is approved and frozen. The screenshots in `docs/design/review/phase-3a-final/` are the shop and collection visual baseline. Earlier sets in `docs/design/review/phase-3a/` and `docs/design/review/phase-3a-refinement/` stay in place. Do not change that shop or collection layout, photography, spacing, or typography without a new approval. Phase 3B is complete. Phase 3C is complete and frozen. The basket page, basket drawer, and responsive header in `docs/design/review/phase-3c-refinement/` and `docs/design/review/phase-3c-acceptance/` are the visual baseline. Do not change that layout, photography, colour, or typography without a new approval. Phase 3D is complete. Phase 4 is divided into 4A–4F. Phase 4A is closed. Phase 4B is complete. The account screenshots in `docs/design/review/phase-4b/` are the frozen visual baseline. Do not change that account layout, colour, or typography without a new approval. Phase 4C is closed. Do not start 4D, 4E, or 4F without a separate approval.
 
+## Delivery sequence
+
+Revised on 2 December 2026. Content and SEO come before any UAT deployment. Phase 4E.4 is accepted and committed as `95da68e`. This revision does not start the next phase, deploy AWS, change DNS, or connect production Shopify.
+
+1. Phase 4E.4 is complete.
+2. Complete the remaining agreed Phase 4E.5 account scope.
+3. Build Phase 5, content, CMS, journal, and SEO, and accept it before deployment.
+4. Deploy the completed website to UAT on AWS.
+5. Complete UAT acceptance, marketing integrations, and analytics.
+6. Complete production readiness and launch.
+
+Phase 4E.6 and Phase 4F stay closed. They do not move ahead of Phase 5. The Shopify, professional-pricing, payment-enforcement, and two-account launch gates stay open through production readiness. Development and UAT remain out of search indexes. Production SEO can be built while the index switch stays off.
+
 ## Phase 1
 
 Documentation, Cursor rules, Nuxt 4.7 shell, design tokens, health endpoint, cache and origin controls, Vitest, Playwright, the Lambda invoke check, SAM templates, and CircleCI. No deploy and no Shopify connection.
@@ -236,7 +249,7 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is complete and frozen. Phase 4E.1 findings are approved. Phase 4E.2 refinements are implemented on the read-only desk. The development app version was released on 2 December 2026. The review metaobject and one pending index record exist on the development store. New applications upsert that index. Product pricing, basket identity, and checkout preparation withhold professional pricing for a pending, declined, or suspended application. Phase 4E.2 is formally accepted. The customer-details extension remains deferred and is not a launch requirement. Version `ikona-professionals-11` loaded its static bundle and did not project a body. Rendering and pinning remain unresolved. The source is preserved at `deferred/ikona-professionals-customer`. Version `ikona-professionals-13` removes that extension from the released development app. The embedded desk remains operational. Phase 4E.3 is implemented on the development store. Do not change Shopify scopes without a separate approval. Phase 4E.4 is accepted. Phase 4E.5 and Phase 4F have not started.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is complete and frozen. Phase 4E.1 findings are approved. Phase 4E.2 refinements are implemented on the read-only desk. The development app version was released on 2 December 2026. The review metaobject and one pending index record exist on the development store. New applications upsert that index. Product pricing, basket identity, and checkout preparation withhold professional pricing for a pending, declined, or suspended application. Phase 4E.2 is formally accepted. The customer-details extension remains deferred and is not a launch requirement. Version `ikona-professionals-11` loaded its static bundle and did not project a body. Rendering and pinning remain unresolved. The source is preserved at `deferred/ikona-professionals-customer`. Version `ikona-professionals-13` removes that extension from the released development app. The embedded desk remains operational. Phase 4E.3 is implemented on the development store. Do not change Shopify scopes without a separate approval. Phase 4E.4 is accepted and committed as `95da68e`. Phase 4E.5 is the next agreed scope and has not started. Phase 5 is planned and has not started. UAT deployment waits until Phase 5 is accepted. Phase 4E.6 and Phase 4F stay closed.
 
 Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
@@ -591,7 +604,7 @@ Phase 4E.3B is accepted on 2 December 2026. The same Phase Acceptance customer r
 
 4E.5 corrects the account message for an existing eligible professional and adds the status and read-only submitted details. The copy and screenshots need visual approval. The frozen account layout, typography, colours, and shared components stay in place.
 
-4E.6 is the development-store acceptance. It records the remaining launch gates. Phase 4F stays closed until a separate approval.
+4E.6 remains the development-store record of launch gates. It is not the next implementation, and it does not precede Phase 5. Phase 4F stays closed. A later acceptance pass needs its own approval and does not move ahead of content or UAT.
 
 Acceptance: the eligibility rule above is the same for prices, basket identity, and checkout; a claimed operation cannot create two companies; a lost identifier is recovered from `externalId`; internal notes are absent from the customer metafield; the existing two development customers are unchanged; public HTML stays retail; the production Grow caveat remains open until Shopify support or an authorised production read resolves it.
 
@@ -599,30 +612,118 @@ The four Phase 4C launch gates remain open: Customer A to Customer B isolation, 
 
 ### Phase 4F — Account and professional journey acceptance
 
-Not started. Requires a separate approval after Phase 4E, or after Phase 4D if Phase 4E has been stopped by the Grow finding.
+Not started. It stays closed and does not precede Phase 5 or the UAT deployment. It requires a separate approval.
 
 This is an acceptance pass over 4A–4E. It does not add a feature or change the approved retail baselines. It repeats sign-in, session refresh, logout, return navigation, retail basket identity, account orders and addresses, the hosted checkout reviewed in Phase 4C, the application boundary, and, where Phase 4E was built, professional pricing and checkout. Guest catalogue HTML stays retail. Session, eligibility, and personalised prices stay `private, no-store`. The storefront password stays on unless a separate decision removes it. No payment is taken.
 
 Acceptance: the checks above pass; lint, type checking, unit tests, Playwright, and the production build pass; any remaining launch limitation is recorded without reopening the accepted retail milestone.
 
-## Phase 5
+## Phase 5 — Content, CMS, journal, and SEO
 
-Nuxt Content, after the checks below. Structured data, sitemap, and approved articles. Evaluate a content-only publish path that cannot change infrastructure or application code. Application and infrastructure deploys keep a manual approval.
+Planned on 2 December 2026. Not started. This phase is reviewed before any UAT deployment. It follows the accepted ADR in `docs/decisions/0003-editorial-cms.md` and the indexing rules in `docs/SEO-STRATEGY.md`.
 
-Before implementing the CMS, validate:
+Nuxt Content and Nuxt Studio provide the editorial workflow. Publication goes through Git until a restricted content-only pipeline is proven. That pipeline must leave infrastructure and application code unchanged. Application and infrastructure deploys keep a manual approval. Storyblok stays deferred. Shopify remains the source for products, variants, prices, inventory, and checkout. Editorial pages do not copy a selling price into content, and they do not calculate a professional discount.
 
-- Nuxt 4 and the `aws-lambda` preset.
-- The content database adapter and queries on Lambda, including cold starts.
-- GitHub OAuth limited to authorised IKONA personnel.
-- Draft isolation and branch protection.
-- Media uploads.
-- Cache invalidation after publication.
-- A secure content-only deployment.
+The frozen homepage, shop, collection, product, basket, header, and account designs stay in place. New editorial pages use the existing ivory canvas, Cormorant Garamond display, Montserrat functional type, `ikona-container`, `IkonaSectionHeading`, and `IkonaArticleCard`. Header links for Journal and Our Story stay on their current homepage targets until the destination has approved content. Public HTML does not gain an empty journal route.
 
-## Phase 6
+### Dependencies
 
-Shade-match uploads directly to S3, consent, Klaviyo, and analytics. Do not import existing subscribers.
+- Phase 4E.5 is complete, so the account message and read-only submitted details are in place before UAT.
+- Nuxt 4 and the bundled Nitro 2 `aws-lambda` preset still build with streaming off. Nuxt Content is validated on that preset, including the content database adapter, queries, and a cold start, before a page is published.
+- GitHub OAuth for Nuxt Studio is limited to authorised IKONA personnel. Drafts stay off the public branch. Branch protection stays on.
+- Media uploads, cache invalidation after publication, and a content-only deployment are proven before that path replaces a reviewed Git change.
+- Approved editorial copy. It does not exist yet. A page with no approved body stays unpublished.
+- The design references in `docs/design/README.md` guide the journal, story, guide, FAQ, and contact layouts. They do not override the frozen storefront, and imagery is not extracted from the mockups.
+- No AWS deployment, DNS change, production Shopify connection, payment, or order is part of this phase.
 
-## Phase 7
+### Work
 
-Performance, accessibility, security, legal approval, DNS inventory, and a controlled cutover with rollback to the signup record.
+1. Add Nuxt Content and the Git-backed Studio workflow after the Lambda checks above pass.
+2. Define reusable schemas for a page, a guide, a journal article, a journal category, and an FAQ. Each schema carries a title, description, canonical path, Open Graph fields, and a commercial-approval state.
+3. Build the editorial page components on the existing design system: a reading layout, a guide layout, a journal landing page, an article template, category navigation, and related content.
+4. Prepare Brand and Our Story, hair quality, the three extension methods, shade matching, colour, length, and aftercare, customer care, FAQ, contact, delivery, returns, and the professional programme.
+5. Prepare the journal landing page and the initial 12 articles listed below.
+6. Add page metadata, canonical URLs, Open Graph metadata, an XML sitemap, robots directives, and structured data where the underlying fact exists.
+7. Link editorial pages to the relevant guides, collections, and products. Product and collection pages may link back to an approved guide. Prices in those links stay the amounts Shopify returns.
+8. Review every new layout at 320, 390, 768, and 1440 pixels. Check the keyboard order, focus, headings, alternative text, and contrast. Record performance for the new pages. Local timings are not production evidence.
+
+### Commercial approval
+
+The repository must not invent product specifications, sourcing claims, customer testimonials, certifications, or hair-longevity guarantees. It must not invent reviews, delivery promises, or prices. The following copy is required before the matching page or article can be published. Until it is approved, the route stays unpublished and the gap is recorded.
+
+| Subject | Required before publication |
+| --- | --- |
+| Brand and Our Story | Founding facts, place, and any named person. Proposed homepage sentences are not this approval. |
+| Hair quality | Any quality, sourcing, donor, or ethical claim. |
+| Extension methods | Anything beyond the method name Shopify already returns: Weft, Nano, or Tape. |
+| Shade matching and colour | Verification of the working shade names, and any result or suitability claim. Shade photographs stay provisional. |
+| Length | Any wearing or longevity claim. The catalogue lengths remain 20, 22, and 24 inch. |
+| Aftercare | The care instructions. Shopify does not yet return aftercare copy. |
+| Customer care, contact, delivery, and returns | The contact route, the delivery times and charges, and the returns window. Provisional development-store rates are not this copy. |
+| Professional programme | Any benefit beyond the published statement that verified professionals receive 10% off after approval. The page does not calculate that saving. |
+| FAQ | Each answer. An unapproved answer is omitted. |
+| Journal articles | The body of each article below. A title is a proposal, not published copy. |
+| Legal pages | Privacy, terms, cookies, VAT number, and registered office. These remain launch items. |
+| Photography | Commercial photography. Development frames stay labelled provisional. |
+
+### Initial journal articles
+
+These 12 subjects are the SEO plan. None is written or published until its body is commercially approved. Each article needs one H1, a description, a canonical path under `/journal`, a category, and links to the relevant guide, collection, or product.
+
+| Subject | Category | Links when approved |
+| --- | --- | --- |
+| How to choose between a weft, nano extensions, and tapes | Methods | The three method collections |
+| Genius Weft, explained | Methods | `/collections/genius-wefts` and `/products/genius-weft` |
+| Nano extensions, explained | Methods | `/collections/nano-extensions` and `/products/nano-extensions` |
+| Invisi Tapes, explained | Methods | `/collections/invisi-tapes` and `/products/invisi-tapes` |
+| How to choose a shade | Colour | The colour guide and shade-match page |
+| How to choose a length | Length | The length guide and the three products |
+| Aftercare for extensions | Care | The aftercare guide |
+| How IKONA shade matching works | Colour | The shade-match page |
+| Professional access | Professionals | `/professionals` |
+| Planning a first set of extensions | Guides | The method guide and `/shop` |
+| Caring for extension colour | Care | The colour guide and aftercare guide |
+| Living with extensions day to day | Care | The aftercare guide |
+
+### Search
+
+Development keeps `noindex, nofollow` and the disallow-all `robots.txt`. UAT sends `X-Robots-Tag: noindex` and is not submitted to Search Console. Phase 5 implements the production metadata, canonical URLs, Open Graph data, sitemap, robots output, and structured data, and leaves the production index switch off. Accounts, basket, search, previews, drafts, and duplicate filter URLs stay out of every sitemap. JSON-LD may describe Organization, WebSite, Product or ProductGroup, Offer, BreadcrumbList, and Article only when the content exists. Offer prices come from Shopify. Review markup is omitted because no reviews have been supplied.
+
+### Acceptance
+
+- The Lambda content checks above pass, and the production build remains Nitro 2 on `aws-lambda` with streaming off.
+- Drafts and Studio access are limited to authorised personnel. A draft is absent from the public HTML.
+- A page or article without approved copy is absent, and the approval gap is recorded.
+- Published editorial pages have a title, description, canonical URL, and Open Graph data, rendered on the server.
+- The sitemap and robots output for local development and UAT do not invite indexing. The production index switch is still off.
+- Structured data contains only supplied facts. It contains no invented review, certification, or price.
+- Approved pages link to the relevant guide, collection, or product, and those commerce pages show Shopify prices.
+- New layouts pass the responsive, keyboard, and performance review without changing a frozen baseline.
+- Lint, type checking, unit tests, Playwright, and the production build pass.
+- No AWS stack, DNS record, production shop, payment, or order is changed.
+
+## Phase 6 — UAT deployment
+
+Not started. It begins only after Phase 5 is accepted. The completed storefront, account, professional workflow, and approved editorial content deploy to UAT on AWS. The existing CircleCI `deploy_uat` workflow stays off until that approval. UAT uses basic authentication, `X-Robots-Tag: noindex`, a separate Shopify store, and separate marketing accounts. It is not submitted to Search Console. Production DNS and the production shop stay unchanged. The deployment steps remain in `docs/DEPLOYMENT.md`.
+
+Acceptance: `/api/health` answers through CloudFront, a direct API Gateway call without the origin header is rejected, UAT responds `noindex`, and the deployed build is the accepted Phase 5 build.
+
+## Phase 7 — UAT acceptance, marketing integrations, and analytics
+
+Not started. It follows the UAT deployment. UAT acceptance covers the retail journey, the account, professional eligibility, and the approved editorial pages on the deployed environment. Marketing work is shade-match uploads directly to S3, consent, Klaviyo, and analytics. Existing newsletter subscribers are not imported. The signup site and its DynamoDB table stay outside this repository.
+
+Acceptance: the UAT journey is recorded, consent is in place before a marketing tag loads, and analytics do not receive a professional price, a session cookie, or an application value.
+
+## Phase 8 — Production readiness and launch
+
+Not started. It follows UAT acceptance. This phase covers the field performance, accessibility, and security review, legal approval, the DNS inventory, and a controlled cutover with rollback to the signup record. The production index switch, the public sitemap, and Search Console submission wait for this approval. These launch gates remain open and are not closed by Phase 4E or Phase 5:
+
+- Production Grow compatibility.
+- Payment enforcement, including an enabled payment method and a separately approved test payment.
+- Hosted checkout URLs that the Storefront integration cannot revoke.
+- Customer A to Customer B isolation with two independently authenticated accounts.
+- Professional pricing isolation after sign-out and account switching.
+- Live order ownership and access-control validation.
+- Privacy, terms, cookies, VAT wording, and the registered office.
+
+Acceptance: the gates that have passed are evidenced, the gates that remain open are recorded, and the apex change has its own approval and rollback record.

@@ -1,6 +1,6 @@
 # Launch checklist
 
-This checklist is not complete. Phase 2B is complete and does not launch the site.
+This checklist is not complete. Phase 2B is complete and does not launch the site. The delivery sequence revised on 2 December 2026 places Phase 4E.5, then Phase 5 content and SEO, before any UAT deployment. Development and UAT stay out of search indexes. The production index switch stays off until the launch approval.
 
 Phase 2B leaves these dependencies in place:
 
