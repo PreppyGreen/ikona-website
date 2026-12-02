@@ -8,7 +8,7 @@ Revised on 2 December 2026. Content and SEO come before any UAT deployment. Phas
 
 1. Phase 4E.4 is complete.
 2. Complete the remaining agreed Phase 4E.5 account scope.
-3. Build Phase 5, content, CMS, journal, and SEO, and accept it before deployment.
+3. Build Phase 5 in workstreams 5A–5G. Technical content work is not blocked by missing commercial copy. Accept Phase 5 before deployment.
 4. Deploy the completed website to UAT on AWS.
 5. Complete UAT acceptance, marketing integrations, and analytics.
 6. Complete production readiness and launch.
@@ -620,87 +620,74 @@ Acceptance: the checks above pass; lint, type checking, unit tests, Playwright, 
 
 ## Phase 5 — Content, CMS, journal, and SEO
 
-Planned on 2 December 2026. Not started. This phase is reviewed before any UAT deployment. It follows the accepted ADR in `docs/decisions/0003-editorial-cms.md` and the indexing rules in `docs/SEO-STRATEGY.md`.
+Approved as a plan on 2 December 2026 and divided into 5A–5G. Not started. Phase 5 is accepted before any UAT deployment. It follows `docs/decisions/0003-editorial-cms.md` and `docs/SEO-STRATEGY.md`.
 
-Nuxt Content and Nuxt Studio provide the editorial workflow. Publication goes through Git until a restricted content-only pipeline is proven. That pipeline must leave infrastructure and application code unchanged. Application and infrastructure deploys keep a manual approval. Storyblok stays deferred. Shopify remains the source for products, variants, prices, inventory, and checkout. Editorial pages do not copy a selling price into content, and they do not calculate a professional discount.
+Nuxt Content and Nuxt Studio provide the editorial workflow. Publication stays Git-backed until a controlled content-only pipeline is proven. That pipeline must leave infrastructure and application code unchanged. Application and infrastructure deploys keep a manual approval. Storyblok stays deferred. Shopify remains the source for products, variants, prices, inventory, and checkout. Editorial pages do not copy a selling price into content, and they do not calculate a professional discount.
 
-The frozen homepage, shop, collection, product, basket, header, and account designs stay in place. New editorial pages use the existing ivory canvas, Cormorant Garamond display, Montserrat functional type, `ikona-container`, `IkonaSectionHeading`, and `IkonaArticleCard`. Header links for Journal and Our Story stay on their current homepage targets until the destination has approved content. Public HTML does not gain an empty journal route.
+Technical implementation is separate from editorial approval. Workstreams 5A–5F build the CMS, templates, schemas, draft workflow, and SEO behaviour without waiting for final commercial copy. A missing commercial fact is recorded and the public route stays unpublished. It does not stop the technical work. Workstream 5G is the approval and acceptance gate for anything the public site shows.
 
-### Dependencies
+Drafts may be authored, edited, and privately previewed by authorised people. A draft is absent from public routes, search results, the sitemap, public API responses, and publicly accessible content assets. Preview responses are `private, no-store` and `noindex, nofollow`.
 
-- Phase 4E.5 is complete, so the account message and read-only submitted details are in place before UAT.
-- Nuxt 4 and the bundled Nitro 2 `aws-lambda` preset still build with streaming off. Nuxt Content is validated on that preset, including the content database adapter, queries, and a cold start, before a page is published.
-- GitHub OAuth for Nuxt Studio is limited to authorised IKONA personnel. Drafts stay off the public branch. Branch protection stays on.
-- Media uploads, cache invalidation after publication, and a content-only deployment are proven before that path replaces a reviewed Git change.
-- Approved editorial copy. It does not exist yet. A page with no approved body stays unpublished.
-- The design references in `docs/design/README.md` guide the journal, story, guide, FAQ, and contact layouts. They do not override the frozen storefront, and imagery is not extracted from the mockups.
-- No AWS deployment, DNS change, production Shopify connection, payment, or order is part of this phase.
+The frozen homepage, shop, collection, product, basket, header, and account designs stay in place. New editorial pages use the existing ivory canvas, Cormorant Garamond display, Montserrat functional type, `ikona-container`, `IkonaSectionHeading`, and `IkonaArticleCard`. Header links for Journal and Our Story stay on their current homepage targets until 5G publishes the destination. The design references in `docs/design/README.md` guide the new layouts and do not override the frozen storefront. Imagery is not extracted from the mockups. No AWS deployment, DNS change, production Shopify connection, payment, or order is part of Phase 5.
 
-### Work
+The repository must not invent product specifications, sourcing claims, customer testimonials, certifications, hair-longevity guarantees, reviews, delivery promises, or prices. Pack weights already approved for the catalogue are 85 g for a weft and 50 g for nanos and tapes. Catalogue lengths remain 20, 22, and 24 inch.
 
-1. Add Nuxt Content and the Git-backed Studio workflow after the Lambda checks above pass.
-2. Define reusable schemas for a page, a guide, a journal article, a journal category, and an FAQ. Each schema carries a title, description, canonical path, Open Graph fields, and a commercial-approval state.
-3. Build the editorial page components on the existing design system: a reading layout, a guide layout, a journal landing page, an article template, category navigation, and related content.
-4. Prepare Brand and Our Story, hair quality, the three extension methods, shade matching, colour, length, and aftercare, customer care, FAQ, contact, delivery, returns, and the professional programme.
-5. Prepare the journal landing page and the initial 12 articles listed below.
-6. Add page metadata, canonical URLs, Open Graph metadata, an XML sitemap, robots directives, and structured data where the underlying fact exists.
-7. Link editorial pages to the relevant guides, collections, and products. Product and collection pages may link back to an approved guide. Prices in those links stay the amounts Shopify returns.
-8. Review every new layout at 320, 390, 768, and 1440 pixels. Check the keyboard order, focus, headings, alternative text, and contrast. Record performance for the new pages. Local timings are not production evidence.
+### 5A — Nuxt Content and AWS Lambda compatibility
 
-### Commercial approval
+Validate Nuxt Content on Nuxt 4 and the bundled Nitro 2 `aws-lambda` preset, with streaming off. Prove the content database adapter, content queries, and a cold start. This workstream does not publish a public page and does not deploy.
 
-The repository must not invent product specifications, sourcing claims, customer testimonials, certifications, or hair-longevity guarantees. It must not invent reviews, delivery promises, or prices. The following copy is required before the matching page or article can be published. Until it is approved, the route stays unpublished and the gap is recorded.
+Acceptance: the production build remains Nitro 2 on `aws-lambda` with streaming off, and a content query succeeds in that build.
 
-| Subject | Required before publication |
+### 5B — Nuxt Studio and authorised editorial management
+
+GitHub OAuth is limited to authorised IKONA personnel. Drafts stay off the public branch, and branch protection stays on. Authorised people can create, edit, and privately preview a draft. Media uploads and cache invalidation are proven before a content-only deployment can replace a reviewed Git change. Git remains the publication record.
+
+Acceptance: an unauthorised session cannot open Studio or a preview. A draft URL returns nothing public. The draft is absent from the sitemap, public API responses, and any publicly cached asset.
+
+### 5C — Reusable editorial page, guide, article, and FAQ templates
+
+Define schemas for a page, a guide, a journal article, a journal category, and an FAQ. Each schema carries a title, description, canonical path, Open Graph fields, and an approval state. Build the reading layout, guide layout, journal landing page, article template, category navigation, related content, and FAQ on the existing design system. Templates can render a private fixture draft before any commercial copy exists.
+
+Acceptance: each template renders a private fixture with one H1, the shared chrome, and no selling price. A fixture cannot be opened on a public route.
+
+### 5D — Brand, customer care, and educational content
+
+Prepare the content records for Brand and Our Story, hair quality, the three extension methods, shade matching, colour, length, and aftercare, customer care, FAQ, contact, delivery, returns, and the professional programme. Draft text can be stored and previewed. Public publication waits for 5G. These facts need commercial approval before a public page exists: founding facts and any named person, sourcing or quality claims, method detail beyond the names Shopify returns, shade-name verification, aftercare instructions, the contact route, delivery times and charges, the returns window, and any professional benefit beyond the published 10% after approval. The page does not calculate that saving. Legal pages, the VAT number, and the registered office remain launch items.
+
+Acceptance: every subject has a schema record and a visible approval state. An unapproved subject has no public route.
+
+### 5E — Journal and article management
+
+Build the journal landing page, article management, categories, and related content. The 12 subjects below are proposed SEO subjects. They are not approved article bodies and they are not validated keyword research. Each can exist as a private draft. Publication of a body waits for 5G.
+
+| Proposed subject | Public body needs approval for |
 | --- | --- |
-| Brand and Our Story | Founding facts, place, and any named person. Proposed homepage sentences are not this approval. |
-| Hair quality | Any quality, sourcing, donor, or ethical claim. |
-| Extension methods | Anything beyond the method name Shopify already returns: Weft, Nano, or Tape. |
-| Shade matching and colour | Verification of the working shade names, and any result or suitability claim. Shade photographs stay provisional. |
-| Length | Any wearing or longevity claim. The catalogue lengths remain 20, 22, and 24 inch. |
-| Aftercare | The care instructions. Shopify does not yet return aftercare copy. |
-| Customer care, contact, delivery, and returns | The contact route, the delivery times and charges, and the returns window. Provisional development-store rates are not this copy. |
-| Professional programme | Any benefit beyond the published statement that verified professionals receive 10% off after approval. The page does not calculate that saving. |
-| FAQ | Each answer. An unapproved answer is omitted. |
-| Journal articles | The body of each article below. A title is a proposal, not published copy. |
-| Legal pages | Privacy, terms, cookies, VAT number, and registered office. These remain launch items. |
-| Photography | Commercial photography. Development frames stay labelled provisional. |
+| The complete guide to hair extensions | Method detail beyond the names Shopify returns. |
+| Weft vs nano vs tape hair extensions | Any comparison claim. |
+| How much do hair extensions cost in the UK? | Any price. A published price is the amount Shopify returns. |
+| What are Genius Weft hair extensions? | Any specification beyond the Shopify product. |
+| What are nano hair extensions? | Any specification beyond the Shopify product. |
+| What are invisible tape extensions? | Any specification beyond the Shopify product. The catalogue name remains Invisi Tapes. |
+| How many grams of hair extensions do I need? | Any requirement beyond the approved 85 g weft and 50 g nano and tape pack weights. |
+| How to choose your hair extension length. | Any suitability or longevity claim. Lengths remain 20, 22, and 24 inch. |
+| How to colour match hair extensions. | Shade-name verification and any result claim. |
+| How to care for your hair extensions. | The aftercare instructions. |
+| How long do hair extensions last? | A longevity claim. No guarantee is invented. |
+| How to choose a professional hair extension supplier. | Any sourcing, certification, or supplier claim. |
 
-### Initial journal articles
+Acceptance: the journal can list and preview these drafts in private. None appears on a public route, in the sitemap, or in a public API response before its body is approved.
 
-These 12 subjects are the SEO plan. None is written or published until its body is commercially approved. Each article needs one H1, a description, a canonical path under `/journal`, a category, and links to the relevant guide, collection, or product.
+### 5F — Technical SEO and structured data
 
-| Subject | Category | Links when approved |
-| --- | --- | --- |
-| How to choose between a weft, nano extensions, and tapes | Methods | The three method collections |
-| Genius Weft, explained | Methods | `/collections/genius-wefts` and `/products/genius-weft` |
-| Nano extensions, explained | Methods | `/collections/nano-extensions` and `/products/nano-extensions` |
-| Invisi Tapes, explained | Methods | `/collections/invisi-tapes` and `/products/invisi-tapes` |
-| How to choose a shade | Colour | The colour guide and shade-match page |
-| How to choose a length | Length | The length guide and the three products |
-| Aftercare for extensions | Care | The aftercare guide |
-| How IKONA shade matching works | Colour | The shade-match page |
-| Professional access | Professionals | `/professionals` |
-| Planning a first set of extensions | Guides | The method guide and `/shop` |
-| Caring for extension colour | Care | The colour guide and aftercare guide |
-| Living with extensions day to day | Care | The aftercare guide |
+Add page metadata, canonical URLs, Open Graph metadata, an XML sitemap, robots directives, and structured data. Development keeps `noindex, nofollow` and the disallow-all `robots.txt`. UAT sends `X-Robots-Tag: noindex` and is not submitted to Search Console. The production index switch stays off. Accounts, basket, search, previews, drafts, and duplicate filter URLs stay out of every sitemap. JSON-LD may describe Organization, WebSite, Product or ProductGroup, Offer, BreadcrumbList, and Article only when the content exists. Offer prices come from Shopify. Review markup is omitted because no reviews have been supplied.
 
-### Search
+Acceptance: a private draft has canonical and Open Graph fields in its preview and is excluded from the public sitemap. Local development and UAT do not invite indexing. The production index switch is still off. Structured data contains only supplied facts.
 
-Development keeps `noindex, nofollow` and the disallow-all `robots.txt`. UAT sends `X-Robots-Tag: noindex` and is not submitted to Search Console. Phase 5 implements the production metadata, canonical URLs, Open Graph data, sitemap, robots output, and structured data, and leaves the production index switch off. Accounts, basket, search, previews, drafts, and duplicate filter URLs stay out of every sitemap. JSON-LD may describe Organization, WebSite, Product or ProductGroup, Offer, BreadcrumbList, and Article only when the content exists. Offer prices come from Shopify. Review markup is omitted because no reviews have been supplied.
+### 5G — Content approval and integrated acceptance
 
-### Acceptance
+Approve each public page and article body. Publish only the approved records. Link those pages to the relevant guides, collections, and products, and allow those commerce pages to link back. Prices in those links stay the amounts Shopify returns. Review every new public layout at 320, 390, 768, and 1440 pixels. Check the keyboard order, focus, headings, alternative text, and contrast. Record performance for the new pages. Local timings are not production evidence.
 
-- The Lambda content checks above pass, and the production build remains Nitro 2 on `aws-lambda` with streaming off.
-- Drafts and Studio access are limited to authorised personnel. A draft is absent from the public HTML.
-- A page or article without approved copy is absent, and the approval gap is recorded.
-- Published editorial pages have a title, description, canonical URL, and Open Graph data, rendered on the server.
-- The sitemap and robots output for local development and UAT do not invite indexing. The production index switch is still off.
-- Structured data contains only supplied facts. It contains no invented review, certification, or price.
-- Approved pages link to the relevant guide, collection, or product, and those commerce pages show Shopify prices.
-- New layouts pass the responsive, keyboard, and performance review without changing a frozen baseline.
-- Lint, type checking, unit tests, Playwright, and the production build pass.
-- No AWS stack, DNS record, production shop, payment, or order is changed.
+Acceptance: an unapproved draft remains private. Each published page has a title, description, canonical URL, and Open Graph data, rendered on the server. The approval gap for every withheld page is recorded. Lint, type checking, unit tests, Playwright, and the production build pass. No AWS stack, DNS record, production shop, payment, or order is changed. The launch gates in Phase 8 remain open.
 
 ## Phase 6 — UAT deployment
 

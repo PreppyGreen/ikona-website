@@ -1,6 +1,6 @@
 # SEO strategy
 
-The Phase 1 shell sends `noindex, nofollow` and `public/robots.txt` disallows every crawler. Phase 5 builds the production metadata, canonical URLs, Open Graph data, sitemap, robots output, and structured data, and leaves that production index switch off. Development and UAT stay out of search indexes. Public indexing waits for the production-launch approval.
+The Phase 1 shell sends `noindex, nofollow` and `public/robots.txt` disallows every crawler. Phase 5 builds the production metadata, canonical URLs, Open Graph data, sitemap, robots output, and structured data, and leaves that production index switch off. Development and UAT stay out of search indexes. Public indexing waits for the production-launch approval. A draft can be previewed in private. It stays out of public routes, search results, the sitemap, public API responses, and publicly accessible content assets.
 
 Published pages need a title, description, canonical URL, Open Graph data, and server-rendered copy. Unknown URLs return 404. Accounts, basket, internal search, previews, drafts, UAT, and duplicate filter URLs stay out of the index. Filter URLs should use one query key, such as `shade=ash,mocha`, because API Gateway payload 2.0 joins repeated keys with commas.
 

@@ -20,7 +20,7 @@ Nuxt Content and Nuxt Studio. Product specifications stay in Shopify metafields 
 
 ## Consequences
 
-Publication goes through Git until a restricted content-only pipeline is proven. That pipeline must not deploy infrastructure or application code. Application and infrastructure changes keep a manual production approval. Development and UAT stay out of search indexes while the production SEO output is built. Public indexing waits for the production-launch approval.
+Publication goes through Git until a controlled content-only pipeline is proven. That pipeline must not deploy infrastructure or application code. Application and infrastructure changes keep a manual production approval. Technical CMS, template, schema, and SEO work is not blocked by missing commercial copy. A draft can be authored and privately previewed, and it stays out of public routes, search results, the sitemap, public API responses, and publicly accessible content assets. Development and UAT stay out of search indexes while the production SEO output is built. Public indexing waits for the production-launch approval.
 
 Before implementation, validate Nuxt 4 on `aws-lambda`, the content adapter on Lambda, GitHub OAuth for authorised staff, draft isolation, branch protection, media uploads, cache invalidation, and content-only deployment.
 
