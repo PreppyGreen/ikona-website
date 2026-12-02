@@ -59,7 +59,7 @@ Closed on 2 December 2026. The visual design is commit `b00e22d` and the live ac
 
 ## Phase 4E.2 professional desk
 
-Not accepted. Screenshots in `review/phase-4e-desk/` show the local read-only desk. Files with `fixture` in the name are labelled fixtures. `local-detail-pending.png` and `local-detail-existing-professional.png` are development-store reads through the local preview, not a Shopify Admin session. They do not change the frozen storefront or account baselines.
+Refinements are implemented on the read-only desk. Live Shopify Admin acceptance is outstanding. Screenshots in `review/phase-4e-desk/` are local fixtures and local development reads, not Shopify Admin sessions. Files with `fixture` in the name are labelled fixtures. `local-detail-pending.png` and `local-detail-existing-professional.png` are earlier development-store reads through the local preview. They predate these refinements. They do not change the frozen storefront or account baselines.
 
 ## Implementation constraints
 Use official logo, burgundy #400D18, deep burgundy #28080E, champagne #E3C99B, ivory #FAF7F2. Serif display and existing approved sans-serif functional typography. Consumer shopping first; professional access secondary. Shopify is authoritative for prices, inventory and eligibility. Hosted checkout only. Fixed pack weights 85g weft and 50g nanos/tapes. Six provisional shades, three lengths. No invented reviews, claims, delivery promises, wishlist or unapproved products. All imagery is provisional. Do not extract commercial imagery from mockups. Keep these files outside public/. Review with owner before implementation.

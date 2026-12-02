@@ -5,9 +5,9 @@ import {
   parseDeskFilter,
   parseDeskPage,
   parseDeskSearch,
-  unprovisionedQueue,
 } from '../../../../shared/shopify/professional-desk'
 import { authoriseProfessionalDesk } from '../../../services/shopify/professional-desk-auth'
+import { readProfessionalDeskQueue } from '../../../services/shopify/professional-desk'
 import { shopifyEnv } from '../../../utils/account-response'
 
 function finish(event: Parameters<typeof setHeader>[0], status: number, body: unknown) {
@@ -39,6 +39,7 @@ export default defineEventHandler(async (event) => {
       filter,
       search,
       page,
+      refreshedAt: new Date().toISOString(),
     }))
   }
   const auth = await authoriseProfessionalDesk({
@@ -51,10 +52,15 @@ export default defineEventHandler(async (event) => {
   if (!auth.ok) {
     return finish(event, auth.status, { status: 'error', message: auth.reason })
   }
-  return finish(event, 200, {
-    ...unprovisionedQueue(filter, search),
-    authentication: auth.mode,
-    reviewer: auth.reviewer,
-    message: 'Shopify customer search does not filter this application metafield. The review-record index has not been created, so this queue does not scan customers.',
+  const queue = await readProfessionalDeskQueue({
+    auth,
+    env: shopifyEnv(),
+    filter,
+    search,
+    after: typeof query.after === 'string' && query.after.length > 0 && query.after.length < 500 ? query.after : null,
   })
+  if (!queue.ok) {
+    return finish(event, queue.status, { status: 'error', message: queue.reason })
+  }
+  return finish(event, 200, { ...queue.queue, authentication: auth.mode, reviewer: auth.reviewer })
 })

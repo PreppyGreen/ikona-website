@@ -1,4 +1,3 @@
-# Proposed customer-details block. Do not deploy until the app configuration is approved.
 api_version = "2026-10"
 
 [[extensions]]
@@ -7,7 +6,7 @@ handle = "ikona-professionals-customer"
 type = "ui_extension"
 
 [[extensions.targeting]]
-module = "./src/Block.js"
+module = "./src/Block.jsx"
 target = "admin.customer-details.block.render"
 
 [extensions.capabilities]

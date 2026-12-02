@@ -1,6 +1,6 @@
 import { PROFESSIONAL_APPLICATION_STATUSES } from './professional-application.ts'
 
-/** App-owned review record. It is also the proposed application index. It has not been created. */
+/** App-owned review record. It is also the application queue index. */
 export const PROFESSIONAL_REVIEW_TYPE = '$app:professional_review'
 export const PROFESSIONAL_REVIEW_HANDLE_PREFIX = 'professional-review-'
 
@@ -16,6 +16,7 @@ export const PROFESSIONAL_REVIEW_ACCESS = {
  * Internal notes, the audit history, and the operation claim stay on this private record.
  */
 export const PROFESSIONAL_REVIEW_FIELDS = [
+  { key: 'schema_version', name: 'Schema version', type: 'single_line_text_field', required: true, filterable: false },
   { key: 'customer_id', name: 'Customer', type: 'single_line_text_field', required: true, filterable: true },
   { key: 'status', name: 'Status', type: 'single_line_text_field', required: true, filterable: true },
   { key: 'applicant_name', name: 'Applicant name', type: 'single_line_text_field', required: true, filterable: true },
@@ -39,6 +40,7 @@ export const PROFESSIONAL_REVIEW_FIELDS = [
   { key: 'contact_id', name: 'Contact', type: 'single_line_text_field', required: false, filterable: false },
   { key: 'role_assignment_id', name: 'Role assignment', type: 'single_line_text_field', required: false, filterable: false },
   { key: 'provisioning_step', name: 'Provisioning step', type: 'single_line_text_field', required: false, filterable: false },
+  { key: 'operation_claim', name: 'Operation claim', type: 'json', required: false, filterable: false },
   { key: 'audit', name: 'Audit history', type: 'json', required: false, filterable: false },
 ] as const
 
@@ -78,6 +80,44 @@ export function externalIdRecovery(count: number, hasNextPage: boolean): 'missin
     return 'stop'
   }
   return count === 1 ? 'resume' : 'missing'
+}
+
+const SEARCH_TERM = /[^A-Za-z0-9@.+_ -]/g
+
+/** Builds a bounded metaobject query. It never addresses the customer connection. */
+export function reviewQueueQuery(filter: 'all' | typeof REVIEW_STATUSES[number], search: string): string {
+  const term = search.replace(SEARCH_TERM, '').trim()
+  const clauses: string[] = []
+  if (filter !== 'all') {
+    clauses.push(`fields.status:${filter}`)
+  }
+  if (term.length > 0) {
+    const token = term.split(' ')[0] ?? term
+    const exact = `"${term}"`
+    clauses.push(`(fields.applicant_name:${exact} OR fields.business_name:${exact} OR fields.email:${exact} OR fields.applicant_name:${token}* OR fields.business_name:${token}* OR fields.email:${token}*)`)
+  }
+  return clauses.join(' AND ')
+}
+
+/**
+ * The customer metafield is authoritative. The index is repaired from it.
+ * A missing application does not get an index. Two creates for one customer use the same handle.
+ * This does not write either record.
+ */
+export function reviewIndexRecovery(input: {
+  applicationStatus: typeof REVIEW_STATUSES[number] | null
+  indexStatus: typeof REVIEW_STATUSES[number] | null
+}): 'match' | 'create-index' | 'align-index' | 'leave-absent' | 'orphan-index' {
+  if (input.applicationStatus === null && input.indexStatus === null) {
+    return 'leave-absent'
+  }
+  if (input.applicationStatus !== null && input.indexStatus === null) {
+    return 'create-index'
+  }
+  if (input.applicationStatus === null) {
+    return 'orphan-index'
+  }
+  return input.applicationStatus === input.indexStatus ? 'match' : 'align-index'
 }
 
 export function companyExternalId(customerNumber: string): string {

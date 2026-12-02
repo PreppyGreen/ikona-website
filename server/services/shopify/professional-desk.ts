@@ -1,15 +1,20 @@
 import { adminRequest } from '../../../shared/shopify/clients'
 import { queryAdmin } from './admin'
-import { PROFESSIONAL_APPLICATION_KEY, PROFESSIONAL_APPLICATION_NAMESPACE, parseStoredProfessionalApplication } from '../../../shared/shopify/professional-application'
+import { PROFESSIONAL_APPLICATION_KEY, PROFESSIONAL_APPLICATION_NAMESPACE, PROFESSIONAL_APPLICATION_STATUSES, parseStoredProfessionalApplication, type ProfessionalApplicationStatus } from '../../../shared/shopify/professional-application'
 import {
+  DESK_PAGE_SIZE,
   PROFESSIONAL_MARKET_HANDLE,
   PROFESSIONAL_MARKET_NAME,
   customerIdFromNumber,
   deskDetailFromApplication,
+  unprovisionedQueue,
   type DeskCompanyRole,
   type DeskDetail,
+  type DeskQueuePage,
+  type DeskQueueRecord,
+  type DeskStatusFilter,
 } from '../../../shared/shopify/professional-desk'
-import { PROFESSIONAL_REVIEW_TYPE, reviewHandle } from '../../../shared/shopify/professional-review'
+import { PROFESSIONAL_REVIEW_TYPE, reviewHandle, reviewQueueQuery } from '../../../shared/shopify/professional-review'
 import type { ShopifyEnv } from '../../../shared/shopify/config'
 import { ShopifyRequestError } from '../../../shared/shopify/errors'
 import { deskFailureStatus, type DeskAuthSuccess } from './professional-desk-auth'
@@ -55,7 +60,20 @@ const MARKET_QUERY = `
 
 const REVIEW_QUERY = `
   query ProfessionalDeskReview($handle: MetaobjectHandleInput!) {
-    metaobjectByHandle(handle: $handle) { id }
+    metaobjectByHandle(handle: $handle) { id fields { key value } }
+  }
+`
+
+const QUEUE_QUERY = `
+  query ProfessionalReviewQueue($type: String!, $query: String, $after: String) {
+    page: metaobjects(type: $type, first: ${DESK_PAGE_SIZE}, after: $after, query: $query, sortKey: "updated_at", reverse: false) {
+      pageInfo { hasNextPage endCursor }
+      nodes { fields { key value } }
+    }
+    pending: metaobjects(type: $type, first: 50, query: "fields.status:pending") { pageInfo { hasNextPage } nodes { id } }
+    approved: metaobjects(type: $type, first: 50, query: "fields.status:approved") { pageInfo { hasNextPage } nodes { id } }
+    declined: metaobjects(type: $type, first: 50, query: "fields.status:declined") { pageInfo { hasNextPage } nodes { id } }
+    suspended: metaobjects(type: $type, first: 50, query: "fields.status:suspended") { pageInfo { hasNextPage } nodes { id } }
   }
 `
 
@@ -88,6 +106,109 @@ interface MarketPayload {
         } | null
       } | null
     }>
+  }
+}
+
+interface ReviewNode {
+  fields: Array<{ key: string, value: string | null }>
+}
+
+function fieldMap(node: ReviewNode): Map<string, string> {
+  return new Map(node.fields.flatMap(field => field.value ? [[field.key, field.value] as const] : []))
+}
+
+function queueRecord(node: ReviewNode): DeskQueueRecord | null {
+  const fields = fieldMap(node)
+  const status = PROFESSIONAL_APPLICATION_STATUSES.find(item => item === fields.get('status'))
+  const customerNumber = fields.get('customer_id') ?? ''
+  const submittedAt = fields.get('submitted_at') ?? ''
+  if (!status || !/^\d{1,20}$/.test(customerNumber) || Number.isNaN(Date.parse(submittedAt))) {
+    return null
+  }
+  return {
+    customerNumber,
+    applicantName: fields.get('applicant_name') ?? 'Not recorded',
+    businessName: fields.get('business_name') ?? 'Not recorded',
+    email: fields.get('email') ?? 'Not recorded',
+    submittedAt,
+    status,
+  }
+}
+
+function exactCount(connection: { pageInfo: { hasNextPage: boolean }, nodes: unknown[] }): number | null {
+  return connection.pageInfo.hasNextPage ? null : connection.nodes.length
+}
+
+function missingReviewIndex(error: unknown): boolean {
+  if (!(error instanceof ShopifyRequestError)) {
+    return false
+  }
+  const message = error.message.toLowerCase()
+  return message.includes('professional_review') && (
+    message.includes('does not exist')
+    || message.includes('not found')
+    || message.includes('no metaobject definition')
+    || message.includes('undefined')
+    || message.includes('invalid')
+  )
+}
+
+export async function readProfessionalDeskQueue(input: {
+  auth: DeskAuthSuccess
+  env: ShopifyEnv
+  filter: DeskStatusFilter
+  search: string
+  after: string | null
+  fetchImpl?: typeof fetch
+}): Promise<{ ok: true, queue: DeskQueuePage } | { ok: false, status: 503, reason: string }> {
+  try {
+    const result = await deskGraphql<{
+      page: { pageInfo: { hasNextPage: boolean, endCursor: string | null }, nodes: ReviewNode[] }
+      pending: { pageInfo: { hasNextPage: boolean }, nodes: unknown[] }
+      approved: { pageInfo: { hasNextPage: boolean }, nodes: unknown[] }
+      declined: { pageInfo: { hasNextPage: boolean }, nodes: unknown[] }
+      suspended: { pageInfo: { hasNextPage: boolean }, nodes: unknown[] }
+    }>(input, QUEUE_QUERY, {
+      type: PROFESSIONAL_REVIEW_TYPE,
+      query: reviewQueueQuery(input.filter, input.search) || null,
+      after: input.after,
+    })
+    const counts = {
+      pending: exactCount(result.pending),
+      approved: exactCount(result.approved),
+      declined: exactCount(result.declined),
+      suspended: exactCount(result.suspended),
+    }
+    const records = result.page.nodes.map(queueRecord).filter((record): record is DeskQueueRecord => record !== null)
+      .toSorted((left, right) => Date.parse(left.submittedAt) - Date.parse(right.submittedAt))
+    return {
+      ok: true,
+      queue: {
+        source: 'shopify',
+        label: null,
+        counts: Object.values(counts).some(count => count === null) ? null : counts as Record<ProfessionalApplicationStatus, number>,
+        records,
+        page: 1,
+        pageCount: result.page.pageInfo.hasNextPage ? 2 : 1,
+        pageSize: DESK_PAGE_SIZE,
+        filter: input.filter,
+        search: input.search,
+        nextCursor: result.page.pageInfo.hasNextPage ? result.page.pageInfo.endCursor : null,
+        refreshedAt: new Date().toISOString(),
+      },
+    }
+  }
+  catch (error) {
+    if (missingReviewIndex(error)) {
+      return {
+        ok: true,
+        queue: {
+          ...unprovisionedQueue(input.filter, input.search),
+          refreshedAt: new Date().toISOString(),
+        },
+      }
+    }
+    return { ok: false, status: 503, reason: 'The application queue could not be read.' }
   }
 }
 
@@ -131,7 +252,8 @@ export async function readProfessionalDeskCustomer(input: {
         rolesUnreadable: roles.unreadable,
         marketName: selected?.name ?? PROFESSIONAL_MARKET_NAME,
         marketLocationIds: marketUnreadable ? null : (locations?.nodes.map(node => node.id) ?? []),
-        reviewRecord: review,
+        reviewRecord: review.state,
+        reviewIndexStatus: review.status,
       }),
     }
   }
@@ -171,18 +293,20 @@ async function readReviewRecord(input: {
   auth: DeskAuthSuccess
   env: ShopifyEnv
   fetchImpl?: typeof fetch
-}, customerNumber: string): Promise<'absent' | 'present' | 'unreadable'> {
+}, customerNumber: string): Promise<{ state: 'absent' | 'present' | 'unreadable', status: ProfessionalApplicationStatus | null }> {
   try {
-    const result = await deskGraphql<{ metaobjectByHandle: { id: string } | null }>(input, REVIEW_QUERY, {
+    const result = await deskGraphql<{ metaobjectByHandle: ReviewNode | null }>(input, REVIEW_QUERY, {
       handle: { type: PROFESSIONAL_REVIEW_TYPE, handle: reviewHandle(customerNumber) },
     })
-    return result.metaobjectByHandle ? 'present' : 'absent'
-  }
-  catch (error) {
-    if (error instanceof ShopifyRequestError) {
-      return 'unreadable'
+    const review = result.metaobjectByHandle
+    if (!review) {
+      return { state: 'absent', status: null }
     }
-    return 'unreadable'
+    const status = PROFESSIONAL_APPLICATION_STATUSES.find(item => item === fieldMap(review).get('status')) ?? null
+    return { state: 'present', status }
+  }
+  catch {
+    return { state: 'unreadable', status: null }
   }
 }
 

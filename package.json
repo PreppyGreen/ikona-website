@@ -24,6 +24,7 @@
     "shopify:professional:plan": "node --env-file-if-exists=.env scripts/provision-shopify-professional.ts plan",
     "shopify:application:plan": "node --env-file-if-exists=.env scripts/plan-professional-application.ts",
     "shopify:review:plan": "node --env-file-if-exists=.env scripts/plan-professional-review.ts",
+    "shopify:review:define": "node --env-file-if-exists=.env scripts/define-professional-review.ts",
     "shopify:application:define": "node --env-file-if-exists=.env scripts/define-professional-application.ts",
     "shopify:professional:apply": "node --env-file-if-exists=.env scripts/provision-shopify-professional.ts apply",
     "validate:infra": "sam validate --lint --template infrastructure/templates/website.yaml && sam validate --lint --template infrastructure/templates/certificate.yaml && sam validate --lint --template infrastructure/templates/cloudfront-alarms.yaml"

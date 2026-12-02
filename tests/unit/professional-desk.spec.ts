@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { buildQueue, deskDetailFromApplication, fixtureDetail, fixtureQueueRecords, unprovisionedQueue } from '../../shared/shopify/professional-desk'
-import { claimOperation, externalIdRecovery } from '../../shared/shopify/professional-review'
+import { buildQueue, deskDetailFromApplication, deskStatusLabel, fixtureDetail, fixtureQueueRecords, STOREFRONT_ELIGIBILITY_DISCREPANCY, unprovisionedQueue } from '../../shared/shopify/professional-desk'
+import { claimOperation, externalIdRecovery, reviewIndexRecovery, reviewQueueQuery } from '../../shared/shopify/professional-review'
 import type { StoredProfessionalApplication } from '../../shared/shopify/professional-application'
 
 const application: StoredProfessionalApplication = {
@@ -57,8 +57,21 @@ describe('professional review desk', () => {
       reviewRecord: 'absent',
     })
     expect(detail.applicationStatus).toBe('pending')
-    expect(detail.disagreement).toContain('withholds professional pricing')
+    expect(detail.disagreement).toBe(STOREFRONT_ELIGIBILITY_DISCREPANCY)
+    expect(detail.disagreement).not.toContain('withholds professional pricing')
+    expect(detail.eligibilitySummary).not.toContain('withheld')
+    expect(detail.customerBlock).toMatchObject({
+      variant: 'pending',
+      badge: 'Pending review',
+      actionLabel: 'Review application',
+    })
+    expect(detail.customerBlock.rows).toEqual([
+      { label: 'Business', value: 'Example Salon' },
+      { label: 'Submitted', value: expect.stringContaining('2026') },
+    ])
     expect(detail.actions.every(action => action.enabled === false)).toBe(true)
+    expect(deskStatusLabel(detail.applicationStatus)).toBe('Pending review')
+    expect(detail.applicationStatus).toBe('pending')
     expect(detail.verifiedAddress).toBeNull()
     expect(detail.customerDecisionReason).toBeNull()
     expect(detail.reviewRecord).toContain('No review record')
@@ -68,8 +81,30 @@ describe('professional review desk', () => {
   it('identifies an existing professional who has not applied', () => {
     const detail = fixtureDetail('eligible')
     expect(detail.applicationStatus).toBe('not-applied')
-    expect(detail.eligibilitySummary).toContain('Existing verified professional')
+    expect(detail.eligibilitySummary).toBe('Professional access active.')
+    expect(detail.eligibilitySummary).not.toContain('unapproved')
+    expect(detail.customerBlock).toMatchObject({
+      variant: 'active-professional',
+      badge: 'Professional access active',
+      actionLabel: 'View professional account',
+    })
+    expect(detail.customerBlock.rows).toEqual([
+      { label: 'Business', value: 'Fixture Salon' },
+      { label: 'Company location', value: 'Fixture Salon UK' },
+      { label: 'Professional pricing entitlement', value: 'Entitled' },
+      { label: 'Application', value: 'Not required' },
+    ])
     expect(detail.actions).toEqual([])
+  })
+
+  it('repairs the review index from the customer application without scanning customers', () => {
+    expect(reviewQueueQuery('pending', 'Acceptance')).toContain('fields.status:pending')
+    expect(reviewQueueQuery('pending', 'Acceptance')).not.toContain('customers')
+    expect(reviewIndexRecovery({ applicationStatus: 'pending', indexStatus: null })).toBe('create-index')
+    expect(reviewIndexRecovery({ applicationStatus: 'pending', indexStatus: 'pending' })).toBe('match')
+    expect(reviewIndexRecovery({ applicationStatus: 'pending', indexStatus: 'approved' })).toBe('align-index')
+    expect(reviewIndexRecovery({ applicationStatus: null, indexStatus: null })).toBe('leave-absent')
+    expect(reviewIndexRecovery({ applicationStatus: null, indexStatus: 'pending' })).toBe('orphan-index')
   })
 
   it('stops recovery when an external ID is ambiguous', () => {

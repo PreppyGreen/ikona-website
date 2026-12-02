@@ -1,0 +1,8 @@
+{
+  "name": "ikona-professionals-customer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "preact": "^10.26.9"
+  }
+}

@@ -1,5 +1,29 @@
 <script setup lang="ts">
 import '~/assets/css/admin-desk.css'
+
+const config = useRuntimeConfig()
+const route = useRoute()
+const clientId = String(config.public.shopifyAdminClientId ?? '')
+const embedded = computed(() => clientId.length > 0 && typeof route.query.host === 'string')
+useHead({
+  meta: computed(() => embedded.value ? [{ name: 'shopify-api-key', content: clientId }] : []),
+})
+useDeskSession()
+
+onMounted(() => {
+  for (const src of [
+    'https://cdn.shopify.com/shopifycloud/polaris-2.js',
+    ...(embedded.value ? ['https://cdn.shopify.com/shopifycloud/app-bridge.js'] : []),
+  ]) {
+    if (document.querySelector(`script[src="${src}"]`)) {
+      continue
+    }
+    const script = document.createElement('script')
+    script.src = src
+    script.defer = true
+    document.head.appendChild(script)
+  }
+})
 </script>
 
 <template>

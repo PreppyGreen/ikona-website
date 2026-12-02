@@ -56,6 +56,13 @@ export default defineNuxtConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    vue: {
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag: string) => tag.startsWith('s-'),
+        },
+      },
+    },
   },
   nitro: {
     preset: 'aws-lambda',
@@ -75,6 +82,11 @@ export default defineNuxtConfig({
     strict: true,
     typeCheck: false,
   },
+  vue: {
+    compilerOptions: {
+      isCustomElement: (tag: string) => tag.startsWith('s-'),
+    },
+  },
   runtimeConfig: {
     originSecret: '',
     originSecretPrevious: '',
@@ -92,6 +104,7 @@ export default defineNuxtConfig({
       environment: 'local',
       accountDevUi: false,
       professionalDeskPreview: false,
+      shopifyAdminClientId: process.env.NUXT_SHOPIFY_ADMIN_CLIENT_ID ?? '',
     },
   },
   app: {

@@ -1,13 +1,13 @@
-# Proposed configuration for the existing IKONA Commerce Integration Dev app.
-# Do not release an app version, install the extension, or rename the installed app until this file is approved.
-# The client_id is intentionally absent so this file cannot create a replacement app.
+# Existing IKONA Commerce Integration Dev app. The client id links this configuration to that app.
+# The client secret is not stored here.
 
 name = "IKONA Professionals"
+client_id = "eda64edaf71498701eaf58ee6836baaa"
 embedded = true
-application_url = "https://localhost:3000/admin/professionals"
+application_url = "https://splashing-enforced-jittery.ngrok-free.dev/admin/professionals"
 
 [access_scopes]
 scopes = "read_companies,read_customers,read_files,read_inventory,read_locations,read_markets,read_metaobject_definitions,read_metaobjects,read_products,read_publications,write_companies,write_customers,write_files,write_inventory,write_markets,write_metaobject_definitions,write_metaobjects,write_products,write_publications"
 
 [auth]
-redirect_urls = [ "https://localhost:3000/admin/professionals" ]
+redirect_urls = [ "https://splashing-enforced-jittery.ngrok-free.dev/admin/professionals" ]

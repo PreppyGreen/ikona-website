@@ -22,7 +22,7 @@ export interface DeskQueueRecord {
 }
 
 export interface DeskQueuePage {
-  source: 'fixture' | 'index-not-provisioned'
+  source: 'fixture' | 'shopify' | 'index-not-provisioned'
   label: string | null
   counts: Record<ProfessionalApplicationStatus, number> | null
   records: DeskQueueRecord[]
@@ -31,6 +31,8 @@ export interface DeskQueuePage {
   pageSize: number
   filter: DeskStatusFilter
   search: string
+  nextCursor: string | null
+  refreshedAt: string | null
 }
 
 export interface DeskHistoryEntry {
@@ -77,11 +79,27 @@ export interface DeskDetail {
   disagreement: string | null
   provisioning: string
   reviewRecord: string
+  reviewIndexStatus: ProfessionalApplicationStatus | null
   internalNotes: string
   customerDecisionReason: null
   history: DeskHistoryEntry[]
   actions: DeskAction[]
+  customerBlock: DeskCustomerBlock
 }
+
+export type DeskBadgeTone = 'success' | 'caution' | 'warning' | 'critical' | 'info' | 'neutral'
+
+export interface DeskCustomerBlock {
+  variant: 'active-professional' | 'pending' | 'summary'
+  badge: string
+  tone: DeskBadgeTone
+  rows: Array<{ label: string, value: string }>
+  actionLabel: string | null
+  actionPath: string | null
+}
+
+/** Phase 4E.3 cannot enable decision actions until this storefront gap is closed. */
+export const STOREFRONT_ELIGIBILITY_DISCREPANCY = 'Eligibility discrepancy: the storefront currently treats one company location as professional access and does not read the application status. Decision actions stay unavailable until product pricing, basket identity, and checkout preparation share one rule and fail closed when eligibility cannot be confirmed.'
 
 export interface DeskCompanyRole {
   companyName: string | null
@@ -90,7 +108,7 @@ export interface DeskCompanyRole {
   roleName: string | null
 }
 
-const ACTION_REASON = 'This action is unavailable while the desk is read-only. A staff session alone does not authorise a decision.'
+const ACTION_REASON = 'Unavailable in this read-only version. A staff session does not authorise a decision. Decision actions stay off until product pricing, basket identity, and checkout preparation share one eligibility rule and fail closed when eligibility cannot be confirmed.'
 
 const ACTION_LABELS: Record<DeskAction['id'], string> = {
   approve: 'Approve application',
@@ -146,6 +164,44 @@ function countsOf(records: readonly DeskQueueRecord[]): Record<ProfessionalAppli
   return counts
 }
 
+export function deskStatusLabel(status: ProfessionalApplicationStatus | DeskDetail['applicationStatus'] | DeskStatusFilter): string {
+  switch (status) {
+    case 'pending':
+      return 'Pending review'
+    case 'approved':
+      return 'Approved'
+    case 'declined':
+      return 'Declined'
+    case 'suspended':
+      return 'Suspended'
+    case 'all':
+      return 'All applications'
+    case 'not-applied':
+      return 'No application'
+    case 'unreadable':
+      return 'Could not be read'
+    default:
+      return 'Not recorded'
+  }
+}
+
+export function deskStatusTone(status: ProfessionalApplicationStatus | DeskDetail['applicationStatus']): DeskBadgeTone {
+  switch (status) {
+    case 'pending':
+      return 'caution'
+    case 'approved':
+      return 'success'
+    case 'declined':
+      return 'critical'
+    case 'suspended':
+      return 'warning'
+    case 'not-applied':
+      return 'info'
+    default:
+      return 'neutral'
+  }
+}
+
 export function buildQueue(input: {
   source: DeskQueuePage['source']
   label: string | null
@@ -153,6 +209,7 @@ export function buildQueue(input: {
   filter: DeskStatusFilter
   search: string
   page: number
+  refreshedAt?: string | null
 }): DeskQueuePage {
   const counts = input.source === 'index-not-provisioned' ? null : countsOf(input.records)
   const needle = input.search.toLowerCase()
@@ -173,6 +230,8 @@ export function buildQueue(input: {
     pageSize: DESK_PAGE_SIZE,
     filter: input.filter,
     search: input.search,
+    nextCursor: null,
+    refreshedAt: input.refreshedAt ?? null,
   }
 }
 
@@ -228,6 +287,7 @@ export function deskDetailFromApplication(input: {
   marketName: string | null
   marketLocationIds: string[] | null
   reviewRecord: 'absent' | 'present' | 'unreadable'
+  reviewIndexStatus?: ProfessionalApplicationStatus | null
 }): DeskDetail {
   const application = input.application
   const status: DeskDetail['applicationStatus'] = input.applicationUnreadable
@@ -242,35 +302,76 @@ export function deskDetailFromApplication(input: {
   const primary = input.roles[0] ?? null
   const storefrontEligible = !input.rolesUnreadable && uniqueLocations.length === 1
   const withheld = status === 'pending' || status === 'declined' || status === 'suspended'
-  let pricingSummary = 'Retail. Professional pricing has not been granted.'
-  let eligibilitySummary = 'This customer has not applied.'
+  const activeProfessional = status === 'not-applied' && storefrontEligible && onMarket === true
+  let pricingSummary = 'No professional price was read.'
+  let eligibilitySummary = 'No professional application is stored.'
   if (input.rolesUnreadable || status === 'unreadable' || onMarket === null) {
-    pricingSummary = 'Professional pricing could not be confirmed from this read.'
-    eligibilitySummary = 'Shopify eligibility could not be read. Pricing fails closed.'
+    pricingSummary = 'A professional price could not be confirmed from this read.'
+    eligibilitySummary = 'Professional access could not be confirmed from this read.'
   }
   else if (withheld) {
-    pricingSummary = 'Retail. A pending, declined, or suspended application never receives professional pricing, even when a company role exists.'
+    pricingSummary = 'A professional price was not confirmed for this application.'
     eligibilitySummary = storefrontEligible
-      ? 'A company role exists, but this application is not approved. Professional pricing is withheld.'
-      : 'This application is not approved, and there is no professional location.'
+      ? `${deskStatusLabel(status)}. A company location is already assigned to this customer.`
+      : `${deskStatusLabel(status)}. No company location was found.`
   }
   else if (status === 'approved') {
     pricingSummary = onMarket
-      ? 'The location is on the professional market. A buyer-context price was not read, so pricing fails closed until that price is confirmed.'
-      : 'The application is approved, but the Shopify professional arrangement is not confirmed. Pricing fails closed.'
-    eligibilitySummary = pricingSummary
+      ? 'The location is on the professional market. A contextual price was not read on this page.'
+      : 'The application is approved. Professional market membership was not confirmed.'
+    eligibilitySummary = 'Application approved.'
   }
-  else if (status === 'not-applied' && storefrontEligible && onMarket) {
-    pricingSummary = 'This is an existing verified professional. No application is required. This read has not displayed a buyer-context price.'
-    eligibilitySummary = 'Existing verified professional. This is not an unapproved applicant.'
+  else if (activeProfessional) {
+    pricingSummary = 'Professional pricing entitlement is active for this existing professional. This page does not display a price.'
+    eligibilitySummary = 'Professional access active.'
   }
   else if (status === 'not-applied' && uniqueLocations.length > 1) {
-    pricingSummary = 'Retail. More than one company location was found, so pricing fails closed.'
-    eligibilitySummary = 'Shopify eligibility is ambiguous.'
+    pricingSummary = 'A professional price was not confirmed.'
+    eligibilitySummary = 'More than one company location was found, so access is not confirmed.'
   }
-  const disagreement = withheld && storefrontEligible
-    ? 'The current storefront rule treats one company location as eligible. This desk withholds professional pricing because the application is not approved.'
+  const indexStatus = input.reviewIndexStatus ?? null
+  const indexDisagreement = application && indexStatus && indexStatus !== application.status
+    ? `The review record says ${deskStatusLabel(indexStatus)}, while the customer application says ${deskStatusLabel(application.status)}. The customer application remains authoritative.`
     : null
+  const disagreement = indexDisagreement
+    ?? (withheld && storefrontEligible ? STOREFRONT_ELIGIBILITY_DISCREPANCY : null)
+  const businessLabel = primary?.companyName || application?.businessName || 'Not recorded'
+  const customerBlock: DeskCustomerBlock = activeProfessional
+    ? {
+        variant: 'active-professional',
+        badge: 'Professional access active',
+        tone: 'success',
+        rows: [
+          { label: 'Business', value: businessLabel },
+          { label: 'Company location', value: primary?.locationName || 'Not recorded' },
+          { label: 'Professional pricing entitlement', value: 'Entitled' },
+          { label: 'Application', value: 'Not required' },
+        ],
+        actionLabel: 'View professional account',
+        actionPath: `/admin/professionals/${input.customerNumber}`,
+      }
+    : status === 'pending'
+      ? {
+          variant: 'pending',
+          badge: 'Pending review',
+          tone: 'caution',
+          rows: [
+            { label: 'Business', value: application?.businessName || 'Not recorded' },
+            { label: 'Submitted', value: formatDeskTimestamp(application?.submittedAt ?? null) },
+          ],
+          actionLabel: 'Review application',
+          actionPath: `/admin/professionals/${input.customerNumber}`,
+        }
+      : {
+          variant: 'summary',
+          badge: deskStatusLabel(status),
+          tone: deskStatusTone(status),
+          rows: [
+            ...(businessLabel !== 'Not recorded' ? [{ label: 'Business', value: businessLabel }] : []),
+          ],
+          actionLabel: application ? 'Review application' : null,
+          actionPath: application ? `/admin/professionals/${input.customerNumber}` : null,
+        }
   const history: DeskHistoryEntry[] = []
   if (application) {
     history.push({ at: application.declarationAcceptedAt, label: 'Declaration accepted' })
@@ -305,25 +406,31 @@ export function deskDetailFromApplication(input: {
     pricingSummary,
     eligibilitySummary,
     storefrontSummary: input.rolesUnreadable
-      ? 'The current storefront rule could not read company locations.'
+      ? 'Company locations could not be read.'
       : storefrontEligible
-        ? 'The current storefront rule treats exactly one company location as eligible. It does not yet check the application status.'
+        ? 'The storefront currently grants professional access for exactly one company location. It does not read application status.'
         : uniqueLocations.length > 1
-          ? 'The current storefront rule fails closed when there are several company locations.'
-          : 'The current storefront rule returns retail when there is no company location.',
+          ? 'The storefront does not confirm access when several company locations are present.'
+          : 'The storefront does not grant professional access when no company location is present.',
     disagreement,
     provisioning: 'Not started. No company, location, contact, or role is created from this desk.',
     reviewRecord: input.reviewRecord === 'present'
-      ? 'A private review record exists.'
+      ? (indexDisagreement
+          ? 'The private review record does not match the customer application.'
+          : 'The private review record matches this application.')
       : input.reviewRecord === 'unreadable'
         ? 'The review record could not be read. The customer application remains visible.'
-        : 'No review record exists. The customer application remains visible, and its audit history has not been stored.',
+        : status === 'not-applied'
+          ? 'No application is stored, so no review record is required.'
+          : 'No review record exists. The customer application remains visible, and its audit history has not been stored.',
+    reviewIndexStatus: indexStatus,
     internalNotes: input.reviewRecord === 'present'
       ? 'Internal notes stay on the private review record.'
       : 'No internal notes are stored. They are not written on the customer application.',
     customerDecisionReason: null,
     history,
     actions: actionsFor(status),
+    customerBlock,
   }
 }
 
