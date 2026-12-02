@@ -474,7 +474,19 @@ The application is the customer metafield `$app:ikona.professional_application`,
 
 The homepage layout is unchanged. Its Professional access action now links to `/professionals`. The account page changes only the existing professional-access sentence. The footer professional links open the same page. No company, contact, location, or role is created. `professionalEligibility` is unchanged.
 
-Fixture screenshots live in `docs/design/review/phase-4d/`. They are not live Shopify results. The definition exists on the IKONA Development store. No customer application was submitted. The read-only check is `npm run shopify:application:plan`.
+Fixture screenshots live in `docs/design/review/phase-4d/`. They are not live Shopify results. The definition exists on the IKONA Development store. The read-only check is `npm run shopify:application:plan`.
+
+The visual design in commit `b00e22d` is accepted and frozen. Phase 4D stays open until this live acceptance is reviewed. Phase 4E has not started.
+
+On 2 December 2026 the journey was run in a browser against `https://splashing-enforced-jittery.ngrok-free.dev` and `ikona-development.myshopify.com`, using Shopify’s Customer Account sign-in. Before submission, neither `hello@ikonahair.com` (customer ending 5770) nor `professional@ikonahair.com` (customer ending 1498) had an application. The retail customer had no company contact. The professional customer remained a contact of IKONA Test Salon with one location, IKONA Test Salon UK (`gid://shopify/CompanyLocation/45099090250`). A Storefront read of SKU `IK-GW-20-001` returned Espresso, 20 inch, available, £375.00.
+
+The retail basket already contained one IKONA Genius Weft, Espresso, 20 inch, at £375.00 when the customer arrived, so a second pack was not added. The signed-in total was £375.00. The read-only email was `hello@ikonahair.com`. One application was submitted for Alexandra Montague, IKONA Acceptance Test Salon, Salon owner, SW1A 1AA, with Wefts, Nano rings and Tape-ins. Instagram and the website were empty. The Admin API then read schema version 1, status `pending`, owned by the retail customer, submitted at `2026-12-02T08:25:32.619Z`. No company, location or role was created, and the Shopify profile remained Test Customer. The retail price stayed £375.00.
+
+Reloading showed **Application received**. My account showed **Your application is being reviewed.** Signing out left a new anonymous basket with the same pack at £375.00. Signing back in as the retail customer showed the same pending account sentence and the same basket. A second submission returned HTTP 409 and left the stored salon name, status and submission time unchanged. The confirmation and account views follow the stored status. They do not display the stored business fields, and the account names shown are the Shopify profile names.
+
+The professional customer then signed in through the same browser after the retail sign-out. This was not a second simultaneous browser context. Their application read returned `not-applied` for `professional@ikonahair.com`, the form was empty, and the account said **Apply with your customer account.** No application was submitted for them. A further Admin read found the retail application unchanged and the professional customer still without an application or a second location. Their session was showing the anonymous basket at the retail £375.00 price. The broader Customer A to Customer B gate was not exercised and is not passed.
+
+Screenshots of this session are in `docs/design/review/phase-4d-acceptance/`. They are separate from the fixture screenshots in `docs/design/review/phase-4d/`.
 
 The four Phase 4C security launch gates remain open: Customer A to Customer B isolation, previously opened checkout URLs, professional pricing isolation, and live order ownership. No review timeframe is promised and no confirmation email is sent. The submission limit is five new applications in ten minutes for each customer on one server process. It is not shared across Lambda instances, and no distributed limiter was added.
 
