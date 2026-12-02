@@ -1,6 +1,6 @@
 # Professional application
 
-Phase 4D is implemented and remains open until visual and functional acceptance. It does not approve an application, grant eligibility, or change a price.
+Phase 4D is complete. The visual design is commit `b00e22d` and the live acceptance is commit `a592b77`. It does not approve an application, grant eligibility, or change a price. Completion is not production approval.
 
 ## Metafield
 

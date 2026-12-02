@@ -466,7 +466,7 @@ Depends on Phase 4A for a signed-in retail checkout and on the visual approval o
 
 ### Phase 4D — Professional applications
 
-Implemented on 1 December 2026. Open until visual and functional acceptance. It does not grant eligibility or change a price. The customer identity still comes from Phase 4A. Approval and pricing stay in Phase 4E.
+Completed on 2 December 2026. The accepted visual design is commit `b00e22d`. The live acceptance record is commit `a592b77`. It does not grant eligibility or change a price. The customer identity still comes from Phase 4A. Approval and pricing stay in Phase 4E. Completion is not production approval.
 
 `/professionals` explains the relationship, including the 10% saving that is available only after verification and approval. It does not calculate that saving. `/professionals/apply` requires the existing customer session. A guest returns through the existing sign-in. The form collects the name, the read-only account email, the business or salon name, the professional type, the business postcode, the extension methods, an optional Instagram profile or website, and the required declaration. It does not collect an evidence file.
 
@@ -476,7 +476,7 @@ The homepage layout is unchanged. Its Professional access action now links to `/
 
 Fixture screenshots live in `docs/design/review/phase-4d/`. They are not live Shopify results. The definition exists on the IKONA Development store. The read-only check is `npm run shopify:application:plan`.
 
-The visual design in commit `b00e22d` is accepted and frozen. Phase 4D stays open until this live acceptance is reviewed. Phase 4E has not started.
+The visual design in commit `b00e22d` is accepted and frozen. Visual and live functional acceptance was approved on 2 December 2026. The regenerated fixture screenshots match those accepted pages. They remain fixtures, use `example.com`, and are labelled as such. Phase 4E has not started.
 
 On 2 December 2026 the journey was run in a browser against `https://splashing-enforced-jittery.ngrok-free.dev` and `ikona-development.myshopify.com`, using Shopify’s Customer Account sign-in. Before submission, neither `hello@ikonahair.com` (customer ending 5770) nor `professional@ikonahair.com` (customer ending 1498) had an application. The retail customer had no company contact. The professional customer remained a contact of IKONA Test Salon with one location, IKONA Test Salon UK (`gid://shopify/CompanyLocation/45099090250`). A Storefront read of SKU `IK-GW-20-001` returned Espresso, 20 inch, available, £375.00.
 
@@ -492,15 +492,117 @@ The four Phase 4C security launch gates remain open: Customer A to Customer B is
 
 ### Phase 4E — Professional eligibility and trade pricing
 
-Not started. Requires a separate approval after Phase 4D, and only after the production compatibility check below.
+Proposed on 2 December 2026. Not started. Do not implement this proposal until it is approved. Phase 4D completion is not production approval.
 
 Before implementation, confirm that the intended professional pricing works with the production Shopify Grow subscription and the headless storefront. The development-store price list, company location, and 29 November professional checkout do not prove that compatibility. `npm run validate:shopify` still leaves `professional-pricing` and `grow-compatibility` as `not-run`. If production Grow cannot support the intended cart buyer identity, this milestone stops and the plan is revised. It does not quietly switch to a local discount.
 
-An approved customer then sees Shopify’s contextual price. The retail amount remains visible and labelled “Retail”. The server does not calculate 10 percent. Public catalogue HTML stays retail. Personalised prices and eligibility stay `private, no-store`. The basket uses the approved company location only when Shopify’s customer response contains exactly one ordering location. Several locations fail closed. Checkout stays on Shopify and no payment is taken here.
+An approved customer then sees Shopify’s contextual price. The retail amount remains visible and labelled “Retail”. The server does not calculate 10 percent. Public catalogue HTML stays retail. Personalised prices and eligibility stay `private, no-store`. The basket uses the approved company location only when Shopify’s customer response contains exactly one ordering location. Several locations fail closed. Checkout stays on Shopify and no payment is taken here. An application status of `approved` does not by itself grant that price.
 
 Depends on Phase 4A and Phase 4D. Uses the same catalogue and inventory as the retail shop.
 
-Acceptance: an approved customer’s prices and checkout match Shopify’s contextual amounts; a retail customer still sees retail prices; public HTML contains neither; a guest cannot submit a company location; the production Grow finding is recorded before any of this is built.
+#### Administrative interface
+
+The Managing Director works in Shopify Admin. The recommended interface is an embedded app home on the existing IKONA development app, with a customer-details block on the same app. The home is the pending queue and the review desk. The customer block shows the same application and opens the same actions. Both call one staff-authenticated route on this storefront. The route performs every Shopify change. The extension does not create companies or edit JSON in the browser.
+
+The native customer metafield is not the interface. Its access is `MERCHANT_READ`, and the value is one JSON document. Asking staff to edit that JSON is excluded. Shopify’s company screens can already create a company and assign a contact, but they do not provide the queue, decision reason, reviewer, audit history, or the ordered pricing check. Using them alone can grant eligibility before the application is approved. They remain the underlying Shopify records, not the desk the Managing Director uses.
+
+A separate management website is not proposed. Shopify Flow is not the control, because a field change in Flow would not guarantee the provisioning order below.
+
+A review metaobject, app-owned and merchant-readable, is the proposed queue and audit record. Its storefront access and customer-account access are `NONE`. Internal notes live only there. The customer-readable application metafield must not gain those notes. Before building, confirm on the development store that an app-owned metaobject is visible to staff and that its list can be filtered by status. If it is not visible, the embedded app home remains the queue and the metaobject remains the private audit store.
+
+#### State transitions
+
+The customer metafield remains schema version 1. Staff actions add the decision fields through the server, using compare-and-set. A customer submission cannot set them.
+
+| From | To | Who | Shopify eligibility |
+| --- | --- | --- | --- |
+| Absent | `pending` | Signed-in customer | Unchanged. Already built. |
+| `pending` | `approved` | Staff, after the pricing check | One Ordering-only location in the professional market. |
+| `pending` | `declined` | Staff | No company contact is created. |
+| `approved` | `suspended` | Staff | The Ordering role is revoked. The company and location remain. |
+| `suspended` | `approved` | Staff | The same location receives a new Ordering assignment. |
+| Any stored status | Same status | Customer or a second staff action | No write. The stored record is returned. |
+
+A declined customer cannot submit again unless that decision is approved separately. An eligible customer who has no application is not asked to apply.
+
+Each staff transition appends an audit entry to the review record: action, reviewer identity from the Shopify staff session, server timestamp, customer-safe decision reason, and the internal note. The internal note is never copied to the customer metafield. The customer-safe reason may be copied only if the decision below allows the customer to see it.
+
+#### Provisioning sequence
+
+The development store already has IKONA Test Salon, location IKONA Test Salon UK, the Ordering-only role, market IKONA Professional UK, catalogue IKONA Professional, and price list IKONA Professional prices. That price list is a Shopify 10% decrease. A new applicant does not get a second price list or a locally calculated discount.
+
+For a pending applicant with no company, approval runs in this order and stops at the first failure:
+
+1. Read the application and its compare digest. Reject anything other than `pending`.
+2. Create the company from the submitted business name, or reuse the company id already stored on the review record.
+3. Create one location, or reuse the stored location id. The address is the development-store location shape already accepted for IKONA Test Salon UK. It is not taken from an unverified customer field beyond the submitted postcode.
+4. Add that location to the existing professional market. Keep IKONA Test Salon UK on the market.
+5. Read a contextual price for one known SKU through the Storefront buyer context. Continue only when Shopify returns the professional amount. A retail amount, a missing amount, or a local 10% figure stops the approval.
+6. Assign the authenticated applicant as a company contact with Ordering only. Do not assign a location-admin role.
+7. Write `approved`, the reviewer, the timestamp, and the customer-safe reason with compare-and-set.
+
+The contact is assigned only after the contextual price is confirmed. Until then the customer remains retail, because one company location is what `professionalEligibility` treats as eligible. The status write is last, so a failed status write can be retried without creating a second company. A concurrent approval loses the compare-and-set and must re-read rather than write again.
+
+Suspension revokes the Ordering assignment with `companyContactRevokeRole`. The revoked assignment cannot be reused. Reinstatement calls `companyContactAssignRole` and creates a new assignment, which is the behaviour already observed for `professional@ikonahair.com`. It then repeats the contextual price check and writes `approved` again. Decline creates nothing.
+
+The review record stores the company id, location id, contact id, and current role-assignment id so a retry continues the same records.
+
+#### Reconciliation
+
+`professionalEligibility` stays the pricing gate. It is unchanged in this proposal: exactly one company location is eligible, and none or several fail closed. The application status is a separate fact.
+
+| Observed combination | Pricing | Account |
+| --- | --- | --- |
+| No application, no location | Retail | Invite the customer to apply. |
+| No application, one location | Shopify contextual price | Say that professional access is active. Do not offer the form. This is `professional@ikonahair.com` today. |
+| `pending`, no location | Retail | Keep the current review message and show the submitted details. |
+| `approved`, one location, contextual price confirmed | Shopify contextual price | Say that the application has been approved. |
+| `approved`, no location or a retail contextual price | Retail | Say that professional access could not be confirmed. Do not show a trade price. |
+| `declined`, no location | Retail | Say that the application was not approved. |
+| `suspended`, no current role | Retail | Say that professional access is not available. |
+| Any status, more than one location | Retail | Fail closed and record the ambiguity for staff. |
+
+A reconciliation read lists status and eligibility disagreements for staff. It does not repair them automatically.
+
+#### Customer-facing states
+
+The current pending confirmation and account sentence stay. Phase 4E adds a read-only summary of the submitted name, business, professional type, postcode, and extension methods on the pending, approved, declined, and suspended views. It does not show internal notes. The account page for an eligible customer with no application changes the current “Apply with your customer account” sentence, because that sentence is wrong for `professional@ikonahair.com`. That sentence and the new detail summary are the only account-copy changes proposed. They need visual approval before implementation because the Phase 4B and Phase 4D presentations are frozen.
+
+#### Permissions
+
+No new Admin scope is proposed. The development app already has the scopes this sequence uses:
+
+- `write_companies`, to create the applicant’s company, location, and contact, and to assign or revoke Ordering only. It was already used for IKONA Test Salon and for the role revoke and reassignment.
+- `write_customers`, to update the application metafield. Customers cannot write it: customer-account access remains `READ`.
+- `write_markets`, to add the new location to the existing professional market. It must not create another price list.
+- `write_metaobject_definitions` and `write_metaobjects`, for the review record and its audit history. That record is how internal notes stay out of the customer-readable metafield.
+
+`read_users` is not requested. The staff identity should come from the verified Shopify Admin session token. If a development-store check shows that the token does not identify the reviewer, the implementation stops and asks for that scope. No order, checkout, payment, or inventory scope is added.
+
+#### Security
+
+Staff routes accept only a verified Shopify Admin session for `ikona-development.myshopify.com`. They reject a customer session. The customer application route remains unable to send a status, a company id, or a price. Compare-and-set protects both the application and the review record. Internal notes are not logged. Public HTML stays retail. Trade responses stay `private, no-store`.
+
+These launch gates remain open and are not closed by Phase 4E implementation: Customer A to Customer B isolation, previously opened checkout URLs, professional pricing isolation, and live order ownership. Privacy-policy publication, application and decision notifications, distributed submission limiting, and production-readiness validation also remain open. Suspension cannot revoke a checkout URL that Shopify has already issued.
+
+#### Failure and recovery
+
+A failed step leaves the application `pending` and records the failed step internally. Retry uses the stored Shopify ids. It does not create a second company when one was stored. Two staff actions on the same version produce one write and one conflict. A status of `approved` without a confirmed location does not change the storefront price. A role can be revoked while an anonymous or signed-in basket still contains merchandise; the next eligibility read returns retail, and any already opened checkout remains the outstanding Phase 4C limitation.
+
+#### Stages
+
+1. Approve this proposal and the decisions below.
+2. Record the production Grow finding. Stop if buyer identity is unsupported.
+3. Confirm the admin extension, the metaobject list, and the staff session token on the development store. Create no customer or company in that check.
+4. Add the review record and the read-only queue.
+5. Approve and decline on a new development customer. Do not use the pending `hello@ikonahair.com` application or change `professional@ikonahair.com` without a separate approval.
+6. Suspend and reinstate that same new customer, with a contextual price check in both directions.
+7. Add the customer-facing states and the read-only submitted details after visual approval.
+8. Accept the development-store journey. Notifications stay outstanding until a channel is approved.
+
+Acceptance: a pending applicant gains one Ordering-only location and Shopify’s contextual price only after approval; decline creates no company; suspension removes the price and reinstatement restores it; the retail customer and public HTML stay retail; internal notes are absent from the customer metafield; a repeated or concurrent staff action does not create a second company; `professional@ikonahair.com` is not asked to apply; the Grow finding is recorded first.
+
+Decisions required before implementation: whether the embedded Admin app and customer block are the desk; whether a declined customer may apply again; whether the customer sees the decision reason; whether an existing eligible professional needs a retrospective application; and which new development customer is used for the first approval. The notification channel is a separate decision.
 
 ### Phase 4F — Account and professional journey acceptance
 
