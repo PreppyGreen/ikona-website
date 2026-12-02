@@ -12,5 +12,6 @@ export default withNuxt({
     'infrastructure/**',
     'docs/**',
     'extensions/**',
+    'deferred/**',
   ],
 })
