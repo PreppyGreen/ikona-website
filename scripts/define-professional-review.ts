@@ -175,7 +175,7 @@ const queue = await graphql<{ metaobjects: { nodes: Array<{ handle: string, fiel
   }`,
   { query: reviewQueueQuery('pending', 'IKONA Acceptance') },
 )
-let storefrontBlocked = false
+let storefrontBlocked: boolean
 try {
   const storefront = await storefrontRequest<{ metaobject: { id: string } | null }>({
     storeDomain: domain!,
