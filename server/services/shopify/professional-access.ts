@@ -1,4 +1,4 @@
-import { PROFESSIONAL_APPLICATION_KEY, PROFESSIONAL_APPLICATION_NAMESPACE, parseStoredProfessionalApplication } from '../../../shared/shopify/professional-application'
+import { PROFESSIONAL_APPLICATION_KEY, PROFESSIONAL_APPLICATION_NAMESPACE, parseStoredProfessionalApplication, professionalDecisionReason, type StoredProfessionalApplication } from '../../../shared/shopify/professional-application'
 import { professionalEligibility, type CompanyContactRecord, type ProfessionalApplicationGate, type ProfessionalEligibility } from '../../../shared/shopify/professional-access'
 import { PROFESSIONAL_MARKET_HANDLE } from '../../../shared/shopify/professional-desk'
 import type { ShopifyEnv } from '../../../shared/shopify/config'
@@ -63,37 +63,78 @@ interface AccessPayload {
   }
 }
 
-export async function readStoredProfessionalAccess(input: {
+const UNREADABLE_ACCOUNT: ProfessionalAccountSource = {
+  application: null,
+  applicationGate: 'unreadable',
+  eligibility: { eligible: false, reason: 'unreadable' },
+  companyName: null,
+  customerDecisionReason: null,
+}
+
+export async function readProfessionalAccountSource(input: {
   env: ShopifyEnv
   customerId: string
   fetchImpl?: typeof fetch
-}): Promise<ProfessionalEligibility> {
+}): Promise<ProfessionalAccountSource> {
   try {
     const result = await queryAdmin<AccessPayload>(input.env, ACCESS_QUERY, { id: input.customerId }, input.fetchImpl)
     if (result.data.customer?.id !== input.customerId) {
-      return { eligible: false, reason: 'unreadable' }
+      return UNREADABLE_ACCOUNT
     }
-    return professionalAccessFromPayload(result.data)
+    return professionalAccountSource(result.data)
   }
   catch (error) {
     if (error instanceof ShopifyRequestError || error instanceof ShopifyNotConfiguredError) {
-      return { eligible: false, reason: 'unreadable' }
+      return UNREADABLE_ACCOUNT
     }
     throw error
   }
 }
 
-export function professionalAccessFromPayload(data: AccessPayload): ProfessionalEligibility {
+export async function readStoredProfessionalAccess(input: {
+  env: ShopifyEnv
+  customerId: string
+  fetchImpl?: typeof fetch
+}): Promise<ProfessionalEligibility> {
+  return (await readProfessionalAccountSource(input)).eligibility
+}
+
+export interface ProfessionalAccountSource {
+  application: StoredProfessionalApplication | null
+  applicationGate: ProfessionalApplicationGate
+  eligibility: ProfessionalEligibility
+  companyName: string | null
+  customerDecisionReason: string | null
+}
+
+export function professionalAccountSource(data: AccessPayload): ProfessionalAccountSource {
   const customer = data.customer
   if (!customer) {
-    return { eligible: false, reason: 'unreadable' }
+    return {
+      application: null,
+      applicationGate: 'unreadable',
+      eligibility: { eligible: false, reason: 'unreadable' },
+      companyName: null,
+      customerDecisionReason: null,
+    }
   }
-  let applicationStatus: ProfessionalApplicationGate = 'not-applied'
+  let application: StoredProfessionalApplication | null = null
+  let applicationGate: ProfessionalApplicationGate = 'not-applied'
+  let customerDecisionReason: string | null = null
   if (customer.metafield) {
-    const stored = customer.metafield.type === 'json' && typeof customer.metafield.value === 'string'
+    application = customer.metafield.type === 'json' && typeof customer.metafield.value === 'string'
       ? parseStoredProfessionalApplication(customer.metafield.value)
       : null
-    applicationStatus = stored?.status ?? 'unreadable'
+    applicationGate = application?.status ?? 'unreadable'
+    if (application && customer.metafield.value) {
+      try {
+        const parsed = JSON.parse(customer.metafield.value) as { customerDecisionReason?: unknown }
+        customerDecisionReason = professionalDecisionReason(parsed.customerDecisionReason)
+      }
+      catch {
+        customerDecisionReason = null
+      }
+    }
   }
   let rolesUnreadable = false
   const contacts: CompanyContactRecord[] = []
@@ -120,10 +161,38 @@ export function professionalAccessFromPayload(data: AccessPayload): Professional
     ? selected[0]?.conditions?.companyLocationsCondition?.companyLocations ?? null
     : null
   const marketUnreadable = data.markets.pageInfo.hasNextPage || selected.length !== 1 || marketLocations === null || marketLocations.pageInfo.hasNextPage
-  return professionalEligibility({
+  const eligibility = professionalEligibility({
     contacts: rolesUnreadable ? null : contacts,
-    applicationStatus,
+    applicationStatus: applicationGate,
     marketLocationIds: marketUnreadable || !marketLocations ? null : marketLocations.nodes.map(node => node.id),
     orderingLocationIds: rolesUnreadable ? null : orderingLocationIds,
   })
+  const companyNames = eligibility.eligible
+    ? [...new Set(contacts.filter(contact => contact.locations.some(location => location.id === eligibility.locationId)).map(contact => contact.companyName).filter((name): name is string => Boolean(name)))]
+    : []
+  return {
+    application: application ? {
+      schemaVersion: application.schemaVersion,
+      status: application.status,
+      submittedAt: application.submittedAt,
+      email: application.email,
+      firstName: application.firstName,
+      lastName: application.lastName,
+      businessName: application.businessName,
+      professionalType: application.professionalType,
+      postcode: application.postcode,
+      methods: [...application.methods],
+      instagram: application.instagram,
+      website: application.website,
+      declarationAcceptedAt: application.declarationAcceptedAt,
+    } : null,
+    applicationGate,
+    eligibility,
+    companyName: companyNames.length === 1 ? companyNames[0] ?? null : null,
+    customerDecisionReason,
+  }
+}
+
+export function professionalAccessFromPayload(data: AccessPayload): ProfessionalEligibility {
+  return professionalAccountSource(data).eligibility
 }

@@ -58,6 +58,7 @@ describe('professional eligibility and prices', () => {
       expect(buyerIdentityFor(decision, 'server-token').companyLocationId).toBeNull()
     }
     expect(access(contacts(), 'approved')).toEqual({ eligible: true, locationId: location.id, locationName: location.name })
+    expect(access(contacts([]), 'approved')).toEqual({ eligible: false, reason: 'retail' })
     expect(access(contacts(), 'not-applied')).toMatchObject({ eligible: true })
     const offMarket = professionalEligibility({
       contacts: contacts(),

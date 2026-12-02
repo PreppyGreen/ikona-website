@@ -134,6 +134,175 @@ export function professionalAccessMessage(status: ProfessionalApplicationView): 
   }
 }
 
+export interface ProfessionalAccountLine {
+  label: string
+  value: string
+}
+
+export type ProfessionalAccountMode = 'apply' | 'active' | 'submitted' | 'unavailable'
+
+export interface ProfessionalAccountPanel {
+  mode: ProfessionalAccountMode
+  body: string
+  href: string
+  label: string
+  support: boolean
+  details: ProfessionalAccountLine[]
+}
+
+const PROFESSIONAL_COLLECTION = '/collections/hair-extensions'
+
+export function professionalDecisionReason(value: unknown): string | null {
+  return text(value, 500)
+}
+
+function choiceLabel(value: string, choices: readonly { value: string, label: string }[]): string {
+  return choices.find(choice => choice.value === value)?.label ?? value
+}
+
+const APPLICATION_STATUS_LABELS: Record<ProfessionalApplicationStatus, string> = {
+  pending: 'Pending review',
+  approved: 'Approved',
+  declined: 'Declined',
+  suspended: 'Suspended',
+}
+
+function submittedLines(application: StoredProfessionalApplication, reason: string | null, pricing: string): ProfessionalAccountLine[] {
+  const lines: ProfessionalAccountLine[] = [
+    { label: 'Application status', value: APPLICATION_STATUS_LABELS[application.status] },
+    { label: 'Professional pricing', value: pricing },
+    { label: 'Business name', value: application.businessName },
+    { label: 'Professional type', value: choiceLabel(application.professionalType, PROFESSIONAL_TYPES) },
+    { label: 'Business postcode', value: application.postcode },
+    { label: 'Extension methods', value: application.methods.map(method => choiceLabel(method, EXTENSION_METHODS)).join(', ') },
+  ]
+  if (application.instagram) {
+    lines.push({ label: 'Instagram', value: application.instagram })
+  }
+  if (application.website) {
+    lines.push({ label: 'Website', value: application.website })
+  }
+  const submitted = new Date(application.submittedAt)
+  lines.push({
+    label: 'Submitted',
+    value: new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'Europe/London' }).format(submitted),
+  })
+  if (reason) {
+    lines.push({ label: 'Decision', value: reason })
+  }
+  return lines
+}
+
+/**
+ * Customer account copy. Pricing follows the server eligibility result.
+ * An approved application does not, by itself, make professional pricing active.
+ * The panel omits internal notes, the verified address, operation state, and every price.
+ * The submitted date is the calendar day in London. The stored timestamp is unchanged.
+ */
+export function professionalAccountPanel(input: {
+  application: StoredProfessionalApplication | null
+  eligible: boolean
+  eligibilityKnown: boolean
+  companyName: string | null
+  locationName: string | null
+  customerDecisionReason: string | null
+}): ProfessionalAccountPanel {
+  const application = input.application
+  const collection = {
+    href: PROFESSIONAL_COLLECTION,
+    label: 'Explore the professional collection',
+    support: false,
+  }
+  if (!application && input.eligible && input.locationName) {
+    return {
+      mode: 'active',
+      body: 'Your professional access is active. You do not need to submit an application.',
+      ...collection,
+      details: [
+        { label: 'Professional pricing', value: 'Active' },
+        { label: 'Application', value: 'Not required' },
+        { label: 'Business', value: input.companyName || 'Not recorded' },
+        { label: 'Company location', value: input.locationName },
+      ],
+    }
+  }
+  if (!application && !input.eligibilityKnown) {
+    return {
+      mode: 'unavailable',
+      body: 'Professional access could not be confirmed.',
+      href: '/professionals',
+      label: 'Professional access',
+      support: false,
+      details: [],
+    }
+  }
+  if (!application) {
+    const message = professionalAccessMessage('not-applied')
+    return { mode: 'apply', ...message, support: false, details: [] }
+  }
+  const pricing = input.eligible ? 'Active' : 'Not active'
+  const details = submittedLines(application, input.customerDecisionReason, pricing)
+  if (input.eligible && input.locationName) {
+    details.splice(2, 0, { label: 'Company location', value: input.locationName })
+  }
+  if (application.status === 'approved' && input.eligible) {
+    return {
+      mode: 'submitted',
+      body: 'Your application has been approved and your professional pricing is now active.',
+      ...collection,
+      details,
+    }
+  }
+  if (application.status === 'approved' && input.eligibilityKnown) {
+    return {
+      mode: 'submitted',
+      body: 'Your application has been approved, but your professional pricing is not currently active. Please contact us for assistance.',
+      href: '',
+      label: '',
+      support: true,
+      details,
+    }
+  }
+  if (!input.eligibilityKnown) {
+    return {
+      mode: 'submitted',
+      body: 'Professional access could not be confirmed.',
+      href: '/professionals',
+      label: 'Professional access',
+      support: false,
+      details,
+    }
+  }
+  if (application.status === 'pending') {
+    return {
+      mode: 'submitted',
+      body: 'Your application is currently under review.',
+      href: '/professionals/apply',
+      label: 'View your application',
+      support: false,
+      details,
+    }
+  }
+  if (application.status === 'declined') {
+    return {
+      mode: 'submitted',
+      body: 'Unfortunately, we were unable to approve your application.',
+      href: '',
+      label: '',
+      support: true,
+      details,
+    }
+  }
+  return {
+    mode: 'submitted',
+    body: 'Your professional access is currently unavailable. Please contact us for assistance.',
+    href: '',
+    label: '',
+    support: true,
+    details,
+  }
+}
+
 function originOf(value: string | null | undefined): string | null {
   if (!value) {
     return null

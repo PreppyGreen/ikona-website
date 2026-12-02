@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PublicAccount } from '#shared/shopify/account-view'
-import { professionalAccessMessage, type ProfessionalApplicationView } from '#shared/shopify/professional-application'
+import { professionalAccessMessage, type ProfessionalAccountPanel, type ProfessionalApplicationView } from '#shared/shopify/professional-application'
 
 useSeoMeta({ title: 'My account', robots: 'noindex, nofollow' })
 
@@ -24,6 +24,7 @@ const fields = ref<Record<string, string>>({})
 const firstName = ref('')
 const lastName = ref('')
 const professional = ref<ProfessionalApplicationView | null>(null)
+const professionalPanel = ref<ProfessionalAccountPanel | null>(null)
 
 watch(account, (value) => {
   if (value && !editing.value) {
@@ -32,12 +33,13 @@ watch(account, (value) => {
   }
 }, { immediate: true })
 
-const professionalMessage = computed(() => professional.value ? professionalAccessMessage(professional.value) : null)
+const professionalMessage = computed(() => professionalPanel.value ?? (professional.value ? { ...professionalAccessMessage(professional.value), support: false, details: [] } : null))
 
 onMounted(async () => {
   try {
-    const result = await requestFetch<{ status: ProfessionalApplicationView }>('/api/account/professional-application')
+    const result = await requestFetch<{ status: ProfessionalApplicationView, panel?: ProfessionalAccountPanel }>('/api/account/professional-application')
     professional.value = result.status
+    professionalPanel.value = result.panel ?? null
   }
   catch {
     professional.value = 'unavailable'
@@ -172,10 +174,14 @@ function reveal(id: string) {
 
         <section class="ikona-account-panel" aria-labelledby="professional-access">
           <h2 id="professional-access" class="ikona-h3 text-espresso">Professional access</h2>
-          <template v-if="professionalMessage">
-            <p class="ikona-body mt-4 text-ink-soft">{{ professionalMessage.body }}</p>
-            <a class="ikona-text-link mt-4" :href="professionalMessage.href">{{ professionalMessage.label }}</a>
-          </template>
+          <ProfessionalAccountDetails
+            v-if="professionalMessage"
+            :body="professionalMessage.body"
+            :href="professionalMessage.href"
+            :label="professionalMessage.label"
+            :details="professionalMessage.details"
+            :support="professionalMessage.support"
+          />
         </section>
       </div>
     </AccountState>

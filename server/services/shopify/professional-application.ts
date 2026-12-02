@@ -9,6 +9,7 @@ import {
   CUSTOMER_PROFESSIONAL_APPLICATION,
   decideProfessionalApplication,
   parseStoredProfessionalApplication,
+  professionalAccountPanel,
   SET_PROFESSIONAL_APPLICATION,
   type ProfessionalApplicant,
   type ProfessionalApplicationView,
@@ -17,6 +18,7 @@ import type { AccountResult } from './customer-account'
 import { openCustomerSession } from './customer-account'
 import type { AccountRequest } from './account-data'
 import { queryAdmin } from './admin'
+import { readProfessionalAccountSource } from './professional-access'
 
 const attempts = new Map<string, number[]>()
 
@@ -111,16 +113,23 @@ export async function readProfessionalApplication(input: AccountRequest): Promis
   if (!signedIn.applicant) {
     return signedIn.result
   }
-  const existing = await storedApplication(input, signedIn.applicant.id)
-  if (existing === 'unreadable') {
+  const account = await readProfessionalAccountSource({
+    env: input.env,
+    customerId: signedIn.applicant.id,
+    fetchImpl: input.fetchImpl,
+  })
+  if (account.applicationGate === 'unreadable') {
     return unavailable(signedIn.result.cookies)
   }
-  const status: ProfessionalApplicationView = existing === null
-    ? 'not-applied'
-    : parseStoredProfessionalApplication(existing)?.status ?? 'unavailable'
-  if (status === 'unavailable') {
-    return unavailable(signedIn.result.cookies)
-  }
+  const status: ProfessionalApplicationView = account.applicationGate
+  const panel = professionalAccountPanel({
+    application: account.application,
+    eligible: account.eligibility.eligible,
+    eligibilityKnown: account.eligibility.eligible || account.eligibility.reason !== 'unreadable',
+    companyName: account.companyName,
+    locationName: account.eligibility.eligible ? account.eligibility.locationName : null,
+    customerDecisionReason: account.customerDecisionReason,
+  })
   return {
     status: 200,
     cookies: signedIn.result.cookies,
@@ -129,6 +138,7 @@ export async function readProfessionalApplication(input: AccountRequest): Promis
       firstName: signedIn.applicant.firstName,
       lastName: signedIn.applicant.lastName,
       email: signedIn.applicant.email,
+      panel,
     },
   }
 }

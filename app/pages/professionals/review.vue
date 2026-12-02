@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { applicationReceived } from '#shared/content/professionals'
-import { professionalAccessMessage, readProfessionalApplicationInput } from '#shared/shopify/professional-application'
+import { pendingApplicationRecord, professionalAccessMessage, professionalAccountPanel, readProfessionalApplicationInput } from '#shared/shopify/professional-application'
 
 if (!import.meta.dev) {
   throw createError({ statusCode: 404, statusMessage: 'Not found' })
@@ -11,6 +11,73 @@ useSeoMeta({ title: 'Professional application fixture', robots: 'noindex, nofoll
 const route = useRoute()
 const view = computed(() => typeof route.query.view === 'string' ? route.query.view : 'form')
 const pendingAccount = professionalAccessMessage('pending')
+const fixtureApplicant = {
+  id: 'gid://shopify/Customer/1',
+  email: 'alexandra.montague@example.com',
+  firstName: 'Alexandra',
+  lastName: 'Montague',
+}
+const fixtureApplication = pendingApplicationRecord(fixtureApplicant, {
+  firstName: 'Alexandra',
+  lastName: 'Montague',
+  businessName: 'Fixture Salon',
+  professionalType: 'salon-owner',
+  postcode: 'SW1A 1AA',
+  methods: ['genius-wefts', 'invisi-tapes'],
+  instagram: '@fixturesalon',
+  website: null,
+}, new Date('2026-12-02T08:25:00.000Z'))
+const accountPanels = {
+  'account-active': professionalAccountPanel({
+    application: null,
+    eligible: true,
+    eligibilityKnown: true,
+    companyName: 'Fixture Salon',
+    locationName: 'Fixture Salon UK',
+    customerDecisionReason: null,
+  }),
+  'account-pending': professionalAccountPanel({
+    application: fixtureApplication,
+    eligible: false,
+    eligibilityKnown: true,
+    companyName: null,
+    locationName: null,
+    customerDecisionReason: null,
+  }),
+  'account-approved': professionalAccountPanel({
+    application: { ...fixtureApplication, status: 'approved' },
+    eligible: true,
+    eligibilityKnown: true,
+    companyName: 'Fixture Salon',
+    locationName: 'Fixture Salon UK',
+    customerDecisionReason: null,
+  }),
+  'account-declined': professionalAccountPanel({
+    application: { ...fixtureApplication, status: 'declined' },
+    eligible: false,
+    eligibilityKnown: true,
+    companyName: null,
+    locationName: null,
+    customerDecisionReason: 'We could not confirm the business details.',
+  }),
+  'account-ineligible': professionalAccountPanel({
+    application: { ...fixtureApplication, status: 'approved' },
+    eligible: false,
+    eligibilityKnown: true,
+    companyName: null,
+    locationName: null,
+    customerDecisionReason: null,
+  }),
+  'account-suspended': professionalAccountPanel({
+    application: { ...fixtureApplication, status: 'suspended' },
+    eligible: false,
+    eligibilityKnown: true,
+    companyName: null,
+    locationName: null,
+    customerDecisionReason: null,
+  }),
+} as const
+const accountPanel = computed(() => accountPanels[view.value as keyof typeof accountPanels] ?? null)
 const errors = ref<Record<string, string>>({})
 
 function onSubmit(value: Record<string, unknown>) {
@@ -30,7 +97,53 @@ const validationErrors = {
 </script>
 
 <template>
-  <AccountShell v-if="view === 'account'">
+  <AccountShell v-if="accountPanel">
+    <template #heading>
+      <p class="ikona-caption text-burgundy">Test fixture. This is not a live application.</p>
+      <h1 class="ikona-h1 mt-3 text-espresso">My account</h1>
+      <p class="ikona-account-welcome ikona-body mt-3 text-ink-soft">Welcome back, Alexandra.</p>
+    </template>
+    <div class="ikona-account-stack" data-account-ready="true" data-application-fixture="account-details">
+      <section class="ikona-account-panel" aria-labelledby="fixture-details">
+        <div class="ikona-account-panel-head">
+          <h2 id="fixture-details" class="ikona-h3 text-espresso">Personal details</h2>
+          <span class="ikona-button ikona-button-text">Edit details</span>
+        </div>
+        <dl class="ikona-account-details">
+          <div>
+            <dt>First name</dt>
+            <dd>Alexandra</dd>
+          </div>
+          <div>
+            <dt>Last name</dt>
+            <dd>Montague</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>alexandra.montague@example.com</dd>
+          </div>
+          <div>
+            <dt>Telephone</dt>
+            <dd>Not provided</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="ikona-account-panel" aria-labelledby="fixture-orders">
+        <h2 id="fixture-orders" class="ikona-h3 text-espresso">Orders</h2>
+        <AccountOrderEmpty />
+      </section>
+      <section class="ikona-account-panel" aria-labelledby="fixture-addresses">
+        <h2 id="fixture-addresses" class="ikona-h3 text-espresso">Delivery addresses</h2>
+        <p class="ikona-body mt-6 text-ink-soft">No address has been saved.</p>
+        <a class="ikona-text-link mt-4" href="/account/addresses">Manage addresses</a>
+      </section>
+      <section class="ikona-account-panel" aria-labelledby="professional-access">
+        <h2 id="professional-access" class="ikona-h3 text-espresso">Professional access</h2>
+        <ProfessionalAccountDetails :body="accountPanel.body" :href="accountPanel.href" :label="accountPanel.label" :details="accountPanel.details" :support="accountPanel.support" />
+      </section>
+    </div>
+  </AccountShell>
+  <AccountShell v-else-if="view === 'account'">
     <template #heading>
       <p class="ikona-caption text-burgundy">Test fixture. This is not a live application.</p>
       <h1 class="ikona-h1 mt-3 text-espresso">My account</h1>

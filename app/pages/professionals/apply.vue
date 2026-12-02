@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { applicationReceived } from '#shared/content/professionals'
-import { professionalAccessMessage, type ProfessionalApplicationView } from '#shared/shopify/professional-application'
+import { professionalAccessMessage, type ProfessionalAccountPanel, type ProfessionalApplicationView } from '#shared/shopify/professional-application'
 
 useSeoMeta({ title: 'Apply for professional access', robots: 'noindex, nofollow' })
 
@@ -10,6 +10,7 @@ interface ApplicationResponse {
   lastName?: string
   email?: string
   fields?: Record<string, string>
+  panel?: ProfessionalAccountPanel
 }
 
 const requestFetch = useRequestFetch()
@@ -26,7 +27,8 @@ watch(data, (value) => {
   }
 }, { immediate: true })
 
-const received = computed(() => application.value?.status === 'pending')
+const panel = computed(() => application.value?.panel ?? null)
+const received = computed(() => panel.value?.mode === 'submitted' && application.value?.status === 'pending')
 
 async function submit(value: {
   firstName: string
@@ -84,12 +86,13 @@ async function submit(value: {
           <h1 class="ikona-h1 text-espresso">{{ applicationReceived.title }}</h1>
           <p class="ikona-body mt-4 text-espresso">{{ applicationReceived.body }}</p>
           <p class="ikona-body mt-4 text-espresso">{{ applicationReceived.next }}</p>
+          <ProfessionalAccountDetails v-if="panel" :body="panel.body" :details="panel.details" :support="panel.support" :show-body="false" />
           <div class="mt-8 flex flex-col items-start gap-4">
             <IkonaTextLink href="/professionals/apply">{{ applicationReceived.viewAction }}</IkonaTextLink>
             <IkonaTextLink href="/shop">Continue shopping</IkonaTextLink>
           </div>
         </div>
-        <div v-else-if="application?.status === 'not-applied' && application.email" class="max-w-[52rem]">
+        <div v-else-if="panel?.mode === 'apply' && application?.email" class="max-w-[52rem]">
           <h1 class="ikona-h1 text-espresso">Apply for professional access</h1>
           <p class="ikona-body mt-4 text-ink-soft">Tell us about your work. Submitting an application does not change the prices you see.</p>
           <IkonaNotice v-if="notice" class="mt-6" tone="error">{{ notice }}</IkonaNotice>
@@ -101,6 +104,13 @@ async function submit(value: {
             :submitting="submitting"
             @save="submit"
           />
+        </div>
+        <div v-else-if="panel" class="max-w-[40rem]">
+          <h1 class="ikona-h1 text-espresso">Professional access</h1>
+          <ProfessionalAccountDetails :body="panel.body" :href="panel.href" :label="panel.label" :details="panel.details" :support="panel.support" />
+          <div class="mt-8">
+            <IkonaTextLink href="/shop">Continue shopping</IkonaTextLink>
+          </div>
         </div>
         <div v-else-if="application" class="max-w-[40rem]">
           <h1 class="ikona-h1 text-espresso">Professional access</h1>

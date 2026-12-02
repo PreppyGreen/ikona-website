@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { professionalAccountSource } from '../../server/services/shopify/professional-access'
 import {
   allowApplicationAttempt,
   applicationMetafieldInput,
@@ -7,6 +8,8 @@ import {
   decideProfessionalApplication,
   parseStoredProfessionalApplication,
   pendingApplicationRecord,
+  professionalAccountPanel,
+  professionalDecisionReason,
   PROFESSIONAL_APPLICATION_ACCESS,
   readProfessionalApplicationInput,
   EXTENSION_METHODS,
@@ -133,8 +136,173 @@ describe('professional application', () => {
   it('keeps the review fixture out of production and away from live customers', () => {
     const fixture = readFileSync('app/pages/professionals/review.vue', 'utf8')
     expect(fixture).toContain('if (!import.meta.dev)')
+    expect(fixture).toContain('statusCode: 404')
     expect(fixture).toContain('example.com')
     expect(fixture).not.toContain('ikonahair.com')
+  })
+
+  it('shows an existing professional without an application or a price', () => {
+    const panel = professionalAccountPanel({
+      application: null,
+      eligible: true,
+      eligibilityKnown: true,
+      companyName: 'Fixture Salon',
+      locationName: 'Fixture Salon UK',
+      customerDecisionReason: null,
+    })
+    expect(panel.mode).toBe('active')
+    expect(panel.body).toBe('Your professional access is active. You do not need to submit an application.')
+    expect(panel.href).toBe('/collections/hair-extensions')
+    expect(panel.label).toBe('Explore the professional collection')
+    expect(panel.details.map(line => [line.label, line.value])).toEqual([
+      ['Professional pricing', 'Active'],
+      ['Application', 'Not required'],
+      ['Business', 'Fixture Salon'],
+      ['Company location', 'Fixture Salon UK'],
+    ])
+    expect(JSON.stringify(panel)).not.toContain('£')
+    expect(JSON.stringify(panel)).not.toContain('verifiedAddress')
+  })
+
+  it('shows the submitted application without staff fields', () => {
+    const application = pendingApplicationRecord(applicant, {
+      firstName: 'Ava',
+      lastName: 'Stone',
+      businessName: 'Stone Studio',
+      professionalType: 'independent-stylist',
+      postcode: 'SW1A 1AA',
+      methods: ['genius-wefts'],
+      instagram: '@stonestudio',
+      website: null,
+    }, new Date('2026-12-02T08:25:00.000Z'))
+    const pending = professionalAccountPanel({
+      application,
+      eligible: false,
+      eligibilityKnown: true,
+      companyName: null,
+      locationName: null,
+      customerDecisionReason: null,
+    })
+    expect(pending.mode).toBe('submitted')
+    expect(pending.body).toBe('Your application is currently under review.')
+    expect(pending.href).toBe('/professionals/apply')
+    expect(pending.label).toBe('View your application')
+    expect(pending.support).toBe(false)
+    expect(pending.details.slice(0, 2)).toEqual([
+      { label: 'Application status', value: 'Pending review' },
+      { label: 'Professional pricing', value: 'Not active' },
+    ])
+    expect(pending.details).toContainEqual({ label: 'Submitted', value: '2 Dec 2026' })
+    expect(pending.details.map(line => line.label)).not.toContain('Decision')
+
+    const declined = professionalAccountPanel({
+      application: { ...application, status: 'declined' },
+      eligible: false,
+      eligibilityKnown: true,
+      companyName: null,
+      locationName: null,
+      customerDecisionReason: professionalDecisionReason('We could not confirm the business details.'),
+    })
+    expect(declined.body).toBe('Unfortunately, we were unable to approve your application.')
+    expect(declined.support).toBe(true)
+    expect(declined.href).toBe('')
+    expect(declined.details).toContainEqual({ label: 'Decision', value: 'We could not confirm the business details.' })
+    expect(professionalDecisionReason('Internal <note>')).toBeNull()
+
+    const approved = professionalAccountPanel({
+      application: { ...application, status: 'approved' },
+      eligible: true,
+      eligibilityKnown: true,
+      companyName: 'Stone Studio',
+      locationName: 'Stone Studio UK',
+      customerDecisionReason: null,
+    })
+    expect(approved.body).toBe('Your application has been approved and your professional pricing is now active.')
+    expect(approved.href).toBe('/collections/hair-extensions')
+    expect(approved.details.slice(0, 3)).toEqual([
+      { label: 'Application status', value: 'Approved' },
+      { label: 'Professional pricing', value: 'Active' },
+      { label: 'Company location', value: 'Stone Studio UK' },
+    ])
+
+    const ineligible = professionalAccountPanel({
+      application: { ...application, status: 'approved' },
+      eligible: false,
+      eligibilityKnown: true,
+      companyName: 'Stone Studio',
+      locationName: 'Stone Studio UK',
+      customerDecisionReason: null,
+    })
+    expect(ineligible.body).toBe('Your application has been approved, but your professional pricing is not currently active. Please contact us for assistance.')
+    expect(ineligible.support).toBe(true)
+    expect(ineligible.details).toContainEqual({ label: 'Professional pricing', value: 'Not active' })
+    expect(ineligible.details.map(line => line.value)).not.toContain('Stone Studio UK')
+
+    const suspended = professionalAccountPanel({
+      application: { ...application, status: 'suspended' },
+      eligible: false,
+      eligibilityKnown: true,
+      companyName: 'Stone Studio',
+      locationName: 'Stone Studio UK',
+      customerDecisionReason: professionalDecisionReason('Please contact us about this decision.'),
+    })
+    expect(suspended.body).toBe('Your professional access is currently unavailable. Please contact us for assistance.')
+    expect(suspended.support).toBe(true)
+    expect(suspended.details).toContainEqual({ label: 'Professional pricing', value: 'Not active' })
+    expect(suspended.details).toContainEqual({ label: 'Decision', value: 'Please contact us about this decision.' })
+    expect(suspended.details.map(line => line.value)).not.toContain('Stone Studio UK')
+    expect(JSON.stringify(suspended)).not.toContain('internalNotes')
+  })
+
+  it('keeps staff fields out of the account source', () => {
+    const stored = pendingApplicationRecord({ ...applicant, email: 'ava.stone@example.com' }, {
+      firstName: 'Ava',
+      lastName: 'Stone',
+      businessName: 'Stone Studio',
+      professionalType: 'salon-owner',
+      postcode: 'SW1A 1AA',
+      methods: ['nano-extensions'],
+      instagram: null,
+      website: null,
+    }, new Date('2026-12-02T08:25:00.000Z'))
+    const value = JSON.stringify({
+      ...stored,
+      customerDecisionReason: 'We could not confirm the business details.',
+      verifiedAddress: { address1: '1 Acceptance Lane' },
+      operation: { operationId: 'secret-operation' },
+      provision: { internalNotes: 'Staff only' },
+    })
+    const source = professionalAccountSource({
+      customer: {
+        id: 'gid://shopify/Customer/1',
+        metafield: { type: 'json', value },
+        companyContactProfiles: [{
+          company: { name: 'Stone Studio' },
+          roleAssignments: {
+            pageInfo: { hasNextPage: false },
+            nodes: [{ role: { name: 'Ordering only' }, companyLocation: { id: 'gid://shopify/CompanyLocation/1', name: 'Stone Studio UK' } }],
+          },
+        }],
+      },
+      markets: {
+        pageInfo: { hasNextPage: false },
+        nodes: [{
+          handle: 'ikona-professional-uk',
+          conditions: {
+            companyLocationsCondition: {
+              companyLocations: { pageInfo: { hasNextPage: false }, nodes: [{ id: 'gid://shopify/CompanyLocation/1' }] },
+            },
+          },
+        }],
+      },
+    })
+    expect(source.applicationGate).toBe('pending')
+    expect(source.eligibility).toEqual({ eligible: false, reason: 'withheld' })
+    expect(source.customerDecisionReason).toBe('We could not confirm the business details.')
+    expect(JSON.stringify(source.application)).not.toContain('verifiedAddress')
+    expect(JSON.stringify(source.application)).not.toContain('secret-operation')
+    expect(JSON.stringify(source.application)).not.toContain('Staff only')
+    expect(JSON.stringify(source.application)).not.toContain('Acceptance Lane')
   })
 
   it('does not grant eligibility or change a basket from the application service', () => {
@@ -143,6 +311,7 @@ describe('professional application', () => {
     expect(service).not.toContain('companyLocation')
     expect(service).not.toContain('cartCreate')
     expect(service).not.toContain('professionalEligibility')
+    expect(service).toContain('eligible: account.eligibility.eligible')
     expect(service).not.toContain('price')
   })
 })
