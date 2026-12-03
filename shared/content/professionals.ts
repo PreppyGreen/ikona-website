@@ -1,21 +1,21 @@
 export const professionalsPage = {
   eyebrow: 'IKONA Professional',
-  title: 'Exceptional hair. Exceptional professionals.',
-  intro: 'Created for the professionals who transform confidence, one client at a time.',
-  benefitsTitle: 'The IKONA professional difference',
-  benefits: [
-    'Exclusive access to IKONA professional pricing.',
-    'Enjoy 10% off the IKONA collection as a verified professional.',
-    'Retail shopping stays available while an application is reviewed.',
-  ],
-  processTitle: 'Becoming an IKONA professional',
-  process: [
-    'Sign in with your IKONA customer account and tell us about your work.',
-    'Submit your application. The prices you see stay the same while it is reviewed.',
-    'Our team reviews it and contacts you once a decision has been made.',
+  title: 'For professionals who expect more.',
+  intro: 'Beautiful transformations begin with talented professionals. Discover IKONA Professional Access, created for hair extension specialists and salons who share our passion for beautiful hair.',
+  benefitHeading: 'Exclusive professional pricing.',
+  benefitBody: 'Enjoy 10% off the IKONA collection as an approved professional.',
+  creativityTitle: 'Your creativity. Your signature.',
+  creativityBody: 'From subtle enhancements to statement transformations, explore a collection of shades, lengths and extension methods that lets you express your individual creativity.',
+  processTitle: 'Become an IKONA professional',
+  steps: [
+    { title: 'Create your account', body: 'Join IKONA and create your customer account.' },
+    { title: 'Apply for professional access', body: 'Tell us about your professional hair extension business.' },
+    { title: 'Unlock your professional pricing', body: 'Once your application has been approved, enjoy your professional benefit when shopping with IKONA.' },
   ],
   applyAction: 'Apply for professional access',
+  signInAction: 'Already registered? Sign in',
   shopAction: 'Continue shopping',
+  closing: 'You can continue shopping while your application is reviewed.',
 } as const
 
 export const applicationReceived = {

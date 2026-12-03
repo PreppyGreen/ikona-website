@@ -25,11 +25,23 @@ const updated = computed(() => formatDate(props.document.updatedAt))
 const published = computed(() => props.document.publishedAt ? formatDate(props.document.publishedAt) : '')
 const minutes = computed(() => readingMinutes(props.document.blocks))
 const contents = computed(() => props.document.blocks.flatMap((block) => {
-  if (block.type !== 'heading' || block.level !== 2 || !block.id) {
+  if (block.note || block.type !== 'heading' || block.level !== 2 || !block.id) {
     return []
   }
   return [{ id: block.id, text: (block.parts ?? []).map(part => part.text).join('') }]
 }))
+const reviewNotes = computed(() => props.document.status === 'published' ? [] : props.document.blocks.filter(block => block.note))
+const showSidebar = computed(() => props.document.kind === 'guide' && props.document.showContents && contents.value.length >= 2)
+const showDates = computed(() => props.document.kind === 'article' || props.document.kind === 'guide')
+const discoveryHandles = ['genius-wefts', 'nano-extensions', 'invisi-tapes']
+const visibleCollections = computed(() => {
+  const selected = props.document.relatedCollections
+  if (selected.includes('hair-extensions')) {
+    return discoveryHandles
+  }
+  return discoveryHandles.filter(handle => selected.includes(handle))
+})
+const showViewAll = computed(() => props.document.relatedCollections.includes('hair-extensions') && props.document.actionHref !== '/collections/hair-extensions')
 const crumbs = computed(() => {
   const section = props.document.kind === 'guide'
     ? 'Guides'
@@ -41,7 +53,7 @@ const crumbs = computed(() => {
   return [
     { name: 'Home', href: '/' },
     { name: section, href: '' },
-    { name: props.document.title, href: '' },
+    { name: props.document.crumb || props.document.title, href: '' },
   ]
 })
 const split = computed(() => props.document.splitFrame ? editorialFrame(props.document.splitFrame) : null)
@@ -50,11 +62,10 @@ const gridCards = computed(() => props.document.kind === 'landing' ? props.cards
 const showReading = computed(() => props.document.kind === 'page' || props.document.kind === 'guide' || props.document.kind === 'article')
 const showHero = computed(() => Boolean(heroImage.value) && (props.document.kind === 'page' || props.document.kind === 'guide' || props.document.kind === 'article' || props.document.kind === 'category'))
 const heroClass = computed(() => {
-  if (props.document.kind === 'guide' || props.document.kind === 'category') {
-    return 'editorial-hero-compact w-full object-cover'
-  }
-  return 'editorial-hero-landscape w-full object-cover'
+  const frame = props.document.kind === 'category' ? 'editorial-hero-compact' : 'editorial-hero-landscape'
+  return `${frame} w-full object-cover`
 })
+const heroPosition = computed(() => ({ objectPosition: props.document.heroPosition }))
 
 useSeoMeta({
   title: () => props.document.seoTitle,
@@ -76,8 +87,8 @@ useHead(() => ({
 
 <template>
   <article class="editorial-page bg-ivory text-espresso" :class="{ 'editorial-landing': document.kind === 'landing' }">
-    <header class="ikona-container py-8 sm:py-10 lg:py-14">
-      <div :class="document.kind === 'page' ? 'ikona-reading mx-auto' : ''">
+    <header class="editorial-header ikona-container">
+      <div :class="showReading ? 'ikona-reading mx-auto' : ''">
       <nav class="ikona-breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li v-for="(crumb, index) in crumbs" :key="crumb.name">
@@ -95,20 +106,22 @@ useHead(() => ({
         :title="document.title"
         :intro="document.introduction"
       />
-      <p class="ikona-small mt-5 text-ink-soft">
-        <template v-if="fixture">
-          <span class="capitalize">{{ document.status }}</span>
-          <span aria-hidden="true"> · </span>
+      <div v-if="document.headerActions && document.actionHref && document.actionLabel" class="editorial-header-actions mt-6">
+        <IkonaButton :href="document.actionHref">{{ document.actionLabel }}</IkonaButton>
+        <IkonaTextLink v-if="document.secondaryLabel && document.secondaryHref" :href="document.secondaryHref">{{ document.secondaryLabel }}</IkonaTextLink>
+      </div>
+      <p v-if="showDates" class="ikona-small mt-5 text-ink-soft">
+        <template v-if="showDates">
+          <template v-if="document.kind === 'article'">
+            <span>{{ minutes }} {{ minutes === 1 ? 'minute' : 'minutes' }} read</span>
+            <span aria-hidden="true"> · </span>
+          </template>
+          <template v-if="published">
+            <time :datetime="document.publishedAt">Published {{ published }}</time>
+            <span aria-hidden="true"> · </span>
+          </template>
+          <time :datetime="document.updatedAt">Updated {{ updated }}</time>
         </template>
-        <template v-if="document.kind === 'article'">
-          <span>{{ minutes }} {{ minutes === 1 ? 'minute' : 'minutes' }} read</span>
-          <span aria-hidden="true"> · </span>
-        </template>
-        <template v-if="published">
-          <time :datetime="document.publishedAt">Published {{ published }}</time>
-          <span aria-hidden="true"> · </span>
-        </template>
-        <time :datetime="document.updatedAt">Updated {{ updated }}</time>
       </p>
       </div>
     </header>
@@ -116,6 +129,7 @@ useHead(() => ({
     <div v-if="showHero && heroImage" class="ikona-container">
       <img
         :class="heroClass"
+        :style="heroPosition"
         :src="heroImage.src"
         :alt="document.heroAlt"
         :width="heroImage.width"
@@ -124,7 +138,7 @@ useHead(() => ({
       >
     </div>
 
-    <div class="editorial-body ikona-container py-8 sm:py-10 lg:py-14">
+    <div class="editorial-body ikona-container">
       <div v-if="document.kind === 'landing'" class="grid gap-8 lg:gap-10">
         <nav v-if="categoryLinks.length" aria-label="Categories">
           <ul class="flex flex-wrap gap-x-6 gap-y-1">
@@ -200,16 +214,34 @@ useHead(() => ({
         </section>
       </div>
 
-      <div v-else-if="showReading" :class="document.kind === 'page' ? 'ikona-reading mx-auto' : 'editorial-measure'">
-        <nav v-if="document.kind === 'guide' && document.showContents && contents.length" class="border-b border-line pb-6" aria-label="Contents">
+      <div v-else-if="showReading" :class="showSidebar ? 'editorial-layout editorial-layout-sidebar' : 'editorial-stage'">
+        <nav v-if="showSidebar" class="editorial-sidebar" aria-label="Contents">
           <h2 class="ikona-h3 text-espresso">Contents</h2>
           <ol class="mt-4 space-y-2">
             <li v-for="item in contents" :key="item.id">
               <a class="ikona-small text-espresso underline decoration-line underline-offset-4" :href="`#${item.id}`">{{ item.text }}</a>
             </li>
           </ol>
+          <h3 v-if="visibleCollections.length" class="ikona-h4 mt-8 text-espresso">Collection</h3>
+          <ul v-if="visibleCollections.length" class="mt-3 space-y-2">
+            <li v-for="handle in visibleCollections" :key="handle">
+              <a class="ikona-small text-espresso underline decoration-line underline-offset-4" :href="`/collections/${handle}`">{{ catalogueName(handle) }}</a>
+            </li>
+          </ul>
         </nav>
-        <EditorialRichText :blocks="document.blocks" />
+        <div class="editorial-column">
+          <EditorialRichText :blocks="document.blocks" :preview="document.status !== 'published'" />
+          <EditorialCallToAction
+            v-if="document.actionHref && document.actionLabel"
+            class="mt-10"
+            :heading="document.ctaHeading || document.actionLabel"
+            :body="document.ctaBody"
+            :primary-label="document.actionLabel"
+            :primary-href="document.actionHref"
+            :secondary-label="document.secondaryLabel"
+            :secondary-href="document.secondaryHref"
+          />
+        </div>
       </div>
       <div v-if="showReading && (split || gallery.length)" class="mt-10" :class="document.kind === 'page' ? 'editorial-wide mx-auto' : 'editorial-measure'">
         <section v-if="split && document.splitHeading" class="grid items-center gap-6 bg-stone p-5 md:grid-cols-2 md:p-8">
@@ -245,12 +277,16 @@ useHead(() => ({
         </ul>
       </div>
 
-      <aside v-if="document.actionHref && document.actionLabel" class="mt-10 border border-line bg-stone p-6 text-left sm:p-8" :class="document.kind === 'page' ? 'ikona-reading mx-auto' : 'editorial-measure'">
-        <h2 class="ikona-h3 text-espresso">Continue</h2>
-        <p class="mt-5">
-          <IkonaTextLink :href="document.actionHref">{{ document.actionLabel }}</IkonaTextLink>
-        </p>
-      </aside>
+      <EditorialCallToAction
+        v-if="!showReading && document.actionHref && document.actionLabel"
+        class="editorial-layout mt-10"
+        :heading="document.ctaHeading || document.actionLabel"
+        :body="document.ctaBody"
+        :primary-label="document.actionLabel"
+        :primary-href="document.actionHref"
+        :secondary-label="document.secondaryLabel"
+        :secondary-href="document.secondaryHref"
+      />
 
       <section v-if="document.kind === 'article' && cards.length" class="mt-12" aria-labelledby="related-articles">
         <h2 id="related-articles" class="ikona-h2 text-espresso">Related reading</h2>
@@ -271,18 +307,15 @@ useHead(() => ({
         </ul>
       </section>
 
-      <section v-if="document.relatedProducts.length || document.relatedCollections.length" class="mt-12" aria-labelledby="related-shop">
-        <h2 id="related-shop" class="ikona-h2 text-espresso">Discover the collection</h2>
-        <p class="ikona-small mt-3 max-w-3xl text-ink-soft">Prices and availability are shown on each product page.</p>
-        <ul class="mt-6 flex flex-col gap-4">
-          <li v-for="handle in document.relatedProducts" :key="handle">
-            <IkonaTextLink :href="`/products/${handle}`">{{ catalogueName(handle) }}</IkonaTextLink>
-          </li>
-          <li v-for="handle in document.relatedCollections" :key="handle">
-            <IkonaTextLink :href="`/collections/${handle}`">{{ catalogueName(handle) }}</IkonaTextLink>
-          </li>
-        </ul>
-      </section>
+      <EditorialCollectionDiscovery
+        v-if="visibleCollections.length"
+        class="mt-16"
+        :handles="visibleCollections"
+        :view-all="showViewAll"
+        :heading="document.discoveryHeading || 'Discover the collection'"
+        :intro="document.discoveryIntro"
+      />
+      <EditorialReviewNotes v-if="reviewNotes.length" class="mt-16" :blocks="reviewNotes" />
     </div>
   </article>
 </template>

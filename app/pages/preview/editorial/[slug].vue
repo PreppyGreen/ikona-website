@@ -36,7 +36,7 @@ if (preview) {
 </script>
 
 <template>
-  <EditorialDocument v-if="data?.document" :document="data.document" :cards="cards" :category-links="data.categoryLinks" />
+  <EditorialDocument v-if="data?.document" :document="data.document" :cards="cards" :category-links="data.categoryLinks" :fixture="data.document.category.startsWith('Technical')" />
   <article v-else-if="preview" class="bg-ivory text-espresso">
     <div class="ikona-container py-16">
       <p class="ikona-caption text-ink-soft">Unpublished editorial preview</p>

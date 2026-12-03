@@ -1,0 +1,28 @@
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { editorialSessionEmail } from '../../../utils/editorial-session'
+
+const FILES = new Set([
+  'genius-weft-primary',
+  'genius-weft-application',
+  'genius-weft-texture',
+  'nano-extensions-primary',
+  'nano-extensions-application',
+  'nano-extensions-texture',
+  'invisi-tapes-primary',
+  'invisi-tapes-application',
+  'invisi-tapes-texture',
+])
+
+export default defineEventHandler(async (event) => {
+  if (!editorialSessionEmail(event)) {
+    throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  }
+  const name = getRouterParam(event, 'name')?.replace(/\.jpg$/, '')
+  if (!name || !FILES.has(name)) {
+    throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  }
+  setHeader(event, 'content-type', 'image/jpeg')
+  setHeader(event, 'cache-control', 'private, no-store')
+  return readFile(resolve(process.cwd(), 'config/catalogue/imagery', `${name}.jpg`))
+})

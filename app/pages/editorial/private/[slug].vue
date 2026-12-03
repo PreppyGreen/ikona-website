@@ -14,5 +14,5 @@ if (error.value || !document) {
 </script>
 
 <template>
-  <EditorialDocument :document="document" :cards="data?.cards" :category-links="data?.categoryLinks" />
+  <EditorialDocument :document="document" :cards="data?.cards" :category-links="data?.categoryLinks" :fixture="document.category.startsWith('Technical')" />
 </template>

@@ -78,6 +78,16 @@ interface CatalogueProduct {
   prices?: Record<string, string>
 }
 
+export function configuredLengthMarks(lengths: string[] = (catalogue as { lengths: string[] }).lengths) {
+  return lengths.flatMap((label) => {
+    const inches = Number.parseInt(label, 10)
+    if (!Number.isInteger(inches)) {
+      return []
+    }
+    return [{ inches, centimetres: Math.round(inches * 2.54), scale: inches / 24 }]
+  })
+}
+
 export function configuredPackWeights(products: Pick<CatalogueProduct, 'handle' | 'hairWeightGrams'>[] = (catalogue as { products: CatalogueProduct[] }).products): Record<string, string> {
   return Object.fromEntries(products.map(product => [product.handle, `${product.hairWeightGrams} g per pack`]))
 }

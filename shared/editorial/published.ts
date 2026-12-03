@@ -9,7 +9,7 @@ const PUBLISHED_FIELDS = [
   'title', 'description', 'draft', 'kind', 'status', 'introduction', 'seoTitle', 'seoDescription',
   'hero', 'heroAlt', 'category', 'slug', 'publishedAt', 'ogFrame', 'relatedArticles', 'relatedGuides',
   'relatedProducts', 'relatedCollections', 'gallery', 'splitFrame', 'splitHeading', 'splitBody',
-  'actionLabel', 'actionHref', 'contents', 'categories', 'updatedAt',
+  'actionLabel', 'actionHref', 'ctaHeading', 'ctaBody', 'secondaryLabel', 'secondaryHref', 'heroPosition', 'discoveryHeading', 'discoveryIntro', 'crumb', 'headerActions', 'contents', 'categories', 'updatedAt',
   'group1', 'group2', 'group3', 'group4', 'group5', 'group6',
   'question1', 'answer1', 'question2', 'answer2', 'question3', 'answer3',
   'question4', 'answer4', 'question5', 'answer5', 'question6', 'answer6',

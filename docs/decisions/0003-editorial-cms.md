@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for Phase 5. Nuxt Content 3.17.0 and Nuxt Studio 1.8.2 are installed. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Phase 5C is visually approved and complete. Nuxt Studio is not fully operational. Phase 5 comes before any UAT deployment.
+Accepted for Phase 5. Nuxt Content 3.17.0 and Nuxt Studio 1.8.2 are installed. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Phase 5C is visually approved and complete. Phase 5D drafts are private. Phase 5F visually approves Hair Quality, the Length Guide, Extension Methods, Our Story, and Professional Access. That approval does not publish them. Nuxt Studio is not fully operational. Phase 5 comes before any UAT deployment.
 
 ## Context
 

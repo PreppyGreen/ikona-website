@@ -380,7 +380,7 @@ Accordions render only when Shopify returned information, application, or afterc
 
 ### Professional access
 
-`/professionals` is an ivory editorial split. The salon development photograph sits beside the heading “Exceptional hair. Exceptional professionals.” The page says verified professionals enjoy 10% off the IKONA collection. It does not calculate a price and it does not show a pound amount. Apply for professional access opens the signed-in form. Continue shopping returns to the consumer shop. The form itself is a separate page.
+`/professionals` is the only public professional access page. Its Phase 5F visual baseline is `docs/design/review/phase-5f/`. It is an ivory editorial page. The heading is “For professionals who expect more.” One salon development photograph sits below the introduction. A burgundy panel is headed “Exclusive professional pricing.” and states that an approved professional receives 10% off the IKONA collection. Apply and sign in also sit with the introduction, above the photograph. The page does not calculate a price and it does not show a pound amount. Apply for professional access opens the signed-in form. Sign in returns to the account login. Continue shopping returns to the consumer shop. The form itself is a separate page.
 
 ### Journal
 
