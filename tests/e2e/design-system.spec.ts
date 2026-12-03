@@ -86,6 +86,11 @@ test('development design system can be reviewed without leaving the draft shop',
   await expect(page.getByRole('button', { name: 'Account' }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Basket' }).first()).toBeVisible()
 
+  await page.waitForFunction(() => {
+    const runtime = window as Window & { useNuxtApp?: () => { isHydrating?: boolean } }
+    const nuxt = runtime.useNuxtApp?.()
+    return Boolean(nuxt) && nuxt?.isHydrating === false
+  })
   await page.getByRole('radio', { name: /Chestnut/ }).check()
   await expect(page.getByRole('radio', { name: /Chestnut/ })).toBeChecked()
   await page.getByRole('button', { name: 'Increase quantity' }).click()

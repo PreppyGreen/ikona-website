@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
+import { CONTENT_DATABASE_FILENAME } from './shared/content/database-file'
 
 const isProduction = process.env.NODE_ENV === 'production'
 const certificatePath = resolve('.certs/localhost.pem')
@@ -70,7 +71,7 @@ export default defineNuxtConfig({
   content: {
     database: {
       type: 'sqlite',
-      filename: '/tmp/ikona-content.sqlite',
+      filename: CONTENT_DATABASE_FILENAME,
     },
     experimental: {
       sqliteConnector: 'native',

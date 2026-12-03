@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for Phase 5. Not installed. Phase 5 is planned and comes before any UAT deployment. It has not started.
+Accepted for Phase 5. Nuxt Content 3.17.0 is installed. Phase 5A is accepted. Nuxt Studio is not installed yet. Phase 5 comes before any UAT deployment.
 
 ## Context
 

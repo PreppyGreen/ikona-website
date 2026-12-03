@@ -36,6 +36,7 @@ describe('cache isolation', () => {
     expect(classifyCache({ path: '/professionals/apply' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
     expect(classifyCache({ path: '/admin/professionals' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
     expect(classifyCache({ path: '/api/admin/professionals' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
+    expect(classifyCache({ path: '/__nuxt_content/editorial/sql_dump.txt' })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'private-route' })
     expect(classifyCache({ path: '/products/genius-weft', tradePricing: true })).toMatchObject({ scope: 'private', cacheControl: PRIVATE_CACHE_CONTROL, reason: 'trade-pricing' })
   })
 
