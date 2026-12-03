@@ -49,7 +49,7 @@ function adminFrameHeaders(production: boolean) {
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-28',
   devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
-  modules: ['@nuxt/eslint', 'nuxt-security'],
+  modules: ['@nuxt/eslint', 'nuxt-security', '@nuxt/content'],
   css: ['~/assets/css/main.css'],
   components: [
     { path: '~/components', pathPrefix: false },
@@ -66,6 +66,19 @@ export default defineNuxtConfig({
   },
   nitro: {
     preset: 'aws-lambda',
+  },
+  content: {
+    database: {
+      type: 'sqlite',
+      filename: '/tmp/ikona-content.sqlite',
+    },
+    experimental: {
+      sqliteConnector: 'native',
+    },
+    preview: {
+      dev: false,
+    },
+    llms: false,
   },
   devServer: {
     host: localHttps ? 'localhost' : '127.0.0.1',

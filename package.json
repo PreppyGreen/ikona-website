@@ -30,6 +30,7 @@
     "validate:infra": "sam validate --lint --template infrastructure/templates/website.yaml && sam validate --lint --template infrastructure/templates/certificate.yaml && sam validate --lint --template infrastructure/templates/cloudfront-alarms.yaml"
   },
   "dependencies": {
+    "@nuxt/content": "3.17.0",
     "@tailwindcss/vite": "4.3.5",
     "nuxt": "4.7.0",
     "nuxt-security": "2.7.0",

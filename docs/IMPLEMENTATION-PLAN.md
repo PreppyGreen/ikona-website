@@ -8,7 +8,7 @@ Revised on 2 December 2026. Content and SEO come before any UAT deployment. Phas
 
 1. Phase 4E.4 is complete.
 2. Phase 4E.5 is visually accepted. Phase 4 development is closed.
-3. Build Phase 5 in workstreams 5A–5G. Technical content work is not blocked by missing commercial copy. Accept Phase 5 before deployment.
+3. Phase 5A is implemented and is awaiting review. Workstreams 5B–5G have not started. Accept Phase 5 before deployment.
 4. Deploy the completed website to UAT on AWS.
 5. Complete UAT acceptance, marketing integrations, and analytics.
 6. Complete production readiness and launch.
@@ -249,7 +249,7 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is complete and frozen. Phase 4E.1 findings are approved. Phase 4E.2 refinements are implemented on the read-only desk. The development app version was released on 2 December 2026. The review metaobject and one pending index record exist on the development store. New applications upsert that index. Product pricing, basket identity, and checkout preparation withhold professional pricing for a pending, declined, or suspended application. Phase 4E.2 is formally accepted. The customer-details extension remains deferred and is not a launch requirement. Version `ikona-professionals-11` loaded its static bundle and did not project a body. Rendering and pinning remain unresolved. The source is preserved at `deferred/ikona-professionals-customer`. Version `ikona-professionals-13` removes that extension from the released development app. The embedded desk remains operational. Phase 4E.3 is implemented on the development store. Do not change Shopify scopes without a separate approval. Phase 4E.4 is accepted and committed as `95da68e`. Phase 4E.5 is visually accepted. Phase 4 development is closed. Phase 5 is planned and has not started. UAT deployment waits until Phase 5 is accepted. Phase 4E.6 and Phase 4F stay closed.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is complete and frozen. Phase 4E.1 findings are approved. Phase 4E.2 refinements are implemented on the read-only desk. The development app version was released on 2 December 2026. The review metaobject and one pending index record exist on the development store. New applications upsert that index. Product pricing, basket identity, and checkout preparation withhold professional pricing for a pending, declined, or suspended application. Phase 4E.2 is formally accepted. The customer-details extension remains deferred and is not a launch requirement. Version `ikona-professionals-11` loaded its static bundle and did not project a body. Rendering and pinning remain unresolved. The source is preserved at `deferred/ikona-professionals-customer`. Version `ikona-professionals-13` removes that extension from the released development app. The embedded desk remains operational. Phase 4E.3 is implemented on the development store. Do not change Shopify scopes without a separate approval. Phase 4E.4 is accepted and committed as `95da68e`. Phase 4E.5 is visually accepted. Phase 4 development is closed. Phase 5A is implemented and is awaiting review. Workstreams 5B–5G have not started. UAT deployment waits until Phase 5 is accepted. Phase 4E.6 and Phase 4F stay closed.
 
 Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
@@ -634,7 +634,9 @@ The repository must not invent product specifications, sourcing claims, customer
 
 ### 5A — Nuxt Content and AWS Lambda compatibility
 
-Validate Nuxt Content on Nuxt 4 and the bundled Nitro 2 `aws-lambda` preset, with streaming off. Prove the content database adapter, content queries, and a cold start. This workstream does not publish a public page and does not deploy.
+Implemented on 2 December 2026 and awaiting review. Nuxt Content 3.17.0 is installed on Nuxt 4.7.0 and the bundled Nitro 2.14.0 `aws-lambda` preset, with streaming off. The database uses Node’s built-in SQLite and is restored to `/tmp/ikona-content.sqlite` on the first query. The production build processed one editorial file. A fresh Lambda process returned the published fixture title in 23 ms, and a second query in the same process took 2 ms. The response is `private, no-store`. The homepage HTML does not include the fixture or the draft. `/professionals/review` still returns 404 in that build.
+
+The draft file `content/editorial/draft/held.md` is excluded from the collection. It is absent from the compatibility response and from the packaged dump `.output/public/__nuxt_content/editorial/sql_dump.txt`. That dump is a public content asset, so a draft must stay outside the collection until Phase 5B makes preview private. No public editorial page was added. No AWS stack was deployed.
 
 Acceptance: the production build remains Nitro 2 on `aws-lambda` with streaming off, and a content query succeeds in that build.
 
