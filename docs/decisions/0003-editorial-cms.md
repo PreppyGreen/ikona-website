@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for Phase 5. Nuxt Content 3.17.0 is installed. Phase 5A is accepted. Nuxt Studio is not installed yet. Phase 5 comes before any UAT deployment.
+Accepted for Phase 5. Nuxt Content 3.17.0 and Nuxt Studio 1.8.2 are installed. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Phase 5 comes before any UAT deployment.
 
 ## Context
 

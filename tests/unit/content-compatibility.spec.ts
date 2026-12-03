@@ -7,7 +7,7 @@ describe('content compatibility', () => {
     const route = readFileSync('server/api/content/compatibility.get.ts', 'utf8')
     const draft = readFileSync('content/editorial/draft/held.md', 'utf8')
     const fixture = readFileSync('content/editorial/draft/compatibility.md', 'utf8')
-    expect(config).toContain("exclude: ['editorial/draft/**']")
+    expect(config).toContain("exclude: ['editorial/draft/**', 'editorial/private/**']")
     expect(route).toContain("new Set(['production', 'live', 'uat'])")
     expect(route).toContain("where('draft', '=', false)")
     expect(route).toContain('private, no-store')

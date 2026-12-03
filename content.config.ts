@@ -6,7 +6,7 @@ export default defineContentConfig({
       type: 'page',
       source: {
         include: 'editorial/**/*.md',
-        exclude: ['editorial/draft/**'],
+        exclude: ['editorial/draft/**', 'editorial/private/**'],
       },
       schema: z.object({
         draft: z.boolean().default(false),

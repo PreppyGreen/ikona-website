@@ -8,7 +8,7 @@ Revised on 2 December 2026. Content and SEO come before any UAT deployment. Phas
 
 1. Phase 4E.4 is complete.
 2. Phase 4E.5 is visually accepted. Phase 4 development is closed.
-3. Phase 5A is accepted. Phase 5B is next. Workstreams 5C–5G have not started. Accept Phase 5 before deployment.
+3. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Workstreams 5C–5G have not started. Accept Phase 5 before deployment.
 4. Deploy the completed website to UAT on AWS.
 5. Complete UAT acceptance, marketing integrations, and analytics.
 6. Complete production readiness and launch.
@@ -646,9 +646,13 @@ Acceptance: the production build remains Nitro 2 on `aws-lambda` with streaming 
 
 ### 5B — Nuxt Studio and authorised editorial management
 
-GitHub OAuth is limited to authorised IKONA personnel. Drafts stay off the public branch, and branch protection stays on. Authorised people can create, edit, and privately preview a draft. Media uploads and cache invalidation are proven before a content-only deployment can replace a reviewed Git change. Git remains the publication record.
+Accepted on 3 December 2026 as the local CMS foundation. Nuxt Studio is not fully operational. Nuxt Studio 1.8.2 runs with Nuxt Content 3.17.0, Nuxt 4.7.0, and Nitro 2.14.0 `aws-lambda`. The editor evidence, the access gate, the GitHub OAuth configuration, and the outstanding UAT gates are in `docs/EDITORIAL-WORKFLOW.md`.
 
-Acceptance: an unauthorised session cannot open Studio or a preview. A draft URL returns nothing public. The draft is absent from the sitemap, public API responses, and any publicly cached asset.
+The local Studio panel opens without a GitHub OAuth application. It lists content, offers a new file, and reports “Using local filesystem”. Screenshots are in `docs/design/review/phase-5b/`. Opening a collection file navigates to `/editorial/<slug>`, which has no page until Phase 5C, so the form for title, description, body, and SEO was not reached. A write into the public collection is refused. A private-file write is accepted by the local content route, and Studio’s own saver does not use that path because an excluded draft is not a collection document. Git-backed save, revert, and publish were not demonstrated. They are a UAT acceptance gate.
+
+The states `draft`, `in-review`, `approved`, and `published` are application conventions. The directory exclude is enforced. `publicationTarget` returns a path only for `approved`, and no route performs that copy or a Git commit. GitHub branch protection, required reviews, and the content-only CircleCI pipeline are not configured.
+
+The production build sets `studio` off. No OAuth client or personal access token is configured. Outstanding items stay open: the Studio document form, Git-backed save and revert, GitHub OAuth, branch protection, and the content-only pipeline.
 
 ### 5C — Reusable editorial page, guide, article, and FAQ templates
 

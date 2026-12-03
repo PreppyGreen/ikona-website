@@ -48,9 +48,12 @@ function adminFrameHeaders(production: boolean) {
 }
 
 export default defineNuxtConfig({
+  $production: {
+    studio: false,
+  },
   compatibilityDate: '2026-11-28',
   devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
-  modules: ['@nuxt/eslint', 'nuxt-security', '@nuxt/content'],
+  modules: ['@nuxt/eslint', 'nuxt-security', '@nuxt/content', 'nuxt-studio'],
   css: ['~/assets/css/main.css'],
   components: [
     { path: '~/components', pathPrefix: false },
@@ -113,6 +116,7 @@ export default defineNuxtConfig({
     shopifySessionKey: '',
     shopifyLiveWrite: '',
     shopifyTaxesIncluded: '',
+    editorialEditors: '',
     public: {
       siteUrl: localHttps ? 'https://localhost:3000' : 'http://127.0.0.1:3000',
       environment: 'local',
@@ -137,6 +141,22 @@ export default defineNuxtConfig({
   eslint: {
     config: {
       stylistic: false,
+    },
+  },
+  studio: {
+    route: '/_studio',
+    ai: false,
+    repository: {
+      provider: 'github',
+      owner: 'PreppyGreen',
+      repo: 'ikona-website',
+      branch: 'main',
+      private: true,
+    },
+    auth: {
+      github: {
+        moderators: process.env.NUXT_EDITORIAL_EDITORS || '',
+      },
     },
   },
   security: {

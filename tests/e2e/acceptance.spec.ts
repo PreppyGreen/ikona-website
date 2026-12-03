@@ -35,6 +35,7 @@ test('retail journey keeps history, basket state, and private commerce data', as
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/collections\/hair-extensions$/)
   await page.getByRole('link', { name: 'View product' }).first().click()
   await expect(page).toHaveURL(/\/products\/genius-weft$/)
+  await expect(page.locator('[data-product-ready="true"]')).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL(/\/collections\/hair-extensions$/)
   await page.goForward()

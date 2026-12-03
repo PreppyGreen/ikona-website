@@ -8,11 +8,12 @@ export const SESSION_COOKIE_NAMES = [
   'ikona_pkce',
   'ikona_id_token',
   'ikona_refresh',
+  'ikona_editorial',
   BASKET_COOKIE_NAME,
 ] as const
 
 /** Exact paths and their wildcard children are private. `/api` does not match `/api/` unless both are listed via the prefix rule. */
-export const PRIVATE_ROUTES = ['/api', '/account', '/basket', '/search', '/preview', '/professionals/apply', '/professionals/review', '/admin/professionals', '/__nuxt_content'] as const
+export const PRIVATE_ROUTES = ['/api', '/account', '/basket', '/search', '/preview', '/professionals/apply', '/professionals/review', '/admin/professionals', '/__nuxt_content', '/_studio', '/__nuxt_studio'] as const
 
 export const PUBLIC_ROUTES = [
   '/',
