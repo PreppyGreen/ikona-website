@@ -54,22 +54,50 @@ const crumbs = computed(() => {
         ? 'Customer care'
         : props.document.kind === 'page'
           ? 'Stories'
-          : 'Journal'
+          : 'The IKONA Journal'
   const sectionHref = legal
     ? '/faq'
     : props.document.kind === 'article' || props.document.kind === 'category'
       ? '/journal'
       : ''
-  const shopGuide = props.document.kind === 'guide' && ['length', 'colour'].includes(props.document.slug)
+  const shopGuide = props.document.kind === 'guide' && ['length', 'colour', 'methods', 'hair-care'].includes(props.document.slug)
+  const middle = ['our-story', 'delivery-returns', 'contact', 'customer-care', 'journal'].includes(props.document.slug)
+    ? []
+    : shopGuide
+      ? [{ name: 'Shop', href: '/shop' }]
+      : [{ name: section, href: sectionHref }]
   return [
     { name: 'Home', href: '/' },
-    ...(shopGuide ? [{ name: 'Shop', href: '/shop' }] : [{ name: section, href: sectionHref }]),
+    ...middle,
     { name: props.document.crumb || props.document.title, href: '' },
   ]
 })
 const split = computed(() => props.document.splitFrame ? editorialFrame(props.document.splitFrame) : null)
 const featured = computed(() => props.document.kind === 'landing' ? props.cards[0] : null)
-const gridCards = computed(() => props.document.kind === 'landing' ? props.cards.slice(1) : props.cards)
+const route = useRoute()
+const articleTopics = [
+  { label: 'All articles', topic: '', category: '' },
+  { label: 'Extension guides', topic: 'extension-guides', category: 'Extension guides' },
+  { label: 'Colour', topic: 'colour', category: 'Shade matching' },
+  { label: 'Haircare', topic: 'haircare', category: 'Haircare' },
+  { label: 'Inspiration', topic: 'inspiration', category: 'Inspiration' },
+] as const
+const activeTopic = computed(() => props.document.slug === 'journal' ? String(route.query.topic ?? '') : '')
+const articleLinks = computed(() => articleTopics.map(item => ({
+  label: item.label,
+  href: item.topic ? `/journal?topic=${item.topic}` : '/journal',
+  current: activeTopic.value === item.topic,
+})))
+const gridCards = computed(() => {
+  if (props.document.kind !== 'landing') {
+    return props.cards
+  }
+  const topic = articleTopics.find(item => item.topic && item.topic === activeTopic.value)
+  if (!topic) {
+    return props.cards.slice(1)
+  }
+  return props.cards.filter(card => card.category === topic.category)
+})
 const showReading = computed(() => props.document.kind === 'page' || props.document.kind === 'guide' || props.document.kind === 'article')
 const showHero = computed(() => Boolean(heroImage.value) && (props.document.kind === 'page' || props.document.kind === 'guide' || props.document.kind === 'article' || props.document.kind === 'category'))
 const heroClass = computed(() => {
@@ -111,7 +139,8 @@ useHead(() => ({
       </nav>
       <p v-if="fixture" class="ikona-caption mt-6 text-ink-soft">Technical fixture. Not published commercial copy.</p>
       <IkonaSectionHeading
-        class="mt-5 max-w-3xl"
+        class="mt-5"
+        :class="{ 'max-w-3xl': document.kind !== 'landing' }"
         :level="1"
         :eyebrow="document.category || 'Editorial'"
         :title="document.title"
@@ -149,9 +178,9 @@ useHead(() => ({
         fetchpriority="high"
       /></div>
 
-    <div class="editorial-body ikona-container">
+    <div class="editorial-body" :class="{ 'ikona-container': document.kind !== 'landing' }">
       <div v-if="document.kind === 'landing'" class="grid gap-8 lg:gap-10">
-        <nav v-if="categoryLinks.length" aria-label="Categories">
+        <nav v-if="categoryLinks.length" class="ikona-container" aria-label="Categories">
           <ul class="flex flex-wrap gap-x-6 gap-y-1">
             <li>
               <a class="editorial-category-link" :href="fixture ? `/preview/editorial/${document.slug}` : canonicalPath" aria-current="page">{{ document.title }}</a>
@@ -161,16 +190,19 @@ useHead(() => ({
             </li>
           </ul>
         </nav>
-        <section v-if="featured && featured.hero" class="grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
-          <IkonaPhotograph
-            class="aspect-[3/2] w-full object-cover"
-            :src="editorialFrame(featured.hero).src"
-            :webp="imageWebp(editorialFrame(featured.hero))"
-            :alt="editorialFrame(featured.hero).alt"
-            :width="editorialFrame(featured.hero).width"
-            :height="editorialFrame(featured.hero).height"
-            fetchpriority="high"
-          />
+        <section v-if="featured && featured.hero" class="editorial-feature bg-stone">
+          <div class="ikona-container grid items-center gap-6 py-5 md:py-8 lg:grid-cols-2 lg:gap-10">
+          <div class="editorial-feature-media">
+            <IkonaPhotograph
+              class="aspect-[3/2] w-full object-cover"
+              :src="editorialFrame(featured.hero).src"
+              :webp="imageWebp(editorialFrame(featured.hero))"
+              :alt="editorialFrame(featured.hero).alt"
+              :width="editorialFrame(featured.hero).width"
+              :height="editorialFrame(featured.hero).height"
+              fetchpriority="high"
+            />
+          </div>
           <div>
             <p class="ikona-eyebrow text-espresso">{{ featured.category || 'Journal' }}</p>
             <h2 class="editorial-feature-title mt-2 text-espresso">
@@ -181,8 +213,16 @@ useHead(() => ({
               <IkonaTextLink :href="featured.href || `/preview/editorial/${featured.slug}`">Read article</IkonaTextLink>
             </p>
           </div>
+          </div>
         </section>
-        <ul v-if="gridCards.length" class="grid items-start gap-8 sm:grid-cols-2 xl:grid-cols-3">
+        <nav v-if="document.slug === 'journal'" class="ikona-container" aria-label="Articles">
+          <ul class="flex flex-wrap gap-x-6 gap-y-1">
+            <li v-for="link in articleLinks" :key="link.label">
+              <a class="editorial-category-link" :href="link.href" :aria-current="link.current ? 'page' : undefined">{{ link.label }}</a>
+            </li>
+          </ul>
+        </nav>
+        <ul v-if="gridCards.length" class="ikona-container grid items-start gap-8 sm:grid-cols-2 xl:grid-cols-3">
           <li v-for="(card, index) in gridCards" :key="card.slug">
             <IkonaArticleCard
               v-if="card.hero"
@@ -332,5 +372,15 @@ useHead(() => ({
       />
       <EditorialReviewNotes v-if="reviewNotes.length" class="mt-16" :blocks="reviewNotes" />
     </div>
+    <section v-if="document.slug === 'journal'" class="journal-close bg-burgundy text-champagne" aria-labelledby="journal-close-heading">
+      <div class="ikona-container">
+        <h2 id="journal-close-heading" class="editorial-benefit-figure">Your iconic hair journey starts here.</h2>
+        <p class="ikona-body mt-4">Discover our signature collection of luxury hair extensions.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <IkonaButton variant="champagne" href="/collections/hair-extensions">Explore the collection</IkonaButton>
+          <IkonaTextLink href="/shade-match">Find your shade</IkonaTextLink>
+        </div>
+      </div>
+    </section>
   </article>
 </template>

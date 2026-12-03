@@ -29,6 +29,8 @@ export const shopClosing = {
   methodsHref: '/guides/methods',
   shadeLabel: 'Find your shade',
   shadeHref: '/shade-match',
+  careLabel: 'Hair care guide',
+  careHref: '/haircare-guide',
 } as const
 
 export const shopMethods = [

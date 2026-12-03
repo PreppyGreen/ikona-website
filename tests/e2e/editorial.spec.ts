@@ -84,6 +84,26 @@ test('unpublished editorial routes stay out of public pages and search', async (
     if (path === '/journal/choosing-a-method' || path === '/hair-quality') {
       expect(body, path).toContain('href="/guides/methods"')
     }
+    if (path.startsWith('/journal/')) {
+      const crumbs = body.match(/aria-label="Breadcrumb"[\s\S]*?<\/nav>/)?.[0] ?? ''
+      expect(crumbs, path).toContain('href="/journal"')
+      expect(crumbs, path).toContain('The IKONA Journal')
+      expect(crumbs, path).toContain(title)
+      expect(crumbs, path).not.toMatch(/>Journal</)
+    }
+    if (path === '/journal') {
+      const crumbs = body.match(/aria-label="Breadcrumb"[\s\S]*?<\/nav>/)?.[0] ?? ''
+      expect(crumbs, path).toContain('Home')
+      expect(crumbs, path).toContain('The IKONA Journal')
+      expect(crumbs, path).not.toMatch(/>Journal</)
+    }
+    if (path === '/delivery-returns' || path === '/stories/delivery-returns' || path === '/contact' || path === '/stories/contact' || path === '/faq') {
+      const crumbs = body.match(/aria-label="Breadcrumb"[\s\S]*?<\/nav>/)?.[0] ?? ''
+      expect(crumbs, path).toContain('Home')
+      expect(crumbs, path).toContain(title)
+      expect(crumbs, path).not.toContain('Stories')
+      expect(crumbs, path).not.toContain('Customer care')
+    }
     expect(body, path).toContain('noindex, nofollow')
     expect(body, path).not.toContain('Approval notes')
     expect(body, path).not.toContain('Approval record')
@@ -201,7 +221,7 @@ test('guide pages keep a readable comparison, contents, and collection cards', a
   await expect(page.getByText('What is withheld')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Shop the collection' })).toHaveAttribute('href', '/shop')
   await expect(page.getByText('More than hair. A signature of who you are.')).toHaveCount(1)
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Our story')
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Home / Our story')
 
   await page.goto('/preview/editorial/hair-quality')
   await expect(page.getByText(/Updated/)).toHaveCount(0)

@@ -6,8 +6,8 @@ import { homePhotographs } from './photography'
 
 <template>
   <section id="professional" class="ikona-professional bg-burgundy text-ivory" aria-labelledby="professional-heading">
-    <div class="mx-auto grid max-w-[90rem] lg:grid-cols-2">
-      <div class="flex flex-col justify-center px-5 py-8 md:px-8 lg:px-14 lg:py-24">
+    <div class="grid lg:grid-cols-2">
+      <div class="ikona-professional-copy flex flex-col justify-center px-5 py-8 md:px-8 lg:py-24">
         <IkonaSectionHeading
           id="professional-heading"
           inverse
@@ -21,14 +21,17 @@ import { homePhotographs } from './photography'
           </IkonaButton>
         </div>
       </div>
-      <IkonaPhotograph
-        :src="homePhotographs.salon.src"
-        :webp="homePhotographs.salon.webp"
-        :alt="homePhotographs.salon.alt"
-        :width="homePhotographs.salon.width"
-        :height="homePhotographs.salon.height"
-        class="aspect-[16/9] w-full object-cover md:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[32rem]"
-        loading="lazy"
-      /></div>
+      <div class="ikona-professional-media">
+        <IkonaPhotograph
+          :src="homePhotographs.salon.src"
+          :webp="homePhotographs.salon.webp"
+          :alt="homePhotographs.salon.alt"
+          :width="homePhotographs.salon.width"
+          :height="homePhotographs.salon.height"
+          class="aspect-[16/9] w-full object-cover md:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[32rem]"
+          loading="lazy"
+        />
+      </div>
+    </div>
   </section>
 </template>

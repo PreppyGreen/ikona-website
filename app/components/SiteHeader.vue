@@ -44,6 +44,9 @@ function isCurrent(href: string) {
   if (href === '/journal') {
     return route.path === '/journal' || route.path.startsWith('/journal/')
   }
+  if (href === '/professionals') {
+    return route.path === '/professionals' || route.path.startsWith('/professionals/')
+  }
   if (href.includes('#')) {
     const hash = href.slice(href.indexOf('#'))
     return hash.length > 1 && route.hash === hash
@@ -103,9 +106,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           :aria-current="isCurrent(item.href) ? 'page' : undefined"
         >{{ item.label }}</a>
         <a
-          href="/#professional"
+          href="/professionals"
           class="ikona-nav-professional"
-          :aria-current="isCurrent('/#professional') ? 'page' : undefined"
+          :aria-current="isCurrent('/professionals') ? 'page' : undefined"
         >Professional access</a>
       </nav>
       <div class="ms-auto hidden items-center lg:flex">
@@ -169,9 +172,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           {{ accountLabel }}
         </a>
         <a
-          href="/#professional"
+          href="/professionals"
           class="ikona-nav-professional mt-4 w-full"
-          :aria-current="isCurrent('/#professional') ? 'page' : undefined"
+          :aria-current="isCurrent('/professionals') ? 'page' : undefined"
           @click="closeMenu()"
         >
           Professional access

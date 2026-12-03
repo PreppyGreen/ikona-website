@@ -639,6 +639,21 @@ button.ikona-footer-disclosure {
   }
 }
 
+.ikona-professional-media {
+  min-width: 0;
+}
+
+.ikona-professional-media source {
+  position: absolute;
+}
+
+@media (min-width: 64rem) {
+  .ikona-professional-copy {
+    padding-left: max(3.5rem, calc((100vw - 90rem) / 2 + 3.5rem));
+    padding-right: 3.5rem;
+  }
+}
+
 .ikona-breadcrumbs ol {
   display: flex;
   flex-wrap: wrap;
@@ -792,6 +807,10 @@ button.ikona-footer-disclosure {
   width: 100%;
   min-width: 0;
   flex-direction: column;
+}
+
+.ikona-shop-card > .ikona-photograph > source {
+  position: absolute;
 }
 
 .ikona-shop-card > .ikona-product-title {
@@ -1192,6 +1211,33 @@ button.ikona-footer-disclosure {
 .ikona-product-details {
   max-width: 46rem;
   margin-top: 2.75rem;
+}
+
+.ikona-accordion summary {
+  display: list-item;
+  list-style: none;
+  position: relative;
+  padding-right: 1.5rem;
+}
+
+.ikona-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.ikona-accordion summary::marker {
+  content: "";
+}
+
+.ikona-accordion summary > span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  align-items: center;
+}
+
+.ikona-accordion summary > span:not(.hidden) {
+  display: flex;
 }
 
 .ikona-product-details summary {
@@ -2858,6 +2904,14 @@ dialog.ikona-dialog::backdrop {
   padding-bottom: 1.25rem;
 }
 
+.editorial-landing > header .ikona-eyebrow {
+  color: var(--color-burgundy);
+}
+
+.editorial-landing > header .ikona-intro {
+  max-width: none;
+}
+
 .editorial-landing .editorial-body {
   padding-top: 1.35rem;
 }
@@ -2868,6 +2922,14 @@ dialog.ikona-dialog::backdrop {
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.15;
+}
+
+.editorial-feature-media {
+  min-width: 0;
+}
+
+.editorial-feature-media source {
+  position: absolute;
 }
 
 .editorial-feature-title a {
@@ -3250,6 +3312,14 @@ dialog.ikona-dialog::backdrop {
   padding: 2rem 1.25rem;
 }
 
+.journal-close {
+  padding-block: 3.5rem;
+}
+
+.journal-close :focus-visible {
+  outline-color: var(--color-champagne);
+}
+
 .editorial-benefit-figure {
   font-family: var(--font-serif);
   font-size: clamp(1.75rem, 4vw, 2.75rem);
@@ -3463,5 +3533,225 @@ dialog.ikona-dialog::backdrop {
 
   .editorial-quote {
     font-size: 2.5rem;
+  }
+}
+
+.professionals-hero {
+  display: grid;
+  width: 100%;
+}
+
+.professionals-hero-copy {
+  padding: 2rem 1.25rem 1.75rem;
+}
+
+.professionals-hero-benefit {
+  margin-top: 1.5rem;
+}
+
+.professionals-hero-media,
+.professionals-signature-media {
+  min-width: 0;
+}
+
+.professionals-hero-media source,
+.professionals-signature-media source {
+  display: none;
+}
+
+.professionals-hero-photo {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+
+.professionals-advantage,
+.professionals-signature,
+.professionals-process,
+.professionals-questions {
+  padding-block: 3rem;
+}
+
+.professionals-advantage {
+  text-align: center;
+}
+
+.professionals-advantage-list {
+  display: grid;
+  gap: 2.25rem;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.professionals-advantage-icon {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1rem;
+  color: var(--color-champagne);
+}
+
+.professionals-advantage-icon .ikona-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  stroke-width: 1.15;
+}
+
+.professionals-signature-grid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.professionals-signature-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center;
+}
+
+.professionals-process .editorial-process {
+  margin-top: 2rem;
+  gap: 0;
+}
+
+.professionals-process .editorial-process li + li {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+  padding-top: 1.5rem;
+}
+
+.professionals-process .editorial-process-index {
+  margin-bottom: 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-decoration: underline;
+  text-decoration-color: var(--color-burgundy);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45rem;
+}
+
+.professionals-process .editorial-process p {
+  max-width: 36rem;
+  color: var(--color-ink-soft);
+}
+
+.professionals-questions-inner {
+  max-width: 40rem;
+}
+
+.professionals-close {
+  padding-block: 3.5rem;
+}
+
+.professionals-close-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.professionals-close-body {
+  max-width: 28rem;
+  margin-top: 1rem;
+}
+
+.professionals-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.professionals-close :focus-visible {
+  outline-color: var(--color-champagne);
+}
+
+@media (min-width: 48rem) {
+  .professionals-hero-copy {
+    padding: 2.5rem 2rem 2rem;
+  }
+
+  .professionals-hero-photo {
+    aspect-ratio: 4 / 3;
+    object-position: center;
+  }
+
+  .professionals-advantage,
+  .professionals-process {
+    padding-block: 4.5rem;
+  }
+
+  .professionals-advantage-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+    align-items: start;
+  }
+
+  .professionals-process .editorial-process li + li {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .professionals-hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: stretch;
+  }
+
+  .professionals-hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4.5rem 3rem 4.5rem max(3.5rem, calc((100vw - 90rem) / 2 + 3.5rem));
+  }
+
+  .professionals-hero-media {
+    min-height: 36rem;
+  }
+
+  .professionals-hero-photo {
+    min-height: 36rem;
+    aspect-ratio: auto;
+    object-position: center;
+  }
+
+  .professionals-advantage,
+  .professionals-signature,
+  .professionals-process,
+  .professionals-questions {
+    padding-block: 5.5rem;
+  }
+
+  .professionals-advantage-list {
+    gap: 2.5rem;
+  }
+
+  .professionals-signature-grid {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: 4rem;
+  }
+
+  .professionals-close {
+    padding-block: 6rem;
+  }
+
+  .journal-close {
+    padding-block: 6rem;
+  }
+
+  .professionals-close-title {
+    max-width: 11em;
   }
 }

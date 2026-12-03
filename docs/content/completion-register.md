@@ -22,8 +22,8 @@ Do not treat a row here as an approved claim. Product specifications, supplier c
 | Choosing a method | `/journal/choosing-a-method` | Methods frame | A photograph of the three methods | The title asks which method is right. The body does not decide | Pack weights and lengths | Application and suitability |
 | Finding your shade | `/journal/finding-your-shade` | Shade frame | Genuine shade lifestyle photograph | No matching promise | Development shade names only | A verified colour reference |
 | Caring for extensions | `/journal/caring-for-extensions` | Care frame | Genuine care photograph | The title says “routine”. The body does not give one | None | The verified care routine |
-| Professional access | `/professionals` | Salon frame. Phase 5F baseline | Consultation photograph | The page states the existing 10% after approval | Shopify calculates the price | Any benefit beyond that 10% |
-| Professional application | `/professionals/apply` | None. The form is the approved account flow | None required for the form | None | The form does not ask for an evidence file | Review time and eligibility beyond the current rules |
+| Professional access | `/professionals` | Fitting photograph in the hero. Shade display beside “Your creativity. Your signature.” | The fitting photograph and the shade display are the supplied images | The page states the existing 10% after approval, the three methods, and six shades and three lengths. Shade names are not listed | Shopify calculates the price. The development catalogue has six shades and lengths of 20, 22 and 24 inch | Any benefit beyond that 10%. Who is accepted beyond the application fields and declaration. Review time. Whether applying has a fee |
+| Professional application | `/professionals/apply` | None. The form is the approved account flow | None required for the form | None | The form does not ask for an evidence file and does not take a payment | Review time, an application fee, and eligibility beyond the current form |
 | Frequently asked questions | `/faq` | None | None | Answers stay limited to verified facts | Catalogue facts and the 10% | Delivery, returns, care, and verified shades |
 | Delivery and returns | `/delivery-returns` | None | None | The page does not state a transit time or a charge | Delivery is calculated at checkout | Transit time, charge, returns window, who pays for a return |
 | Contact | `/contact` | None | None | No message form, because there is no destination | Company name and number | Customer-care email, telephone, registered office |
@@ -34,7 +34,7 @@ Do not treat a row here as an approved claim. Product specifications, supplier c
 | Basket | `/basket` | Shade photographs on lines | Product photography on lines | Delivery stays “calculated at checkout” | The basket total is the Shopify amount | A delivery charge is not invented |
 | Checkout | Shopify hosted | Development-store branding | Production branding is a separate approval | Not a local page | Development-store payments are not live payments | Production Grow, and payment enforcement |
 
-The Phase 5F image register in `docs/content/phase-5f.md` remains the file-by-file list for Hair Quality, the Length Guide, Extension Methods, Our Story, and Professional Access. Those screenshots in `docs/design/review/phase-5f/` stay the visual baseline.
+The Phase 5F image register in `docs/content/phase-5f.md` remains the file-by-file list for Hair Quality, the Length Guide, Extension Methods, Our Story, and the private Professional Access draft. Those screenshots in `docs/design/review/phase-5f/` stay the visual baseline for those pages. The public `/professionals` page was refined after that baseline. Its review screenshots are in `docs/design/review/professionals-engagement/`.
 
 ## Decisions still open
 
@@ -53,6 +53,9 @@ The Phase 5F image register in `docs/content/phase-5f.md` remains the file-by-fi
 | Customer-care email and telephone | Contact, privacy |
 | How long account, basket, and application records are kept | Privacy |
 | Any professional benefit beyond 10% after approval | Professional access |
+| Who is accepted beyond the application fields and declaration | Professional access |
+| How long a professional application review takes | Professional access |
+| Whether applying for professional access has a fee | Professional access |
 | Optional cookies and a preference centre | Cookie policy |
 | Production Shopify, live payments, indexing, and deployment | Launch |
 

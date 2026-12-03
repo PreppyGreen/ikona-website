@@ -97,6 +97,7 @@ useHead(() => ({
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <IkonaButton variant="champagne" :href="shopClosing.methodsHref">{{ shopClosing.methodsLabel }}</IkonaButton>
           <IkonaTextLink :href="shopClosing.shadeHref">{{ shopClosing.shadeLabel }}</IkonaTextLink>
+          <IkonaTextLink :href="shopClosing.careHref">{{ shopClosing.careLabel }}</IkonaTextLink>
         </div>
       </section>
     </div>

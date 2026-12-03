@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'search' | 'account' | 'basket' | 'menu' | 'close' | 'instagram' | 'facebook' | 'tiktok' | 'quality' | 'beauty' | 'expertise'
+  name: 'search' | 'account' | 'basket' | 'menu' | 'close' | 'instagram' | 'facebook' | 'tiktok' | 'quality' | 'beauty' | 'expertise' | 'pricing' | 'methods' | 'creative'
 }>()
 </script>
 
@@ -41,6 +41,19 @@ defineProps<{
     <path d="M8.15 7.2 18.9 16.8" />
     <path d="M8.15 16.8 18.9 7.2" />
     <circle cx="13.53" cy="12" r="0.7" fill="currentColor" stroke="none" />
+  </svg>
+  <svg v-else-if="name === 'pricing'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikona-icon">
+    <circle cx="8.2" cy="8.2" r="2.15" />
+    <circle cx="15.8" cy="15.8" r="2.15" />
+    <path d="M17.1 6.7 6.9 17.3" />
+  </svg>
+  <svg v-else-if="name === 'methods'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikona-icon">
+    <path d="M4.6 8.1c2.35-.8 4.65-.8 7.2 0s4.85.8 7.2 0" />
+    <path d="M4.6 12c2.35-.8 4.65-.8 7.2 0s4.85.8 7.2 0" />
+    <path d="M4.6 15.9c2.35-.8 4.65-.8 7.2 0s4.85.8 7.2 0" />
+  </svg>
+  <svg v-else-if="name === 'creative'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikona-icon">
+    <path d="M4.4 15.6c1.7-5.2 3.7-7.5 6.2-7.5 2.1 0 2.5 2.7 4.1 2.7 1.9 0 2.6-4.6 4.9-4.6" />
   </svg>
   <svg v-else-if="name === 'menu'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikona-icon">
     <path d="M4 7h16" />
