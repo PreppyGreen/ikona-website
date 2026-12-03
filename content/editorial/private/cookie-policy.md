@@ -8,9 +8,6 @@ status: draft
 draft: true
 seoTitle: Cookie policy | IKONA Hair
 seoDescription: Draft cookie notice for IKONA. Basket and sign-in cookies are explained. Marketing cookies and a consent tool are not in use.
-hero: salon
-heroAlt: A salon interior used as a development photograph. It is not the registered office.
-ogFrame: salon
 category: Customer care
 crumb: Cookie policy
 updatedAt: 2026-12-03
@@ -32,4 +29,4 @@ This website does not set an analytics cookie and does not set an advertising co
 
 ## Preferences
 
-A control that lets you accept or refuse optional cookies is not available, because there are no optional cookies to choose. The footer item Cookie preferences opens this page for that reason. When a preference centre is added, it will be linked from here and the change will be described in the [privacy policy](/privacy-policy).
+A control that lets you accept or refuse optional cookies is not available, because there are no optional cookies to choose. When a preference centre is added, it will be linked from here and the change will be described in the [privacy policy](/privacy-policy).

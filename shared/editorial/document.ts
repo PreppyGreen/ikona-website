@@ -3,7 +3,7 @@ import { collectionPages, isCollectionHandle, isProductHandle, productPages } fr
 
 export const EDITORIAL_KINDS = ['page', 'guide', 'article', 'category', 'faq', 'landing'] as const
 export type EditorialKind = typeof EDITORIAL_KINDS[number]
-export const EDITORIAL_FRAMES = ['methods', 'shade', 'care', 'salon', 'weft', 'weft-detail', 'weft-texture', 'nano', 'nano-detail', 'nano-texture', 'tape', 'tape-detail', 'tape-texture', 'blonde', 'brunette', 'wave', 'portrait'] as const
+export const EDITORIAL_FRAMES = ['methods', 'methods-hero', 'choosing-hero', 'shade', 'shade-hero', 'care', 'salon', 'story', 'belief', 'luxury', 'lengths', 'wheel', 'weft', 'weft-detail', 'weft-texture', 'nano', 'nano-detail', 'nano-texture', 'tape', 'tape-detail', 'tape-texture', 'blonde', 'brunette', 'wave', 'portrait'] as const
 export type EditorialFrame = typeof EDITORIAL_FRAMES[number]
 
 const SAFE_PATH = /^\/(?!\/)[a-z0-9/_-]*$/
@@ -39,7 +39,6 @@ const PUBLISHED_LINKS = new Set([
   '/journal',
   '/journal/choosing-a-method',
   '/journal/finding-your-shade',
-  '/journal/caring-for-extensions',
 ])
 
 export interface EditorialPart {
@@ -506,7 +505,7 @@ export function parseEditorialDocument(source: string, slug: string, mode: 'draf
   const modeMatches = mode === 'published'
     ? draft === 'false' && status === 'published'
     : draft === 'true'
-  const heroOptional = kind === 'faq' || kind === 'category' || kind === 'landing'
+  const heroOptional = kind === 'faq' || kind === 'category' || kind === 'landing' || slug === 'delivery-returns' || slug === 'privacy-policy' || slug === 'terms' || slug === 'cookie-policy'
   if (!kind || !status || (!hero && !heroOptional) || !title || !description || !introduction || !modeMatches) {
     return null
   }
@@ -516,10 +515,11 @@ export function parseEditorialDocument(source: string, slug: string, mode: 'draf
   if (parsed.fields.get('slug') !== slug || !SAFE_DATE.test(updatedAt)) {
     return null
   }
-  const publishedAt = parsed.fields.get('publishedAt') ?? ''
-  if (publishedAt && !SAFE_DATE.test(publishedAt)) {
+  const publishedAtField = parsed.fields.get('publishedAt') ?? ''
+  if (publishedAtField && !SAFE_DATE.test(publishedAtField)) {
     return null
   }
+  const publishedAt = status === 'published' ? publishedAtField : ''
   const actionHref = parsed.fields.get('actionHref') ?? ''
   const safeAction = actionHref ? editorialHref(actionHref) : ''
   if (actionHref && !safeAction) {

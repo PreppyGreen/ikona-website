@@ -91,7 +91,7 @@ function reversed(index: number) {
           </tbody>
         </table>
       </div>
-      <EditorialLengthComparison v-else-if="block.type === 'lengths'" :lengths="block.lengths" :notice="block.notice" :weights-intro="block.body" />
+      <EditorialLengthComparison v-else-if="block.type === 'lengths'" :lengths="block.lengths" :notice="block.notice" />
       <EditorialSplitFeature v-else-if="block.type === 'split'" :frame="block.frame" :heading="block.heading" :kicker="block.kicker" :body="block.body" :action="block.action" :href="present(block.href)" :reverse="reversed(index)" />
       <EditorialFullBleedImage v-else-if="block.type === 'bleed'" :frame="block.frame" />
       <EditorialPullQuote v-else-if="block.type === 'quote'" :body="block.body" />

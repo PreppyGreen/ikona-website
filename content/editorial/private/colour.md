@@ -8,15 +8,13 @@ status: draft
 draft: true
 seoTitle: Colour guide | IKONA Hair
 seoDescription: Shade choice stays on the IKONA product page until a verified colour guide is approved.
-hero: shade
-heroAlt: Development photograph of hair colour. Not approved commercial photography.
-ogFrame: shade
+hero: wheel
+heroAlt: IKONA Hair Extensions colour wheel, with ten labelled hair shades.
+ogFrame: wheel
 category: Guides
 updatedAt: 2026-12-03
 contents: true
 relatedCollections: hair-extensions
-actionLabel: Shop the collection
-actionHref: /shop
 ---
 
 ## Where a shade is shown

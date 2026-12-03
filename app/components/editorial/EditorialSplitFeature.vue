@@ -16,7 +16,7 @@ const image = computed(() => props.frame ? editorialFrame(props.frame) : null)
 </script>
 
 <template>
-  <section v-if="image" class="editorial-split" :class="{ 'editorial-split-reverse': reverse }">
+  <section v-if="image" class="editorial-split" :class="{ 'editorial-split-reverse': reverse, 'editorial-split-equal': heading === 'Luxury in the details' }">
     <div class="editorial-split-media">
       <IkonaPhotograph
         :src="image.src"

@@ -202,5 +202,6 @@ export default defineNuxtConfig({
   routeRules: {
     '/admin/professionals': { security: { headers: adminFrameHeaders(isProduction) } },
     '/admin/professionals/**': { security: { headers: adminFrameHeaders(isProduction) } },
+    '/journal/caring-for-extensions': { redirect: { to: '/haircare-guide', statusCode: 301 } },
   },
 })

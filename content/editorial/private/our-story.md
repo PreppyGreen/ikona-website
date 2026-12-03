@@ -9,10 +9,10 @@ draft: true
 seoTitle: Where hair becomes iconic | IKONA Hair
 crumb: Our story
 seoDescription: IKONA is a collection of Genius Wefts, Nanos and Invisi Tapes, made for individuality and for the professionals who create beautiful hair.
-hero: salon
-heroAlt: A salon interior with a burgundy chair and a quiet window.
-heroPosition: bottom
-ogFrame: salon
+hero: story
+heroAlt: Long wavy brown hair seen from behind, with a champagne silk drape, in a room with a burgundy wall.
+heroPosition: center
+ogFrame: story
 category: Our story
 updatedAt: 2026-12-03
 ---
@@ -21,13 +21,13 @@ updatedAt: 2026-12-03
 We believe hair is an expression of individuality.
 :::
 
-:::split shade
+:::split belief
 kicker: OUR PHILOSOPHY
 heading: A belief in beautiful hair
 body: Sometimes a change is a subtle enhancement. Sometimes it is a completely new beginning. Whatever your inspiration, IKONA is about discovering a look that feels unmistakably yours.
 :::
 
-:::split weft
+:::split luxury
 kicker: THE IKONA EXPERIENCE
 heading: Luxury in the details
 body: True luxury is found in the details. From the shades within the collection to the experience of discovering and receiving your IKONA hair, every touchpoint is an opportunity to make the everyday feel extraordinary.
@@ -64,6 +64,6 @@ href: /shop
 
 ## Approval record
 
-No founder is named, and no portrait on this page is a founder. The salon photograph is a development interior. It is not a claim that IKONA owns or operates that salon. The luxury details section is the slot for genuine IKONA product and packaging photography. It currently shows a development weft. Packaging has not been supplied. The company number 17571770 remains on the public footer and on the Companies House register. The registered office and VAT number stay withheld.
+No founder is named, and no portrait on this page is a founder. The hero is a portrait of long wavy brown hair and a champagne silk drape. The philosophy section shows a close view of wavy copper hair. The luxury details section shows the supplied box, care guide, glossing elixir and brush. The company number 17571770 remains on the public footer and on the Companies House register. The registered office and VAT number stay withheld.
 
 :::

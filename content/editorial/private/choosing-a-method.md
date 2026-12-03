@@ -8,13 +8,12 @@ status: draft
 draft: true
 seoTitle: Choosing an extension method | IKONA Hair
 seoDescription: Genius Wefts, Nanos and Invisi Tapes, with catalogue pack weights and lengths. Suitability is left to a specialist.
-hero: methods
-heroAlt: Wavy chestnut hair on ivory linen. Development photograph.
-ogFrame: methods
+hero: choosing-hero
+heroAlt: Wavy hair from dark brown to blonde, with details of a weft, nano rings, and tape tabs.
+ogFrame: choosing-hero
 category: Extension guides
-publishedAt: 2026-12-03
 updatedAt: 2026-12-03
-relatedArticles: finding-your-shade, caring-for-extensions
+relatedArticles: finding-your-shade, hair-care
 relatedCollections: hair-extensions
 discoveryHeading: Shop the three methods
 discoveryIntro: Prices, shades and stock are shown on the product pages.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'search' | 'account' | 'basket' | 'menu' | 'close' | 'instagram' | 'facebook' | 'tiktok' | 'quality' | 'beauty' | 'expertise' | 'pricing' | 'methods' | 'creative'
+  name: 'search' | 'account' | 'basket' | 'menu' | 'close' | 'instagram' | 'facebook' | 'tiktok' | 'quality' | 'beauty' | 'expertise' | 'pricing' | 'methods' | 'creative' | 'wheel' | 'shade'
 }>()
 </script>
 
@@ -51,6 +51,18 @@ defineProps<{
     <path d="M4.6 8.1c2.35-.8 4.65-.8 7.2 0s4.85.8 7.2 0" />
     <path d="M4.6 12c2.35-.8 4.65-.8 7.2 0s4.85.8 7.2 0" />
     <path d="M4.6 15.9c2.35-.8 4.65-.8 7.2 0s4.85.8 7.2 0" />
+  </svg>
+  <svg v-else-if="name === 'wheel'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikona-icon">
+    <circle cx="12" cy="12" r="7.5" />
+    <circle cx="12" cy="12" r="2.4" />
+    <path d="M12 4.5v15" />
+    <path d="M4.5 12h15" />
+    <path d="M6.7 6.7 17.3 17.3" />
+    <path d="M17.3 6.7 6.7 17.3" />
+  </svg>
+  <svg v-else-if="name === 'shade'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikona-icon">
+    <circle cx="12" cy="12" r="7.5" />
+    <path d="M8.1 8.4c1.7 1.6 1.55 2.8.2 4.5-1.15 1.5-.95 2.7.55 4.5" />
   </svg>
   <svg v-else-if="name === 'creative'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikona-icon">
     <path d="M4.4 15.6c1.7-5.2 3.7-7.5 6.2-7.5 2.1 0 2.5 2.7 4.1 2.7 1.9 0 2.6-4.6 4.9-4.6" />

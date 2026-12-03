@@ -9,10 +9,10 @@ draft: true
 seoTitle: Three extension methods | IKONA Hair
 crumb: Extension methods
 seoDescription: Genius Wefts, Nanos and Invisi Tapes. Pack weights are 85 g, 50 g and 50 g, in 20, 22 and 24 inches.
-hero: methods
-heroAlt: Wavy chestnut hair on ivory linen.
+hero: methods-hero
+heroAlt: A weft, nano rings, and tape-tab extensions laid on champagne silk.
 heroPosition: center
-ogFrame: methods
+ogFrame: methods-hero
 category: Discover your method
 updatedAt: 2026-12-03
 contents: false
@@ -68,6 +68,6 @@ Your natural hair, the result you have in mind and the way you like to live with
 
 ## Approval record
 
-Application technique, fitting time, maintenance and suitability are not stated. The comparison can gain further columns when a method attribute is verified. No unverified specification is added here. The method photographs are development product assets, not an approved commercial campaign. They show construction. They are not a colour reference.
+Application technique, fitting time, maintenance and suitability are not stated. The comparison can gain further columns when a method attribute is verified. No unverified specification is added here. The hero shows a weft, nano rings, and tape tabs on champagne silk. The method photographs beside each method are development product assets, not an approved commercial campaign. They show construction. They are not a colour reference.
 
 :::

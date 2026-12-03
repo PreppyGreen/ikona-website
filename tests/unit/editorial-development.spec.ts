@@ -39,7 +39,7 @@ describe('development editorial routes', () => {
     expect(footerHref({ label: 'My account', plannedPath: '/account' }, developmentPlannedPaths())).toBeUndefined()
     expect(footerHref({ label: 'My account', plannedPath: '/account' }, openPaths)).toBe('/account')
     expect(legalHref({ id: 'privacy', plannedPath: '/privacy-policy' }, developmentPlannedPaths())).toBe('/privacy-policy')
-    expect(legalHref({ id: 'consent' }, developmentPlannedPaths())).toBe('/cookie-policy')
+    expect(legalHref({ id: 'cookies', plannedPath: '/cookie-policy' }, developmentPlannedPaths())).toBe('/cookie-policy')
     expect(legalHref({ id: 'privacy', plannedPath: '/privacy-policy' }, null)).toBeUndefined()
   })
 
@@ -57,7 +57,7 @@ describe('development editorial routes', () => {
     expect(await readDevelopmentEditorial('landing', 'journal-landing')).toBeNull()
     const journal = await readDevelopmentEditorial('landing', '')
     expect(journal?.title).toBe('The IKONA Journal')
-    expect(journal?.relatedArticles).toEqual(['choosing-a-method', 'finding-your-shade', 'caring-for-extensions'])
+    expect(journal?.relatedArticles).toEqual(['choosing-a-method', 'finding-your-shade', 'hair-care'])
     expect(JSON.stringify(journal)).not.toContain('Grid fixture')
     const article = await readDevelopmentEditorial('article', 'choosing-a-method')
     expect(article?.title).toContain('which extensions are right for you?')
@@ -66,9 +66,10 @@ describe('development editorial routes', () => {
     expect(cards.map(card => card.href)).toEqual([
       '/journal/choosing-a-method',
       '/journal/finding-your-shade',
-      '/journal/caring-for-extensions',
+      '/haircare-guide',
     ])
     const privacy = await readDevelopmentEditorial('page', 'privacy-policy')
+    expect(privacy?.hero).toBeNull()
     const register = privacy?.blocks.flatMap(block => block.parts ?? []).find(part => part.type === 'link' && part.href?.includes('company-information'))
     expect(register?.href).toBe('https://find-and-update.company-information.service.gov.uk/company/17571770')
     const handler = readFileSync('server/api/dev/editorial-presentation.get.ts', 'utf8')

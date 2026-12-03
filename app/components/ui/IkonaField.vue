@@ -2,7 +2,7 @@
 const props = withDefaults(defineProps<{
   label: string
   modelValue?: string
-  type?: 'text' | 'email' | 'tel' | 'select' | 'file'
+  type?: 'text' | 'email' | 'tel' | 'select' | 'file' | 'textarea'
   options?: { value: string, label: string }[]
   hint?: string
   error?: string
@@ -25,7 +25,7 @@ const describedBy = computed(() => props.error || props.hint ? `${inputId}-note`
 
 function onValue(event: Event) {
   const target = event.target
-  if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) {
+  if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) {
     emit('update:modelValue', target.value)
   }
 }
@@ -48,6 +48,16 @@ function onValue(event: Event) {
         {{ option.label }}
       </option>
     </select>
+    <textarea
+      v-else-if="type === 'textarea'"
+      :id="inputId"
+      class="ikona-field mt-2"
+      :value="modelValue"
+      :aria-invalid="error ? 'true' : undefined"
+      :aria-describedby="describedBy"
+      :autocomplete="autocomplete"
+      @input="onValue"
+    />
     <input
       v-else
       :id="inputId"

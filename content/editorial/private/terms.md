@@ -8,9 +8,6 @@ status: draft
 draft: true
 seoTitle: Terms and conditions | IKONA Hair
 seoDescription: Draft terms for IKONA Hair Limited. Prices and delivery come from checkout. A returns window is not yet approved.
-hero: salon
-heroAlt: A salon interior used as a development photograph. It is not the registered office.
-ogFrame: salon
 category: Customer care
 crumb: Terms and conditions
 updatedAt: 2026-12-03

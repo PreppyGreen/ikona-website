@@ -24,7 +24,14 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London',
 }).format(new Date(`${value}T12:00:00Z`))
 const updated = computed(() => formatDate(props.document.updatedAt))
-const published = computed(() => props.document.publishedAt ? formatDate(props.document.publishedAt) : '')
+const published = computed(() => props.document.status === 'published' && props.document.publishedAt ? formatDate(props.document.publishedAt) : '')
+const showPublishedDate = computed(() => Boolean(published.value))
+const showUpdatedDate = computed(() => {
+  if (!props.document.updatedAt) {
+    return false
+  }
+  return !(showPublishedDate.value && props.document.publishedAt === props.document.updatedAt)
+})
 const minutes = computed(() => readingMinutes(props.document.blocks))
 const contents = computed(() => props.document.blocks.flatMap((block) => {
   if (block.note || block.type !== 'heading' || block.level !== 2 || !block.id) {
@@ -73,34 +80,70 @@ const crumbs = computed(() => {
   ]
 })
 const split = computed(() => props.document.splitFrame ? editorialFrame(props.document.splitFrame) : null)
-const featured = computed(() => props.document.kind === 'landing' ? props.cards[0] : null)
 const route = useRoute()
-const articleTopics = [
+const journalTopics = [
   { label: 'All articles', topic: '', category: '' },
   { label: 'Extension guides', topic: 'extension-guides', category: 'Extension guides' },
-  { label: 'Colour', topic: 'colour', category: 'Shade matching' },
-  { label: 'Haircare', topic: 'haircare', category: 'Haircare' },
+  { label: 'Shade matching', topic: 'colour', category: 'Shade matching' },
+  { label: 'Haircare', topic: 'haircare', category: 'Guides' },
   { label: 'Inspiration', topic: 'inspiration', category: 'Inspiration' },
 ] as const
-const activeTopic = computed(() => props.document.slug === 'journal' ? String(route.query.topic ?? '') : '')
-const articleLinks = computed(() => articleTopics.map(item => ({
-  label: item.label,
-  href: item.topic ? `/journal?topic=${item.topic}` : '/journal',
-  current: activeTopic.value === item.topic,
-})))
+const articleCategories = computed(() => new Set(props.cards.map(card => card.category).filter(Boolean)))
+const requestedTopic = computed(() => props.document.slug === 'journal' ? String(route.query.topic ?? '') : '')
+const activeTopic = computed(() => {
+  const match = journalTopics.find(item => item.topic && item.topic === requestedTopic.value)
+  if (!match || !articleCategories.value.has(match.category)) {
+    return ''
+  }
+  return match.topic
+})
+const articleLinks = computed(() => journalTopics.flatMap((item) => {
+  if (item.category && !articleCategories.value.has(item.category)) {
+    return []
+  }
+  return [{
+    label: item.label,
+    href: item.topic ? `/journal?topic=${item.topic}` : '/journal',
+    current: activeTopic.value === item.topic,
+  }]
+}))
+const topicCategory = computed(() => journalTopics.find(item => item.topic && item.topic === activeTopic.value)?.category ?? '')
+const featured = computed(() => {
+  if (props.document.kind !== 'landing') {
+    return null
+  }
+  const first = props.cards[0]
+  if (!first?.hero) {
+    return null
+  }
+  if (topicCategory.value && first.category !== topicCategory.value) {
+    return null
+  }
+  return first
+})
 const gridCards = computed(() => {
   if (props.document.kind !== 'landing') {
     return props.cards
   }
-  const topic = articleTopics.find(item => item.topic && item.topic === activeTopic.value)
-  if (!topic) {
-    return props.cards.slice(1)
-  }
-  return props.cards.filter(card => card.category === topic.category)
+  const source = topicCategory.value ? props.cards.filter(card => card.category === topicCategory.value) : props.cards
+  const lead = featured.value
+  return lead ? source.filter(card => card.slug !== lead.slug) : source
 })
+function cardColumns(count: number) {
+  if (count === 2) return 'pair'
+  if (count > 2) return 'many'
+  return 'single'
+}
 const showReading = computed(() => props.document.kind === 'page' || props.document.kind === 'guide' || props.document.kind === 'article')
-const contentAligned = computed(() => ['length', 'colour', 'hair-care', 'methods', 'our-story', 'delivery-returns', 'contact', 'finding-your-shade', 'caring-for-extensions'].includes(props.document.slug))
+const contentAligned = computed(() => ['length', 'colour', 'hair-care', 'methods', 'our-story', 'finding-your-shade', 'choosing-a-method', 'privacy-policy', 'terms', 'cookie-policy'].includes(props.document.slug))
 const showHero = computed(() => Boolean(heroImage.value) && (props.document.kind === 'page' || props.document.kind === 'guide' || props.document.kind === 'article' || props.document.kind === 'category'))
+const lengthColumns = computed(() => props.document.slug === 'length' && showHero.value)
+const lengthChoice = computed(() => props.document.slug === 'length'
+  ? props.document.blocks.find(block => block.type === 'stone' && block.heading) ?? null
+  : null)
+const columnBlocks = computed(() => lengthChoice.value
+  ? props.document.blocks.filter(block => block !== lengthChoice.value)
+  : props.document.blocks)
 const heroClass = computed(() => {
   const frame = props.document.kind === 'category' ? 'editorial-hero-compact' : 'editorial-hero-landscape'
   return `${frame} w-full object-cover`
@@ -126,7 +169,9 @@ useHead(() => ({
 </script>
 
 <template>
-  <article class="editorial-page bg-ivory text-espresso" :class="{ 'editorial-landing': document.kind === 'landing', 'editorial-aligned': contentAligned, 'editorial-story': document.slug === 'our-story' }">
+  <CustomerCareContact v-if="document.slug === 'contact'" :document="document" />
+  <CustomerCareDelivery v-else-if="document.slug === 'delivery-returns'" :title="document.title" :introduction="document.introduction" />
+  <article v-else class="editorial-page bg-ivory text-espresso" :class="{ 'editorial-landing': document.kind === 'landing', 'editorial-aligned': contentAligned, 'editorial-guide': document.kind === 'guide', 'editorial-colour': document.slug === 'colour', 'editorial-methods': document.slug === 'methods', 'editorial-shade': document.slug === 'finding-your-shade', 'editorial-choosing': document.slug === 'choosing-a-method', 'editorial-story': document.slug === 'our-story', 'editorial-article': document.kind === 'article' }">
     <header class="editorial-header ikona-container">
       <div :class="showReading && !contentAligned ? 'ikona-reading mx-auto' : ''">
       <nav class="ikona-breadcrumbs" aria-label="Breadcrumb">
@@ -151,23 +196,23 @@ useHead(() => ({
         <IkonaButton :href="document.actionHref">{{ document.actionLabel }}</IkonaButton>
         <IkonaTextLink v-if="document.secondaryLabel && document.secondaryHref" :href="document.secondaryHref">{{ document.secondaryLabel }}</IkonaTextLink>
       </div>
-      <p v-if="showDates" class="ikona-small mt-5 text-ink-soft">
-        <template v-if="showDates">
-          <template v-if="document.kind === 'article'">
-            <span>{{ minutes }} {{ minutes === 1 ? 'minute' : 'minutes' }} read</span>
-            <span aria-hidden="true"> · </span>
-          </template>
-          <template v-if="published">
-            <time :datetime="document.publishedAt">Published {{ published }}</time>
-            <span aria-hidden="true"> · </span>
-          </template>
+      <p v-if="showDates && (document.kind === 'article' || showPublishedDate || showUpdatedDate)" class="ikona-small mt-5 text-ink-soft">
+        <template v-if="document.kind === 'article'">
+          <span>{{ minutes }} {{ minutes === 1 ? 'minute' : 'minutes' }} read</span>
+        </template>
+        <template v-if="showPublishedDate">
+          <span v-if="document.kind === 'article'" aria-hidden="true"> · </span>
+          <time :datetime="document.publishedAt">Published {{ published }}</time>
+        </template>
+        <template v-if="showUpdatedDate">
+          <span v-if="document.kind === 'article' || showPublishedDate" aria-hidden="true"> · </span>
           <time :datetime="document.updatedAt">Updated {{ updated }}</time>
         </template>
       </p>
       </div>
     </header>
 
-    <div v-if="showHero && heroImage" class="ikona-container">
+    <div v-if="showHero && heroImage && !showSidebar && !lengthColumns" class="ikona-container">
       <IkonaPhotograph
         :class="heroClass"
         :style="heroPosition"
@@ -179,7 +224,7 @@ useHead(() => ({
         fetchpriority="high"
       /></div>
 
-    <div class="editorial-body" :class="{ 'ikona-container': document.kind !== 'landing' }">
+    <div class="editorial-body" :class="{ 'ikona-container': document.kind !== 'landing' && !lengthColumns }">
       <div v-if="document.kind === 'landing'" class="grid gap-8 lg:gap-10">
         <nav v-if="categoryLinks.length" class="ikona-container" aria-label="Categories">
           <ul class="flex flex-wrap gap-x-6 gap-y-1">
@@ -223,7 +268,7 @@ useHead(() => ({
             </li>
           </ul>
         </nav>
-        <ul v-if="gridCards.length" class="ikona-container grid items-start gap-8 sm:grid-cols-2 xl:grid-cols-3">
+        <ul v-if="gridCards.length" class="ikona-container editorial-card-grid grid items-stretch gap-8 sm:grid-cols-2 xl:grid-cols-3" :data-columns="cardColumns(gridCards.length)">
           <li v-for="(card, index) in gridCards" :key="card.slug">
             <IkonaArticleCard
               v-if="card.hero"
@@ -243,7 +288,7 @@ useHead(() => ({
       </div>
 
       <div v-else-if="document.kind === 'category'">
-        <ul v-if="gridCards.length" class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
+        <ul v-if="gridCards.length" class="editorial-card-grid grid items-stretch gap-8 sm:grid-cols-2 xl:grid-cols-3" :data-columns="cardColumns(gridCards.length)">
           <li v-for="(card, index) in gridCards" :key="card.slug">
             <IkonaArticleCard
               v-if="card.hero"
@@ -269,7 +314,19 @@ useHead(() => ({
         </section>
       </div>
 
-      <div v-else-if="showReading" :class="showSidebar && !contentAligned ? 'editorial-layout editorial-layout-sidebar' : 'editorial-stage'">
+      <div v-else-if="showReading" :class="lengthColumns ? 'editorial-length-layout ikona-container' : showSidebar ? 'editorial-layout editorial-layout-sidebar' : 'editorial-stage'">
+        <div v-if="lengthColumns && heroImage" class="editorial-length-hero">
+          <IkonaPhotograph
+            :class="heroClass"
+            :style="heroPosition"
+            :src="heroImage.src"
+            :webp="imageWebp(heroImage)"
+            :alt="document.heroAlt"
+            :width="heroImage.width"
+            :height="heroImage.height"
+            fetchpriority="high"
+          />
+        </div>
         <nav v-if="showSidebar" class="editorial-sidebar" aria-label="Contents">
           <h2 class="ikona-h3 text-espresso">Contents</h2>
           <ol class="mt-4 space-y-2">
@@ -285,11 +342,22 @@ useHead(() => ({
           </ul>
         </nav>
         <div class="editorial-column">
-          <EditorialRichText :blocks="document.blocks" :preview="review && document.status !== 'published'" />
+          <IkonaPhotograph
+            v-if="showSidebar && showHero && heroImage"
+            :class="heroClass"
+            :style="heroPosition"
+            :src="heroImage.src"
+            :webp="imageWebp(heroImage)"
+            :alt="document.heroAlt"
+            :width="heroImage.width"
+            :height="heroImage.height"
+            fetchpriority="high"
+          />
+          <EditorialRichText :blocks="columnBlocks" :preview="review && document.status !== 'published'" />
           <EditorialCallToAction
-            v-if="document.actionHref && document.actionLabel"
+            v-if="document.slug !== 'methods' && document.slug !== 'finding-your-shade' && document.actionHref && document.actionLabel"
             class="mt-10"
-            :heading="document.ctaHeading || document.actionLabel"
+            :heading="document.ctaHeading"
             :body="document.ctaBody"
             :primary-label="document.actionLabel"
             :primary-href="document.actionHref"
@@ -298,6 +366,12 @@ useHead(() => ({
           />
         </div>
       </div>
+      <section v-if="lengthChoice" class="length-choice bg-stone text-espresso" aria-labelledby="choosing-length-heading">
+        <div class="ikona-container">
+          <h2 id="choosing-length-heading" class="ikona-h2">{{ lengthChoice.heading }}</h2>
+          <p v-if="lengthChoice.body" class="ikona-body mt-4">{{ lengthChoice.body }}</p>
+        </div>
+      </section>
       <div v-if="showReading && (split || gallery.length)" class="mt-10" :class="document.kind === 'page' ? 'editorial-wide mx-auto' : 'editorial-measure'">
         <section v-if="split && document.splitHeading" class="grid items-center gap-6 bg-stone p-5 md:grid-cols-2 md:p-8">
           <IkonaPhotograph
@@ -335,7 +409,7 @@ useHead(() => ({
       <EditorialCallToAction
         v-if="!showReading && document.actionHref && document.actionLabel"
         class="editorial-layout mt-10"
-        :heading="document.ctaHeading || document.actionLabel"
+        :heading="document.ctaHeading"
         :body="document.ctaBody"
         :primary-label="document.actionLabel"
         :primary-href="document.actionHref"
@@ -345,7 +419,7 @@ useHead(() => ({
 
       <section v-if="document.kind === 'article' && cards.length" class="mt-12" aria-labelledby="related-articles">
         <h2 id="related-articles" class="ikona-h2 text-espresso">Related reading</h2>
-        <ul class="mt-6 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+        <ul class="editorial-card-grid mt-6 grid items-stretch gap-8 md:grid-cols-2 xl:grid-cols-3" :data-columns="cardColumns(cards.length)">
           <li v-for="card in cards" :key="card.slug">
             <IkonaArticleCard
               v-if="card.hero"
@@ -366,13 +440,31 @@ useHead(() => ({
       <EditorialCollectionDiscovery
         v-if="visibleCollections.length"
         class="mt-16"
+        :class="{ 'ikona-container': lengthColumns }"
         :handles="visibleCollections"
         :view-all="showViewAll"
         :heading="document.discoveryHeading || 'Discover the collection'"
         :intro="document.discoveryIntro"
       />
-      <EditorialReviewNotes v-if="reviewNotes.length" class="mt-16" :blocks="reviewNotes" />
+      <EditorialReviewNotes v-if="reviewNotes.length" class="mt-16" :class="{ 'ikona-container': lengthColumns }" :blocks="reviewNotes" />
     </div>
+    <section v-if="document.slug === 'methods' && document.ctaHeading && document.actionHref && document.actionLabel" class="methods-close bg-burgundy text-champagne" aria-labelledby="methods-close-heading">
+      <div class="ikona-container">
+        <h2 id="methods-close-heading" class="ikona-h3">{{ document.ctaHeading }}</h2>
+        <p v-if="document.ctaBody" class="ikona-body mt-3">{{ document.ctaBody }}</p>
+        <div class="mt-6">
+          <IkonaButton variant="champagne" :href="document.actionHref">{{ document.actionLabel }}</IkonaButton>
+        </div>
+      </div>
+    </section>
+    <section v-if="document.slug === 'finding-your-shade' && document.ctaHeading && document.actionHref && document.actionLabel" class="article-close bg-burgundy text-champagne" aria-labelledby="shade-close-heading">
+      <div class="ikona-container">
+        <h2 id="shade-close-heading" class="ikona-h3">{{ document.ctaHeading }}</h2>
+        <div class="mt-6">
+          <IkonaButton variant="champagne" :href="document.actionHref">{{ document.actionLabel }}</IkonaButton>
+        </div>
+      </div>
+    </section>
     <section v-if="document.slug === 'journal'" class="journal-close bg-burgundy text-champagne" aria-labelledby="journal-close-heading">
       <div class="ikona-container">
         <h2 id="journal-close-heading" class="editorial-benefit-figure">Your iconic hair journey starts here.</h2>

@@ -15,8 +15,6 @@ category: Guides
 updatedAt: 2026-12-03
 contents: true
 relatedCollections: hair-extensions
-actionLabel: View the collection
-actionHref: /collections/hair-extensions
 ---
 
 ## Washing

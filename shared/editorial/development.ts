@@ -36,7 +36,6 @@ export const DEVELOPMENT_EDITORIAL_ROUTES: readonly DevelopmentEditorialRoute[] 
   { path: '/journal', slug: 'journal', kind: 'landing', canonical: true },
   { path: '/journal/choosing-a-method', slug: 'choosing-a-method', kind: 'article', canonical: true },
   { path: '/journal/finding-your-shade', slug: 'finding-your-shade', kind: 'article', canonical: true },
-  { path: '/journal/caring-for-extensions', slug: 'caring-for-extensions', kind: 'article', canonical: true },
 ]
 
 export function developmentEditorialEnabled(dev: boolean, environment: string | undefined) {

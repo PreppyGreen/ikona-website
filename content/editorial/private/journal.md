@@ -10,5 +10,5 @@ seoTitle: The IKONA Journal | IKONA Hair
 seoDescription: Journal drafts on choosing a method, reading a shade and caring for IKONA hair extensions. Unverified instructions are not invented.
 category: Inspiration · Expertise · Beauty
 updatedAt: 2026-12-03
-relatedArticles: choosing-a-method, finding-your-shade, caring-for-extensions
+relatedArticles: choosing-a-method, finding-your-shade, hair-care
 ---

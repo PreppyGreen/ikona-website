@@ -79,7 +79,7 @@ export const homepageJournal = [
   {
     id: 'care',
     category: 'Haircare',
-    title: 'Your essential hair extension care routine',
-    description: 'Everyday rituals to help keep your extensions looking and feeling beautiful.',
+    title: 'Hair care guide',
+    description: 'The care subjects for IKONA extensions. A washing, heat or removal routine has not been approved.',
   },
 ] as const

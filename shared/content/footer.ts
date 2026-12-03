@@ -64,7 +64,7 @@ export const footerGroups: FooterGroup[] = [
       { label: 'Our story', href: '/#story', plannedPath: '/about' },
       { label: 'The journal', href: '/#journal', plannedPath: '/journal' },
       { label: 'Professional access', href: '/professionals' },
-      { label: 'Apply for professional access', href: '/professionals' },
+      { label: 'Apply for professional access', href: '/professionals/apply' },
     ],
   },
 ]
@@ -80,9 +80,6 @@ export function legalHref(link: { id: string, plannedPath?: string }, openPaths:
   if (!openPaths) {
     return undefined
   }
-  if (link.id === 'consent') {
-    return openPaths.has('/cookie-policy') ? '/cookie-policy' : undefined
-  }
   return link.plannedPath && openPaths.has(link.plannedPath) ? link.plannedPath : undefined
 }
 
@@ -90,5 +87,4 @@ export const legalLinks = [
   { id: 'privacy', label: 'Privacy policy', plannedPath: '/privacy-policy' },
   { id: 'terms', label: 'Terms & conditions', plannedPath: '/terms' },
   { id: 'cookies', label: 'Cookie policy', plannedPath: '/cookie-policy' },
-  { id: 'consent', label: 'Cookie preferences' },
 ] as const

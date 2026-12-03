@@ -8,14 +8,14 @@ status: draft
 draft: true
 seoTitle: Finding your shade | IKONA Hair
 seoDescription: IKONA shade choice stays on the product page. Development photographs are not a verified colour match.
-hero: shade
-heroAlt: Close view of caramel hair. Development photograph.
-ogFrame: shade
+hero: shade-hero
+heroAlt: Wavy hair in a range of shades, from dark brown to blonde.
+ogFrame: shade-hero
 category: Shade matching
-publishedAt: 2026-12-03
 updatedAt: 2026-12-03
-relatedArticles: choosing-a-method, caring-for-extensions
+relatedArticles: choosing-a-method, hair-care
 relatedProducts: genius-weft
+ctaHeading: Become iconic with IKONA
 actionLabel: Shop the collection
 actionHref: /shop
 ---

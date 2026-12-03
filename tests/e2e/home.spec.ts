@@ -70,7 +70,7 @@ test('homepage is usable on a phone and with a keyboard', async ({ page }) => {
   await expect(journal.locator('.ikona-article-card')).toHaveCount(3)
   await expect(journal.locator('.ikona-article-card').nth(0)).toHaveAttribute('href', '/journal/choosing-a-method')
   await expect(journal.locator('.ikona-article-card').nth(1)).toHaveAttribute('href', '/journal/finding-your-shade')
-  await expect(journal.locator('.ikona-article-card').nth(2)).toHaveAttribute('href', '/journal/caring-for-extensions')
+  await expect(journal.locator('.ikona-article-card').nth(2)).toHaveAttribute('href', '/haircare-guide')
   const introBox = await journal.getByText('Expert advice, beauty inspiration and the art of exceptional hair.').boundingBox()
   const exploreBox = await journal.getByText('Explore the journal').boundingBox()
   expect(exploreBox!.x).toBeGreaterThan((introBox?.x ?? 0) + (introBox?.width ?? 0) - 8)
@@ -351,7 +351,7 @@ test('shared footer stays compact and keeps unpublished pages closed', async ({ 
   await expect(footer.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy-policy')
   await expect(footer.getByRole('link', { name: 'Terms & conditions' })).toHaveAttribute('href', '/terms')
   await expect(footer.getByRole('link', { name: 'Cookie policy' })).toHaveAttribute('href', '/cookie-policy')
-  await expect(footer.getByRole('link', { name: 'Cookie preferences' })).toHaveAttribute('href', '/cookie-policy')
+  await expect(footer.getByRole('link', { name: 'Cookie preferences' })).toHaveCount(0)
   await expect(footer.getByRole('link', { name: 'My account' })).toHaveAttribute('href', '/account')
 
   await page.setViewportSize({ width: 390, height: 844 })
@@ -377,6 +377,6 @@ test('shared footer stays compact and keeps unpublished pages closed', async ({ 
 
   await page.setViewportSize({ width: 320, height: 700 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
-  await expect(footer.getByRole('link', { name: 'Cookie preferences' })).toHaveAttribute('href', '/cookie-policy')
+  await expect(footer.getByRole('link', { name: 'Cookie preferences' })).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 })

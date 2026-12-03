@@ -2,8 +2,6 @@ export const professionalsPage = {
   eyebrow: 'IKONA Professional',
   title: 'For professionals who expect more.',
   intro: 'Beautiful transformations begin with talented professionals. Discover IKONA Professional Access, created for hair extension specialists and salons who share our passion for beautiful hair.',
-  pricingLabel: 'Professional pricing',
-  pricingBody: 'Enjoy 10% off the collection as an approved professional.',
   advantageTitle: 'The professional advantage.',
   advantages: [
     {

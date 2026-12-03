@@ -18,23 +18,38 @@ Do not treat a row here as an approved claim. Product specifications, supplier c
 | Colour guide | `/colour-guide` | Shade frame | Genuine colour photography | The guide does not name a verified shade directory | The product page is the shade source | Verified shade names and any matching result |
 | Shade match | `/shade-match` | `public/images/shades/*.webp` | Genuine shade photography | The page states that it does not produce a match | Development shade names: Espresso, Dark Chocolate, Chestnut, Caramel, Honey Blonde, Champagne Blonde | A matching service, if one is offered |
 | Hair care guide | `/haircare-guide` | Care frame | Genuine care photograph | Subjects only. No routine | None stated | Washing, heat, colouring, and removal |
-| Journal | `/journal` | Methods, shade, and care frames on the three articles | Article photography for each story | Landing introduction is a draft | None beyond the articles | Whether further articles are commissioned |
-| Choosing a method | `/journal/choosing-a-method` | Methods frame | A photograph of the three methods | The title asks which method is right. The body does not decide | Pack weights and lengths | Application and suitability |
-| Finding your shade | `/journal/finding-your-shade` | Shade frame | Genuine shade lifestyle photograph | No matching promise | Development shade names only | A verified colour reference |
-| Caring for extensions | `/journal/caring-for-extensions` | Care frame | Genuine care photograph | The title says “routine”. The body does not give one | None | The verified care routine |
+| Journal | `/journal` | Methods and shade frames on the two articles, and the hair care guide | Article photography for each story | Landing introduction is a draft | None beyond the articles | Whether further articles are commissioned |
+| Choosing a method | `/journal/choosing-a-method` | Methods frame | A photograph of the three methods | The title asks which method is right. The body does not decide. No publication date is shown while the article is a draft | Pack weights and lengths | Application and suitability. Article publication approval |
+| Finding your shade | `/journal/finding-your-shade` | Shade frame | Genuine shade lifestyle photograph | No matching promise. The category label is Shade matching. No publication date is shown while the article is a draft | Development shade names only | A verified colour reference. Article publication approval |
 | Professional access | `/professionals` | Fitting photograph in the hero. Shade display beside “Your creativity. Your signature.” | The fitting photograph and the shade display are the supplied images | The page states the existing 10% after approval, the three methods, and six shades and three lengths. Shade names are not listed | Shopify calculates the price. The development catalogue has six shades and lengths of 20, 22 and 24 inch | Any benefit beyond that 10%. Who is accepted beyond the application fields and declaration. Review time. Whether applying has a fee |
 | Professional application | `/professionals/apply` | None. The form is the approved account flow | None required for the form | None | The form does not ask for an evidence file and does not take a payment | Review time, an application fee, and eligibility beyond the current form |
 | Frequently asked questions | `/faq` | None | None | Answers stay limited to verified facts | Catalogue facts and the 10% | Delivery, returns, care, and verified shades |
-| Delivery and returns | `/delivery-returns` | None | None | The page does not state a transit time or a charge | Delivery is calculated at checkout | Transit time, charge, returns window, who pays for a return |
-| Contact | `/contact` | None | None | No message form, because there is no destination | Company name and number | Customer-care email, telephone, registered office |
-| Privacy policy | `/privacy-policy` | Salon frame, not claimed as an office | A photograph only if the final notice needs one | Retention, lawful bases, and a privacy contact are absent | Basket and sign-in exist. Orders stay with Shopify | Retention periods and the privacy contact |
-| Terms and conditions | `/terms` | Salon frame, not claimed as an office | Same as privacy | No delivery promise and no returns window | Prices come from the product page and checkout | Registered office, VAT number, returns terms |
-| Cookie policy | `/cookie-policy` | Salon frame, not claimed as an office | Same as privacy | No optional-cookie list, because none are in use | Basket and sign-in cookies | A preference centre, if optional cookies are added later |
+| Delivery and returns | `/delivery-returns` | None. The salon hero is not used | None | The customer page separates delivery and returns and reserves accordions for options, charges, dispatch, tracking, cancellation, returns, refunds, and faulty or incorrect items. It does not state those facts | Delivery is calculated at checkout | Transit time, charge, returns window, who pays for a return. VAT stays on the terms draft |
+| Contact | `/contact` | Salon frame, as a supporting image, not a hero | A customer-care photograph only if one is commissioned | The page leads with a name, email, and message form. Send message does not deliver it. It links to delivery and returns, frequently asked questions, hair care, and the account. It has no shop action | None on this page | Customer-care destination, telephone, registered office |
+| Privacy policy | `/privacy-policy` | None | A photograph only if the final notice needs one | Retention, lawful bases, and a privacy contact are absent | Basket and sign-in exist. Orders stay with Shopify | Retention periods and the privacy contact |
+| Terms and conditions | `/terms` | None | Same as privacy | No delivery promise and no returns window | Prices come from the product page and checkout | Registered office, VAT number, returns terms |
+| Cookie policy | `/cookie-policy` | None | Same as privacy | No optional-cookie list, because none are in use | Basket and sign-in cookies | A preference centre, if optional cookies are added later |
 | Account | `/account`, `/account/orders`, `/account/addresses` | None. Phase 4B baseline | None | Contact us now opens `/contact` in development | Account data is the Shopify customer | Production customer accounts |
 | Basket | `/basket` | Shade photographs on lines | Product photography on lines | Delivery stays “calculated at checkout” | The basket total is the Shopify amount | A delivery charge is not invented |
 | Checkout | Shopify hosted | Development-store branding | Production branding is a separate approval | Not a local page | Development-store payments are not live payments | Production Grow, and payment enforcement |
 
 The Phase 5F image register in `docs/content/phase-5f.md` remains the file-by-file list for Hair Quality, the Length Guide, Extension Methods, Our Story, and the private Professional Access draft. Those screenshots in `docs/design/review/phase-5f/` stay the visual baseline for those pages. The public `/professionals` page was refined after that baseline. Its review screenshots are in `docs/design/review/professionals-engagement/`.
+
+A finished layout is not an approval. Unpublished drafts stay out of production routes, the public content collection, search results, the sitemap, and indexing. Internal notes stay in the draft `note` blocks and in this register. They are not rendered on the customer pages.
+
+The outstanding register for launch is:
+
+| Subject | Where it is withheld |
+| --- | --- |
+| Verified hair quality and product specifications | Hair quality, product accordions |
+| Extension method guidance | Methods guide, choosing-a-method article |
+| Shade matching guidance | Colour guide, shade match, finding-your-shade article |
+| Approved aftercare instructions | Hair care guide |
+| Genuine product and lifestyle photography | Homepage, shop, journal, our story, contact |
+| Customer service contact details | Contact |
+| Delivery and returns policies | Delivery and returns, terms, frequently asked questions |
+| VAT and business disclosures | Terms draft and the footer. The delivery page does not carry them |
+| Article publication approval | Journal landing and the two articles. Drafts have no publication date |
 
 ## Decisions still open
 

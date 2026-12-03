@@ -32,7 +32,6 @@ const CUSTOMER_EDITORIAL_PATHS = [
   ['/journal', 'The IKONA Journal'],
   ['/journal/choosing-a-method', 'Wefts, nanos or tapes: which extensions are right for you?'],
   ['/journal/finding-your-shade', 'Finding your perfect hair extension shade'],
-  ['/journal/caring-for-extensions', 'Your essential hair extension care routine'],
   ['/shade-match', 'Shade match'],
   ['/privacy-policy', 'Privacy policy'],
   ['/terms', 'Terms and conditions'],
@@ -61,6 +60,10 @@ test('unpublished editorial routes stay out of public pages and search', async (
     expect(body, path).not.toContain('Grid fixture')
     expect(body, path).not.toContain('Not published commercial copy')
   }
+
+  const moved = await request.get('/journal/caring-for-extensions', { maxRedirects: 0 })
+  expect(moved.status()).toBe(301)
+  expect(moved.headers().location).toContain('/haircare-guide')
 
   const home = await request.get('/')
   expect(home.ok()).toBeTruthy()
@@ -96,6 +99,14 @@ test('unpublished editorial routes stay out of public pages and search', async (
       expect(crumbs, path).toContain('Home')
       expect(crumbs, path).toContain('The IKONA Journal')
       expect(crumbs, path).not.toMatch(/>Journal</)
+    }
+    if (path === '/privacy-policy' || path === '/terms' || path === '/cookie-policy') {
+      expect(body, path).toContain('editorial-aligned')
+      expect(body, path).not.toContain('editorial-hero')
+    }
+    if (path === '/faq') {
+      expect(body, path).not.toContain('Shop the collection')
+      expect(body, path).not.toContain('editorial-cta')
     }
     if (path === '/delivery-returns' || path === '/stories/delivery-returns' || path === '/contact' || path === '/stories/contact' || path === '/faq') {
       const crumbs = body.match(/aria-label="Breadcrumb"[\s\S]*?<\/nav>/)?.[0] ?? ''
@@ -205,9 +216,11 @@ test('guide pages keep a readable comparison, contents, and collection cards', a
   await expect(page.getByText('Approximately 51 cm.')).toBeVisible()
   await expect(page.getByText('Approximately 56 cm.')).toBeVisible()
   await expect(page.getByText('Approximately 61 cm.')).toBeVisible()
-  await expect(page.getByText('85 g per pack')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Shop hair extensions' })).toHaveAttribute('href', '/collections/hair-extensions')
-  await expect(page.getByText('Explore the collection and choose the length that feels like you.')).toBeVisible()
+  await expect(page.getByText('85 g per pack')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Understanding pack weights' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Shop hair extensions' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Find your perfect length', exact: true })).toHaveCount(0)
+  await expect(page.getByText('Explore the collection and choose the length that feels like you.')).toHaveCount(0)
   await expect(page.getByText('The price there is the price charged.')).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Length guide')
 
@@ -234,4 +247,87 @@ test('guide pages keep a readable comparison, contents, and collection cards', a
   await expect(page.locator('.editorial-header-actions').getByRole('link', { name: 'Already registered? Sign in' })).toHaveAttribute('href', '/account/login')
   await expect(page.locator('#main img[alt*="salon"]')).toHaveCount(1)
   await expect(page.getByText(/Updated/)).toHaveCount(0)
+})
+
+test('journal categories, article metadata, and customer care stay within the approved facts', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/journal')
+  const articles = page.getByRole('navigation', { name: 'Articles' })
+  await expect(articles.getByRole('link', { name: 'Inspiration' })).toHaveCount(0)
+  await expect(articles.getByRole('link', { name: 'Colour', exact: true })).toHaveCount(0)
+  const shade = articles.getByRole('link', { name: 'Shade matching' })
+  await shade.focus()
+  await expect(shade).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/journal\?topic=colour$/)
+  await expect(page.getByRole('heading', { name: 'Finding your perfect hair extension shade' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Wefts, nanos or tapes: which extensions are right for you?' })).toHaveCount(0)
+
+  await page.goto('/journal?topic=inspiration')
+  await expect(articles.getByRole('link', { name: 'All articles' })).toHaveAttribute('aria-current', 'page')
+  const grid = page.locator('.editorial-card-grid')
+  await expect(grid).toHaveAttribute('data-columns', 'pair')
+  expect(await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2)
+
+  await page.goto('/journal/choosing-a-method')
+  await expect(page.getByText(/^Published /)).toHaveCount(0)
+  await expect(page.getByText(/Updated /)).toHaveCount(1)
+  await expect(page.locator('.editorial-header .ikona-reading')).toHaveCount(0)
+  await expect(page.locator('.editorial-hero-landscape')).toHaveCSS('max-width', 'none')
+  const related = page.locator('section[aria-labelledby="related-articles"] .editorial-card-grid')
+  await expect(related).toHaveAttribute('data-columns', 'pair')
+  expect(await related.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2)
+
+  await page.goto('/journal/finding-your-shade')
+  const close = page.locator('.article-close')
+  await expect(close.getByRole('heading', { name: 'Become iconic with IKONA' })).toBeVisible()
+  await expect(close.getByRole('link', { name: 'Shop the collection' })).toHaveAttribute('href', '/shop')
+  await expect(page.locator('.editorial-cta')).toHaveCount(0)
+
+  await page.goto('/contact')
+  await expect(page.locator('#care-customer')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Order enquiries' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Professional enquiries' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Shop the collection' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'The company' })).toHaveCount(0)
+  await expect(page.getByText('Development photograph. Not the registered office.')).toHaveCount(0)
+  await expect(page.getByLabel('Name')).toBeVisible()
+  await expect(page.getByLabel('Email address')).toBeVisible()
+  await expect(page.getByLabel('Order reference')).toBeVisible()
+  await expect(page.getByLabel('Message')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible()
+  const care = page.locator('.care-copy')
+  const deliveryLink = care.getByRole('link', { name: 'Delivery and returns' })
+  await deliveryLink.focus()
+  await expect(deliveryLink).toBeFocused()
+  await expect(deliveryLink).toHaveAttribute('href', '/delivery-returns')
+  await expect(care.getByRole('link', { name: 'Frequently asked questions' })).toHaveAttribute('href', '/faq')
+  await expect(care.getByRole('link', { name: 'Hair care guide' })).toHaveAttribute('href', '/haircare-guide')
+  await expect(care.getByRole('link', { name: 'My account' })).toHaveAttribute('href', '/account')
+  await expect(care.getByRole('link', { name: 'Professional access' })).toHaveAttribute('href', '/professionals')
+  const figure = await page.locator('.care-figure').boundingBox()
+  const copy = await page.locator('.care-copy').boundingBox()
+  expect(figure!.x).toBeGreaterThan(copy!.x)
+  expect(figure!.width).toBeLessThanOrEqual(352)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/contact')
+  const narrowFigure = await page.locator('.care-figure').boundingBox()
+  const narrowCopy = await page.locator('.care-copy').boundingBox()
+  expect(narrowFigure!.y).toBeGreaterThan(narrowCopy!.y)
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/delivery-returns')
+  await expect(page.locator('.editorial-hero-landscape')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Delivery', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Returns', exact: true })).toBeVisible()
+  await expect(page.getByText('VAT')).toHaveCount(0)
+  await expect(page.locator('#main').getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact')
+  const dispatch = page.locator('summary', { hasText: 'Dispatch times' })
+  await dispatch.focus()
+  await expect(dispatch).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('A dispatch time has not been published.')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 })

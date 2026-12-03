@@ -35,7 +35,7 @@ useHead({
           <IkonaButton class="max-md:w-full" variant="champagne" href="/#collections">
             {{ homepage.shopAction }}
           </IkonaButton>
-          <IkonaButton class="max-md:w-full" variant="inverse" href="/#professional">
+          <IkonaButton class="max-md:w-full" variant="inverse" href="/professionals">
             {{ homepage.professionalAction }}
           </IkonaButton>
         </div>

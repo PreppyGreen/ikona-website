@@ -8,9 +8,6 @@ status: draft
 draft: true
 seoTitle: Privacy policy | IKONA Hair
 seoDescription: Draft privacy notice for IKONA Hair Limited. Account and order records stay with the shop. A final notice is not yet approved.
-hero: salon
-heroAlt: A salon interior used as a development photograph. It is not the registered office.
-ogFrame: salon
 category: Customer care
 crumb: Privacy policy
 updatedAt: 2026-12-03

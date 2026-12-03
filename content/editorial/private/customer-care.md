@@ -26,6 +26,4 @@ question5: How does professional pricing work?
 answer5: After approval, a verified professional receives 10% off the collection. The price is the amount shown for that account. Retail shopping stays available while an application is reviewed.
 question6: What is the returns policy?
 answer6: The returns window has not been approved, so it is not stated here.
-actionLabel: Shop the collection
-actionHref: /shop
 ---

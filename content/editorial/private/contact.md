@@ -1,26 +1,24 @@
 ---
 title: Contact us
 slug: contact
-description: Draft contact page. The customer-care route is not approved.
-introduction: IKONA Hair Limited can be identified from the public register. A customer-care email, telephone number and registered office are not approved.
+description: Customer care for orders, hair, and professional access. Unpublished contact channels stay unpublished.
+introduction: From finding your perfect shade to questions about your order or professional access, we’re here to help. Whatever stage of your IKONA journey, we’d love to hear from you.
 kind: page
 status: draft
 draft: true
 seoTitle: Contact us | IKONA Hair
-seoDescription: Contact details for IKONA Hair Limited. The customer-care email, telephone and registered office are awaiting approval.
+seoDescription: Contact IKONA Hair Limited. A customer-care email, telephone number, and registered office are not published on this page.
 hero: salon
-heroAlt: Development photograph of a salon interior. Not approved commercial photography.
+heroAlt: Development photograph of a salon interior. Not the registered office.
 ogFrame: salon
 category: Customer care
 updatedAt: 2026-12-03
-actionLabel: Shop the collection
-actionHref: /shop
 ---
 
-## The company
+:::note
 
-IKONA Hair Limited is registered in England and Wales, company number 17571770. The register entry is on [Companies House](https://find-and-update.company-information.service.gov.uk/company/17571770).
+## Still to confirm
 
-## Still to be confirmed
+A customer-care email, a telephone number, a registered office, and a destination for messages. These are internal approval items, not customer-facing copy.
 
-The address for customer correspondence, a telephone number, and the email address for customer care need approval. None is published here. Messages are not collected on this page.
+:::

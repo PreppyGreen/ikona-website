@@ -12,16 +12,11 @@ function hrefFor(link: FooterDestination) {
   return footerHref(link, openPaths)
 }
 const unpublished = ref<string | null>(null)
-const consent = ref(false)
 const openGroups = ref<string[]>([])
 const companyIdentity = computed(() => {
   const jurisdiction = company.jurisdiction.replace(/\.$/, '')
   return `${company.legalName} · ${jurisdiction} · Company No. ${company.companyNumber}`
 })
-
-function openCookiePreferences() {
-  consent.value = true
-}
 
 function isOpen(id: string) {
   return openGroups.value.includes(id)
@@ -110,14 +105,6 @@ function toggleGroup(id: string) {
               {{ link.label }}
             </a>
             <button
-              v-else-if="link.id === 'consent'"
-              type="button"
-              class="ikona-footer-link ikona-footer-legal-link"
-              @click="openCookiePreferences"
-            >
-              {{ link.label }}
-            </button>
-            <button
               v-else
               type="button"
               class="ikona-footer-link ikona-footer-legal-link"
@@ -141,9 +128,6 @@ function toggleGroup(id: string) {
       @close="unpublished = null"
     >
       <p>{{ unpublished ? `${unpublished} does not open a further page.` : '' }}</p>
-    </IkonaDialog>
-    <IkonaDialog :open="consent" title="Cookie preferences" @close="consent = false">
-      <p>Consent settings are not available yet.</p>
     </IkonaDialog>
   </footer>
 </template>

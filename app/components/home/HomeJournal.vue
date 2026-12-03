@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { homepage, homepageJournal } from '#shared/content/homepage'
-import { homePhotographs } from './photography'
+import { editorialFrame, imageWebp } from '../editorial/frames'
 
 const developmentOpen = useDevelopmentEditorial()
+const journalPhotographs = {
+  methods: editorialFrame('choosing-hero'),
+  shade: editorialFrame('shade-hero'),
+  care: editorialFrame('care'),
+}
 const journalDestinations: Record<string, string> = {
   methods: '/journal/choosing-a-method',
   shade: '/journal/finding-your-shade',
-  care: '/journal/caring-for-extensions',
+  care: '/haircare-guide',
 }
 const exploreHref = developmentOpen ? '/journal' : ''
 
@@ -38,11 +43,11 @@ function journalHref(id: string) {
             :category="article.category"
             :title="article.title"
             :description="article.description"
-            :src="homePhotographs.journal[article.id].src"
-            :webp="homePhotographs.journal[article.id].webp"
-            :alt="homePhotographs.journal[article.id].alt"
-            :width="homePhotographs.journal[article.id].width"
-            :height="homePhotographs.journal[article.id].height"
+            :src="journalPhotographs[article.id].src"
+            :webp="imageWebp(journalPhotographs[article.id])"
+            :alt="journalPhotographs[article.id].alt"
+            :width="journalPhotographs[article.id].width"
+            :height="journalPhotographs[article.id].height"
             :href="journalHref(article.id)"
           />
         </li>

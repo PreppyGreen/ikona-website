@@ -42,12 +42,11 @@ useHead(() => ({
           :title="professionalsPage.title"
           :intro="professionalsPage.intro"
         />
-        <div class="professionals-hero-benefit">
-          <p class="ikona-eyebrow text-espresso">{{ professionalsPage.pricingLabel }}</p>
-          <p class="ikona-body mt-2 text-espresso">{{ professionalsPage.pricingBody }}</p>
-        </div>
         <div class="professionals-actions">
           <IkonaButton class="max-md:w-full" href="/professionals/apply">{{ professionalsPage.applyAction }}</IkonaButton>
+          <p class="professionals-signin">
+            <IkonaTextLink href="/account/login">{{ professionalsPage.signInAction }}</IkonaTextLink>
+          </p>
         </div>
       </div>
       <div class="professionals-hero-media">

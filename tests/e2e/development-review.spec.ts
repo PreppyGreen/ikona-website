@@ -5,7 +5,6 @@ const reviewPages = [
   ['/journal', 'journal', 'The IKONA Journal'],
   ['/journal/choosing-a-method', 'choosing-a-method', 'which extensions are right for you?'],
   ['/journal/finding-your-shade', 'finding-your-shade', 'Finding your perfect hair extension shade'],
-  ['/journal/caring-for-extensions', 'caring-for-extensions', 'Your essential hair extension care routine'],
   ['/shade-match', 'shade-match', 'Shade match'],
   ['/privacy-policy', 'privacy-policy', 'Privacy policy'],
   ['/terms', 'terms', 'Terms and conditions'],

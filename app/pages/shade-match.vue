@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { shadePhotographs } from '#shared/content/shade-photography'
-import { homePhotographs } from '../components/home/photography'
 
 const guidance = [
   {
     href: '/colour-guide',
     label: 'Read the colour guide',
-    image: homePhotographs.journal.shade,
+    icon: 'wheel',
   },
   {
     href: '/journal/finding-your-shade',
     label: 'Read about finding a shade',
-    image: homePhotographs.journal.methods,
+    icon: 'shade',
   },
 ] as const
 
@@ -59,19 +58,13 @@ useSeoMeta({
       </ul>
     </div>
     <section class="bg-stone text-espresso" aria-labelledby="shade-guidance-heading">
-      <div class="ikona-container py-16 lg:py-24">
+      <div class="ikona-container py-14 lg:py-20">
         <h2 id="shade-guidance-heading" class="ikona-h2 text-center text-espresso">A little guidance goes a long way.</h2>
         <ul class="mt-10 grid grid-cols-2 gap-4 md:gap-10">
-          <li v-for="item in guidance" :key="item.href" class="flex flex-col items-center gap-4 text-center">
-            <IkonaPhotograph
-              class="aspect-[4/3] w-1/2 object-cover"
-              :src="item.image.src"
-              :webp="item.image.webp"
-              :alt="item.image.alt"
-              :width="item.image.width"
-              :height="item.image.height"
-              loading="lazy"
-            />
+          <li v-for="item in guidance" :key="item.href" class="shade-guidance-card">
+            <a class="shade-guidance-media" :href="item.href" :aria-label="item.label">
+              <IkonaIcon :name="item.icon" />
+            </a>
             <IkonaTextLink class="max-w-full flex-wrap justify-center whitespace-normal text-center" :href="item.href">{{ item.label }}</IkonaTextLink>
           </li>
         </ul>
