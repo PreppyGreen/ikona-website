@@ -19,7 +19,7 @@ actionHref: /shop
 
 ## Delivery
 
-The basket states that delivery is calculated at checkout. Shopify presents the delivery amount there. This page does not state a transit time or a charge.
+The basket states that delivery is calculated at checkout. Checkout presents the delivery amount there. This page does not state a transit time or a charge.
 
 ## Returns
 

@@ -55,14 +55,8 @@ test('product page keeps the lifestyle photograph until the shade frame is chose
   await expect(page.locator('.ikona-product-price').first()).toHaveText('£1,125.00')
   await expect(page.getByText('3 packs · 255 g')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Shade matching' }).click()
-  const shadeGuide = page.getByRole('dialog', { name: 'Shade matching is not published yet' })
-  await expect(shadeGuide).toBeVisible()
-  await shadeGuide.getByRole('button', { name: 'Close' }).click()
-  await page.locator('#main').getByRole('button', { name: 'Length guide' }).click()
-  const lengthGuide = page.getByRole('dialog', { name: 'Length guide is not published yet' })
-  await expect(lengthGuide).toBeVisible()
-  await lengthGuide.getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('#main').getByRole('link', { name: 'Shade matching' })).toHaveAttribute('href', '/shade-match')
+  await expect(page.locator('#main').getByRole('link', { name: 'Length guide' })).toHaveAttribute('href', '/length-guide')
 
   await page.goto('/products/genius-weft?shade=shade-002&length=20')
   await expect(page.locator('[data-product-ready="true"]')).toBeVisible()

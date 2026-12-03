@@ -5,6 +5,32 @@ export const shopPage = {
   allAction: 'Shop all extensions',
 } as const
 
+export const shopGuides = [
+  {
+    id: 'shade',
+    title: 'Find your shade',
+    description: 'Discover your perfect colour.',
+    action: 'Explore the shade guide',
+    href: '/colour-guide',
+  },
+  {
+    id: 'length',
+    title: 'Find your length',
+    description: '20″, 22″ or 24″. Make it yours.',
+    action: 'Explore the length guide',
+    href: '/length-guide',
+  },
+] as const
+
+export const shopClosing = {
+  heading: 'Beautiful hair begins with the right choice.',
+  body: 'Not sure which extensions are right for you? We\'re here to help.',
+  methodsLabel: 'Compare extension methods',
+  methodsHref: '/guides/methods',
+  shadeLabel: 'Find your shade',
+  shadeHref: '/shade-match',
+} as const
+
 export const shopMethods = [
   {
     handle: 'genius-wefts',

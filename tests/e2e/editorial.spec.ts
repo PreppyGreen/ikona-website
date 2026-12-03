@@ -2,15 +2,42 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
 const CLOSED_PATHS = [
-  '/journal',
   '/journal/article-technical',
   '/journal/category/category-technical',
   '/guides/guide-methods',
   '/stories/page-brand',
-  '/faq',
+  '/stories/professional-access',
   '/sitemap.xml',
   '/preview/editorial/journal-landing',
+  '/preview/editorial/our-story',
 ]
+
+const CUSTOMER_EDITORIAL_PATHS = [
+  ['/about', 'Where hair becomes iconic.'],
+  ['/stories/our-story', 'Where hair becomes iconic.'],
+  ['/hair-quality', 'Beautiful hair begins with quality.'],
+  ['/stories/hair-quality', 'Beautiful hair begins with quality.'],
+  ['/guides/methods', 'Three methods. Endless possibilities.'],
+  ['/length-guide', 'Find your perfect length.'],
+  ['/guides/length', 'Find your perfect length.'],
+  ['/colour-guide', 'Colour guide'],
+  ['/guides/colour', 'Colour guide'],
+  ['/haircare-guide', 'Hair care guide'],
+  ['/guides/hair-care', 'Hair care guide'],
+  ['/faq', 'Frequently asked questions'],
+  ['/delivery-returns', 'Delivery and returns'],
+  ['/stories/delivery-returns', 'Delivery and returns'],
+  ['/contact', 'Contact us'],
+  ['/stories/contact', 'Contact us'],
+  ['/journal', 'The IKONA Journal'],
+  ['/journal/choosing-a-method', 'Wefts, nanos or tapes: which extensions are right for you?'],
+  ['/journal/finding-your-shade', 'Finding your perfect hair extension shade'],
+  ['/journal/caring-for-extensions', 'Your essential hair extension care routine'],
+  ['/shade-match', 'Shade match'],
+  ['/privacy-policy', 'Privacy policy'],
+  ['/terms', 'Terms and conditions'],
+  ['/cookie-policy', 'Cookie policy'],
+] as const
 
 function editorEmail() {
   const source = readFileSync('.env', 'utf8')
@@ -39,8 +66,30 @@ test('unpublished editorial routes stay out of public pages and search', async (
   expect(home.ok()).toBeTruthy()
   const html = await home.text()
   expect(html).toContain('noindex, nofollow')
-  expect(html).not.toContain('href="/journal"')
+  expect(html).toContain('href="/journal"')
+  expect(html).toContain('href="/journal/choosing-a-method"')
+  expect(html).toContain('href="/about"')
+  expect(html).toContain('href="/hair-quality"')
+  expect(html).toContain('href="/shade-match"')
   expect(html).not.toContain('Grid fixture')
+  expect(html).not.toContain('Approval notes')
+
+  for (const [path, title] of CUSTOMER_EDITORIAL_PATHS) {
+    const response = await request.get(path)
+    expect(response.status(), path).toBe(200)
+    expect(response.headers()['x-robots-tag'] ?? '', path).toContain('noindex')
+    expect(response.headers()['cache-control'] ?? '', path).toContain('private')
+    const body = await response.text()
+    expect(body, path).toContain(title)
+    if (path === '/journal/choosing-a-method' || path === '/hair-quality') {
+      expect(body, path).toContain('href="/guides/methods"')
+    }
+    expect(body, path).toContain('noindex, nofollow')
+    expect(body, path).not.toContain('Approval notes')
+    expect(body, path).not.toContain('Approval record')
+    expect(body, path).not.toContain('These notes are for review')
+    expect(body, path).not.toContain('Technical fixture. Not published commercial copy.')
+  }
 })
 
 test('category navigation and article links stay on the private preview', async ({ page }) => {
@@ -119,9 +168,7 @@ test('guide pages keep a readable comparison, contents, and collection cards', a
   expect(box?.width ?? 0).toBeLessThanOrEqual(320)
   await expect(page.getByRole('link', { name: 'Explore the collection' })).toHaveAttribute('href', '/collections/hair-extensions')
   await expect(page.getByRole('link', { name: 'Explore Genius Wefts' })).toHaveAttribute('href', '/collections/genius-wefts')
-  const closed = await request.get('/api/editorial/media/genius-weft-primary')
-  expect(closed.status()).toBe(404)
-  const opened = await page.request.get('/api/editorial/media/genius-weft-primary')
+  const opened = await request.get('/api/editorial/media/genius-weft-primary')
   expect(opened.status()).toBe(200)
   expect(opened.headers()['content-type']).toContain('image/jpeg')
   expect(opened.headers()['cache-control']).toMatch(/no-store/)
@@ -158,7 +205,7 @@ test('guide pages keep a readable comparison, contents, and collection cards', a
 
   await page.goto('/preview/editorial/hair-quality')
   await expect(page.getByText(/Updated/)).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Discover your shade' })).toHaveAttribute('href', '/#shade-match')
+  await expect(page.getByRole('link', { name: 'Discover your shade' })).toHaveAttribute('href', '/shade-match')
 
   await page.goto('/preview/editorial/professional-access')
   const apply = page.locator('#main').getByRole('link', { name: 'Apply for professional access' })

@@ -3,6 +3,7 @@ import { homepage } from '#shared/content/homepage'
 import { shadePhotographs } from '#shared/content/shade-photography'
 
 const guide = ref(false)
+const colourHref = useDevelopmentEditorial() ? '/shade-match' : ''
 </script>
 
 <template>
@@ -22,7 +23,11 @@ const guide = ref(false)
         </li>
       </ul>
       <div class="mt-8 text-center">
-        <IkonaButton @click="guide = true">
+        <IkonaButton v-if="colourHref" :href="colourHref">
+          {{ homepage.shadeGuideAction }}
+          <span aria-hidden="true">→</span>
+        </IkonaButton>
+        <IkonaButton v-else @click="guide = true">
           {{ homepage.shadeGuideAction }}
           <span aria-hidden="true">→</span>
         </IkonaButton>

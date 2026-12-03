@@ -29,7 +29,7 @@ body: From soft, understated tones to richer, more dramatic shades, the IKONA co
 heading: Colour, movement and dimension
 body: Hair is never simply one colour. Light, texture and movement all contribute to the way a shade appears. Explore six shades, from deep Espresso to luminous Champagne Blonde, and discover the possibilities for your next transformation.
 action: Discover your shade
-href: /#shade-match
+href: /shade-match
 :::
 
 :::bleed brunette

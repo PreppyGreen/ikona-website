@@ -25,6 +25,7 @@ const emit = defineEmits<{
   }]
 }>()
 
+const developmentOpen = useDevelopmentEditorial()
 const firstName = ref(props.firstName)
 const lastName = ref(props.lastName)
 const businessName = ref('')
@@ -121,7 +122,8 @@ function onSubmit(event: Event) {
       <p v-if="errors.declaration" class="ikona-caption -mt-4 text-error" role="alert">{{ errors.declaration }}</p>
       <p class="ikona-caption text-ink-soft">
         We use these details to review your application.
-        <button type="button" class="ikona-text-link" @click="privacy = true">Privacy policy</button>
+        <a v-if="developmentOpen" class="ikona-text-link" href="/privacy-policy">Privacy policy</a>
+        <button v-else type="button" class="ikona-text-link" @click="privacy = true">Privacy policy</button>
       </p>
       <IkonaButton type="submit" :loading="submitting" :disabled="submitting">Submit application</IkonaButton>
     </div>

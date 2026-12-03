@@ -15,7 +15,8 @@ const FILES = new Set([
 ])
 
 export default defineEventHandler(async (event) => {
-  if (!editorialSessionEmail(event)) {
+  const developmentMedia = import.meta.dev && String(useRuntimeConfig().public.environment) === 'local'
+  if (!developmentMedia && !editorialSessionEmail(event)) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
   const name = getRouterParam(event, 'name')?.replace(/\.jpg$/, '')

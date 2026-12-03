@@ -1,3 +1,4 @@
+import { mkdirSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
 test('shop entrance and collections use retail catalogue data', async ({ page }) => {
@@ -35,4 +36,83 @@ test('shop entrance and collections use retail catalogue data', async ({ page })
 
   await page.goto('/collections/not-a-collection')
   await expect(page.getByRole('heading', { name: 'This page is not available.' })).toBeVisible()
+})
+
+test('shop guide cards open the shade and length guides', async ({ page }) => {
+  mkdirSync('docs/design/review/development-website', { recursive: true })
+  const shade = () => page.getByRole('link', { name: /Explore the shade guide/ })
+  const length = () => page.getByRole('link', { name: /Explore the length guide/ })
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/shop')
+    await expect(page.getByRole('heading', { level: 1, name: 'Discover your perfect extensions' })).toBeVisible()
+    await expect(shade()).toHaveAttribute('href', '/colour-guide')
+    await expect(length()).toHaveAttribute('href', '/length-guide')
+    await expect(shade().locator('a, button')).toHaveCount(0)
+    await expect(length().locator('a, button')).toHaveCount(0)
+    const shadeBox = await shade().boundingBox()
+    const lengthBox = await length().boundingBox()
+    const wefts = await page.getByRole('heading', { name: 'Genius Wefts' }).boundingBox()
+    expect(shadeBox!.y).toBeGreaterThan(0)
+    expect(wefts!.y).toBeGreaterThan(lengthBox!.y)
+    if (width >= 768) {
+      expect(Math.abs(shadeBox!.width - lengthBox!.width)).toBeLessThan(2)
+      expect(Math.abs(shadeBox!.y - lengthBox!.y)).toBeLessThan(2)
+    }
+    else {
+      expect(lengthBox!.y).toBeGreaterThan(shadeBox!.y + shadeBox!.height - 1)
+    }
+    const photos = await page.locator('.ikona-shop-guide-photo').evaluateAll(elements => elements.map(element => {
+      const box = element.getBoundingClientRect()
+      const images = [...element.querySelectorAll('img')] as HTMLImageElement[]
+      return {
+        width: Math.round(box.width),
+        height: Math.round(box.height),
+        complete: images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0),
+      }
+    }))
+    expect(photos).toHaveLength(2)
+    expect(photos.every(photo => photo.complete)).toBe(true)
+    expect(photos[0]?.width).toBe(photos[1]?.width)
+    expect(photos[0]?.height).toBe(photos[1]?.height)
+    const lengthSrc = await length().locator('img').getAttribute('src')
+    const weftsSrc = await page.locator('.ikona-shop-method-photo').first().locator('img').getAttribute('src')
+    expect(lengthSrc).not.toBe(weftsSrc)
+    const choice = page.locator('.editorial-benefit')
+    await expect(choice.getByRole('heading', { name: 'Beautiful hair begins with the right choice.' })).toBeVisible()
+    await expect(choice.getByRole('link', { name: 'Compare extension methods' })).toHaveAttribute('href', '/guides/methods')
+    await expect(choice.getByRole('link', { name: 'Find your shade' })).toHaveAttribute('href', '/shade-match')
+    const tapes = await page.getByRole('heading', { name: 'Invisi Tapes' }).boundingBox()
+    const choiceBox = await choice.boundingBox()
+    expect(choiceBox!.y).toBeGreaterThan(tapes!.y)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+    await page.screenshot({
+      path: `docs/design/review/development-website/shop-${width}.png`,
+      fullPage: true,
+    })
+  }
+
+  await shade().focus()
+  await expect(shade()).toBeFocused()
+  await shade().click()
+  await expect(page).toHaveURL(/\/colour-guide$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Colour guide' })).toBeVisible()
+  const colourCrumbs = page.getByRole('navigation', { name: 'Breadcrumb' })
+  await expect(colourCrumbs).toContainText('Home / Shop / Colour guide')
+  await expect(colourCrumbs.getByRole('link', { name: 'Shop' })).toHaveAttribute('href', '/shop')
+  await page.goto('/shop')
+  await length().click()
+  await expect(page).toHaveURL(/\/length-guide$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Find your perfect length.' })).toBeVisible()
+  const lengthCrumbs = page.getByRole('navigation', { name: 'Breadcrumb' })
+  await expect(lengthCrumbs).toContainText('Home / Shop / Length guide')
+  await lengthCrumbs.getByRole('link', { name: 'Shop' }).click()
+  await expect(page).toHaveURL(/\/shop$/)
+  await page.goto('/shop')
+  await page.locator('.editorial-benefit').getByRole('link', { name: 'Compare extension methods' }).click()
+  await expect(page).toHaveURL(/\/guides\/methods$/)
+  await page.goto('/shop')
+  await page.locator('.editorial-benefit').getByRole('link', { name: 'Find your shade' }).click()
+  await expect(page).toHaveURL(/\/shade-match$/)
 })

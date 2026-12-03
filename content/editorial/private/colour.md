@@ -21,10 +21,10 @@ actionHref: /shop
 
 ## Where a shade is shown
 
-Each product page shows the shades Shopify returns for that product. Those names are the ones available to buy. Development shade names used in earlier reviews stay provisional and are not repeated here as a verified guide.
+Each product page shows the shades available for that product. Those names are the ones available to buy. Development shade names used in earlier reviews stay provisional and are not repeated here as a verified guide.
 
 ## What is withheld
 
-A named shade directory, a description of how to judge a match, and any result from matching are not approved. The shade match on the homepage remains the current on-site tool. This draft does not replace it.
+A named shade directory, a description of how to judge a match, and any result from matching are not approved. The [shade match](/shade-match) page shows the development photographs. This guide does not replace the product page, and it does not promise a match.
 
 ![Development photograph. Not approved commercial photography.](shade)

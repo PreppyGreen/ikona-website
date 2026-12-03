@@ -25,6 +25,13 @@ export default defineEventHandler((event) => {
   }
   setResponseHeader(event, 'cache-control', 'private, no-store')
   setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  const developmentMedia = import.meta.dev
+    && String(config.public.environment) === 'local'
+    && (event.method === 'GET' || event.method === 'HEAD')
+    && /^\/api\/editorial\/media\/[a-z0-9-]+$/.test(path)
+  if (developmentMedia) {
+    return
+  }
   const editors = editorialEditors(String(config.editorialEditors ?? ''))
   if (!editorialAccessOpen(String(config.public.environment), editors)) {
     closed(event)

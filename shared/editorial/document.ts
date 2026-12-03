@@ -8,7 +8,39 @@ export type EditorialFrame = typeof EDITORIAL_FRAMES[number]
 
 const SAFE_PATH = /^\/(?!\/)[a-z0-9/_-]*$/
 const SAFE_DATE = /^\d{4}-\d{2}-\d{2}$/
-const PUBLISHED_LINKS = new Set(['/', '/shop', '/collections/hair-extensions', '/collections/genius-wefts', '/collections/nano-extensions', '/collections/invisi-tapes', '/products/genius-weft', '/products/nano-extensions', '/products/invisi-tapes', '/professionals', '/professionals/apply', '/account/login'])
+const PUBLISHED_LINKS = new Set([
+  '/',
+  '/shop',
+  '/basket',
+  '/collections/hair-extensions',
+  '/collections/genius-wefts',
+  '/collections/nano-extensions',
+  '/collections/invisi-tapes',
+  '/products/genius-weft',
+  '/products/nano-extensions',
+  '/products/invisi-tapes',
+  '/professionals',
+  '/professionals/apply',
+  '/account/login',
+  '/account',
+  '/about',
+  '/hair-quality',
+  '/guides/methods',
+  '/length-guide',
+  '/colour-guide',
+  '/haircare-guide',
+  '/shade-match',
+  '/faq',
+  '/delivery-returns',
+  '/contact',
+  '/privacy-policy',
+  '/terms',
+  '/cookie-policy',
+  '/journal',
+  '/journal/choosing-a-method',
+  '/journal/finding-your-shade',
+  '/journal/caring-for-extensions',
+])
 
 export interface EditorialPart {
   type: 'text' | 'link'

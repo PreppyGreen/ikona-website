@@ -20,10 +20,10 @@ group3: The collection
 question3: Which methods are available?
 answer3: Genius Wefts, Nanos and Invisi Tapes. Lengths are 20, 22 and 24 inch. A Genius Weft pack is 85 g. A Nanos pack and an Invisi Tapes pack are 50 g.
 question4: How do I choose a shade or a care routine?
-answer4: Use the shade on the product page. A verified colour guide and the care instructions have not been approved.
+answer4: Use the shade on the product page. The shade match page and the colour guide show the development photographs. They do not promise a match. The hair care guide names the subjects still to be written and does not give a washing, heat or removal routine.
 group5: Professional access
 question5: How does professional pricing work?
-answer5: After approval, a verified professional receives 10% off the collection. The price is returned by Shopify. Retail shopping stays available while an application is reviewed.
+answer5: After approval, a verified professional receives 10% off the collection. The price is the amount shown for that account. Retail shopping stays available while an application is reviewed.
 question6: What is the returns policy?
 answer6: The returns window has not been approved, so it is not stated here.
 actionLabel: Shop the collection

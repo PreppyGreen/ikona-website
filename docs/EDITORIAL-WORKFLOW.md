@@ -2,6 +2,8 @@
 
 Phase 5B is accepted on 3 December 2026 as the local CMS foundation. Nuxt Studio 1.8.2 is installed and its local panel opens. Studio is not fully operational: the document form, Git save, revert, and publish were not demonstrated. Nuxt Content 3.17.0 stores markdown. There is no separate CMS database and no CMS subscription. Phase 5C is visually approved and complete. Phase 5D drafts are private. Phase 5F visually approves Hair Quality, the Length Guide, Extension Methods, Our Story, and Professional Access. That approval does not publish them. Neither phase makes Studio operational.
 
+On the local development server those drafts are available on their customer routes so the site can be reviewed as one website. They stay out of the public content collection, and a production build does not serve them. The current rule is under Development review. Outstanding copy and photography are in `docs/content/completion-register.md`.
+
 ## What was demonstrated locally
 
 The local development server opens the real Nuxt Studio panel without a GitHub OAuth application. A signed-in local editor sees Content, Media, the new-file action, and the status “Using local filesystem”. The frozen homepage does not mount the panel.
@@ -50,6 +52,16 @@ The production Nuxt config sets `studio` off, so the Lambda artefact does not re
 Successful preview and sign-in responses are `private, no-store` and `noindex`. Nitro sets `cache-control: no-cache` on every 404, including an unauthorised preview. The 404 body does not contain the draft.
 
 No editorial secret is placed in public runtime config. The GitHub client secret is not set. The repository owner and name are public repository coordinates, not secrets.
+
+## Development review
+
+The local development server serves the customer routes in `shared/editorial/development.ts` when `import.meta.dev` is true and `NUXT_PUBLIC_ENVIRONMENT` is `local`. The page reads `content/editorial/private/<slug>.md` through `/api/dev/editorial-presentation`. The response is `private, no-store` and `noindex`. Approval notes are removed before the customer page is rendered. Reviewing those pages does not need an editorial session.
+
+Catalogue construction photographs at `/api/editorial/media/<name>` use the same local-development exception. Preview, Studio, and the other `/api/editorial` routes still require `localhost` or `127.0.0.1` and an editorial session. A forwarded host does not open them.
+
+A production build has `import.meta.dev` set to false, so the development reader returns 404 even if the environment were set to `local`. Private markdown is not a Nuxt Content collection source unless the separate authoring flag is on, and that flag is ignored for production, live, and UAT. A production SQL dump therefore does not contain the drafts. Technical fixtures stay on `/preview/editorial/<slug>`. They are not the customer journal.
+
+`/professionals` remains the professional access page. The professional-access draft does not replace it.
 
 ## GitHub OAuth configuration
 

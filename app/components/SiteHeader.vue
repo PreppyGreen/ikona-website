@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { homepage } from '#shared/content/homepage'
 
-const destinations = [
+const developmentOpen = useDevelopmentEditorial()
+const destinations = computed(() => [
   { href: '/shop', label: 'Shop' },
-  { href: '/#shade-match', label: 'Shade match' },
-  { href: '/#journal', label: 'Journal' },
-  { href: '/#story', label: 'Our story' },
-] as const
+  { href: developmentOpen ? '/shade-match' : '/#shade-match', label: 'Shade match' },
+  { href: developmentOpen ? '/journal' : '/#journal', label: 'Journal' },
+  { href: developmentOpen ? '/about' : '/#story', label: 'Our story' },
+])
 
 const route = useRoute()
 const open = ref(false)
@@ -40,8 +41,14 @@ function isCurrent(href: string) {
   if (href === '/shop') {
     return route.path === '/shop' || route.path.startsWith('/collections/')
   }
-  const hash = href.slice(href.indexOf('#'))
-  return hash.length > 1 && route.hash === hash
+  if (href === '/journal') {
+    return route.path === '/journal' || route.path.startsWith('/journal/')
+  }
+  if (href.includes('#')) {
+    const hash = href.slice(href.indexOf('#'))
+    return hash.length > 1 && route.hash === hash
+  }
+  return route.path === href
 }
 
 function closeMenu(focusButton = false) {

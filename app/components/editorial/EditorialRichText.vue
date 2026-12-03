@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { EditorialBlock, EditorialPart } from '#shared/editorial/document'
+import { developmentCustomerPath } from '#shared/editorial/development'
 import { editorialFrame } from './frames'
 
 const props = withDefaults(defineProps<{
@@ -12,6 +13,7 @@ const props = withDefaults(defineProps<{
 })
 
 const visible = computed(() => props.blocks.filter(block => props.notes || !block.note))
+const developmentOpen = useDevelopmentEditorial()
 
 function external(href: string) {
   return href.startsWith('https://')
@@ -24,7 +26,11 @@ function present(href?: string) {
   if (!href.startsWith('editorial:')) {
     return href
   }
-  return props.preview ? `/preview/editorial/${href.slice('editorial:'.length)}` : ''
+  const slug = href.slice('editorial:'.length)
+  if (props.preview) {
+    return `/preview/editorial/${slug}`
+  }
+  return developmentOpen ? developmentCustomerPath(slug) ?? '' : ''
 }
 
 function reversed(index: number) {

@@ -27,6 +27,7 @@ const sticky = ref(false)
 const ready = ref(false)
 const shadeGuide = ref(false)
 const lengthGuide = ref(false)
+const developmentGuides = useDevelopmentEditorial()
 const quantityId = useId()
 const shadeGroup = useId()
 const lengthGroup = useId()
@@ -220,7 +221,8 @@ onBeforeUnmount(() => {
       <p v-if="shadeOptions.some(option => option.handle)" class="ikona-caption text-ink-soft">
         Provisional shade photographs. Not a commercial colour reference.
       </p>
-      <button type="button" class="ikona-text-link ikona-product-assist" @click="shadeGuide = true">Shade matching</button>
+      <a v-if="developmentGuides" class="ikona-text-link ikona-product-assist" href="/shade-match">Shade matching</a>
+      <button v-else type="button" class="ikona-text-link ikona-product-assist" @click="shadeGuide = true">Shade matching</button>
     </fieldset>
 
     <fieldset v-if="lengthOptions.length > 0" class="ikona-product-choice">
@@ -245,7 +247,8 @@ onBeforeUnmount(() => {
           <span v-if="!option.available" class="ikona-product-length-note" aria-hidden="true">Sold out</span>
         </label>
       </div>
-      <button type="button" class="ikona-text-link ikona-product-assist" @click="lengthGuide = true">Length guide</button>
+      <a v-if="developmentGuides" class="ikona-text-link ikona-product-assist" href="/length-guide">Length guide</a>
+      <button v-else type="button" class="ikona-text-link ikona-product-assist" @click="lengthGuide = true">Length guide</button>
     </fieldset>
 
     <div class="ikona-product-quantity">

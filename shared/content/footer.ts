@@ -69,6 +69,23 @@ export const footerGroups: FooterGroup[] = [
   },
 ]
 
+export function footerHref(link: FooterDestination, openPaths: ReadonlySet<string> | null): string | undefined {
+  if (openPaths && link.plannedPath && openPaths.has(link.plannedPath)) {
+    return link.plannedPath
+  }
+  return link.href
+}
+
+export function legalHref(link: { id: string, plannedPath?: string }, openPaths: ReadonlySet<string> | null): string | undefined {
+  if (!openPaths) {
+    return undefined
+  }
+  if (link.id === 'consent') {
+    return openPaths.has('/cookie-policy') ? '/cookie-policy' : undefined
+  }
+  return link.plannedPath && openPaths.has(link.plannedPath) ? link.plannedPath : undefined
+}
+
 export const legalLinks = [
   { id: 'privacy', label: 'Privacy policy', plannedPath: '/privacy-policy' },
   { id: 'terms', label: 'Terms & conditions', plannedPath: '/terms' },

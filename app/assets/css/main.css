@@ -656,6 +656,88 @@ button.ikona-footer-disclosure {
   color: var(--color-espresso);
 }
 
+.ikona-shop-guides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ikona-shop-guide {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem;
+  background: var(--color-stone);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ikona-shop-guide-photo {
+  display: block;
+  width: 6rem;
+  flex: none;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.ikona-shop-guide-image,
+.ikona-shop-guide-spectrum {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ikona-shop-guide-image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.ikona-shop-guide-spectrum {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.ikona-shop-guide-spectrum img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.ikona-shop-guide-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.ikona-shop-guide-description {
+  margin: 0;
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.ikona-shop-guide-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  color: var(--color-burgundy);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.25rem;
+}
+
 .ikona-shop-method-photo {
   display: block;
   width: min(100%, 27.2rem);
@@ -784,6 +866,11 @@ button.ikona-footer-disclosure {
 }
 
 @media (min-width: 48rem) {
+  .ikona-shop-guides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
   .ikona-shop-method-photo {
     justify-self: start;
   }
@@ -1715,6 +1802,11 @@ a.ikona-nav-professional {
   color: var(--color-burgundy);
 }
 
+.ikona-difference .ikona-pillar-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .ikona-difference .ikona-intro {
   font-style: normal;
   font-weight: 400;
@@ -2428,7 +2520,8 @@ dialog.ikona-dialog::backdrop {
   }
 
   .ikona-text-link:hover,
-  .ikona-breadcrumbs a:hover {
+  .ikona-breadcrumbs a:hover,
+  .ikona-shop-guide:hover .ikona-shop-guide-action {
     text-decoration: underline;
     text-underline-offset: 0.25rem;
   }

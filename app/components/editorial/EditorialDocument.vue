@@ -6,10 +6,12 @@ import { editorialFrame } from './frames'
 const props = withDefaults(defineProps<{
   document: EditorialDocument
   fixture?: boolean
+  review?: boolean
   cards?: { slug: string, title: string, description: string, category: string, hero: EditorialDocument['hero'], href?: string }[]
   categoryLinks?: { title: string, href: string }[]
 }>(), {
   fixture: true,
+  review: true,
   cards: () => [],
   categoryLinks: () => [],
 })
@@ -30,7 +32,7 @@ const contents = computed(() => props.document.blocks.flatMap((block) => {
   }
   return [{ id: block.id, text: (block.parts ?? []).map(part => part.text).join('') }]
 }))
-const reviewNotes = computed(() => props.document.status === 'published' ? [] : props.document.blocks.filter(block => block.note))
+const reviewNotes = computed(() => props.review && props.document.status !== 'published' ? props.document.blocks.filter(block => block.note) : [])
 const showSidebar = computed(() => props.document.kind === 'guide' && props.document.showContents && contents.value.length >= 2)
 const showDates = computed(() => props.document.kind === 'article' || props.document.kind === 'guide')
 const discoveryHandles = ['genius-wefts', 'nano-extensions', 'invisi-tapes']
@@ -43,16 +45,25 @@ const visibleCollections = computed(() => {
 })
 const showViewAll = computed(() => props.document.relatedCollections.includes('hair-extensions') && props.document.actionHref !== '/collections/hair-extensions')
 const crumbs = computed(() => {
-  const section = props.document.kind === 'guide'
-    ? 'Guides'
-    : props.document.kind === 'faq'
-      ? 'Customer care'
-      : props.document.kind === 'page'
-        ? 'Stories'
-        : 'Journal'
+  const legal = ['privacy-policy', 'terms', 'cookie-policy'].includes(props.document.slug)
+  const section = legal
+    ? 'Customer care'
+    : props.document.kind === 'guide'
+      ? 'Guides'
+      : props.document.kind === 'faq'
+        ? 'Customer care'
+        : props.document.kind === 'page'
+          ? 'Stories'
+          : 'Journal'
+  const sectionHref = legal
+    ? '/faq'
+    : props.document.kind === 'article' || props.document.kind === 'category'
+      ? '/journal'
+      : ''
+  const shopGuide = props.document.kind === 'guide' && ['length', 'colour'].includes(props.document.slug)
   return [
     { name: 'Home', href: '/' },
-    { name: section, href: '' },
+    ...(shopGuide ? [{ name: 'Shop', href: '/shop' }] : [{ name: section, href: sectionHref }]),
     { name: props.document.crumb || props.document.title, href: '' },
   ]
 })
@@ -230,7 +241,7 @@ useHead(() => ({
           </ul>
         </nav>
         <div class="editorial-column">
-          <EditorialRichText :blocks="document.blocks" :preview="document.status !== 'published'" />
+          <EditorialRichText :blocks="document.blocks" :preview="review && document.status !== 'published'" />
           <EditorialCallToAction
             v-if="document.actionHref && document.actionLabel"
             class="mt-10"

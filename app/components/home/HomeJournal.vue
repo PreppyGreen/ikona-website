@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { homepage, homepageJournal } from '#shared/content/homepage'
 import { homePhotographs } from './photography'
+
+const developmentOpen = useDevelopmentEditorial()
+const journalDestinations: Record<string, string> = {
+  methods: '/journal/choosing-a-method',
+  shade: '/journal/finding-your-shade',
+  care: '/journal/caring-for-extensions',
+}
+const exploreHref = developmentOpen ? '/journal' : ''
+
+function journalHref(id: string) {
+  return developmentOpen ? journalDestinations[id] : undefined
+}
 </script>
 
 <template>
@@ -14,7 +26,8 @@ import { homePhotographs } from './photography'
         :intro="homepage.journalIntro"
       />
       <p class="ikona-journal-explore">
-        <span class="ikona-text-link">
+        <IkonaTextLink v-if="exploreHref" :href="exploreHref">{{ homepage.journalAction }}</IkonaTextLink>
+        <span v-else class="ikona-text-link">
           {{ homepage.journalAction }}
           <span aria-hidden="true">→</span>
         </span>
@@ -29,6 +42,7 @@ import { homePhotographs } from './photography'
             :alt="homePhotographs.journal[article.id].alt"
             :width="homePhotographs.journal[article.id].width"
             :height="homePhotographs.journal[article.id].height"
+            :href="journalHref(article.id)"
           />
         </li>
       </ul>

@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { socialProfiles } from '#shared/brand/social'
-import { company, footerGroups, legalLinks, strapline } from '#shared/content/footer'
+import { developmentPlannedPaths } from '#shared/editorial/development'
+import { company, footerGroups, footerHref, legalHref, legalLinks, strapline, type FooterDestination } from '#shared/content/footer'
 
 const year = new Date().getFullYear()
+const openPaths = useDevelopmentEditorial()
+  ? new Set([...developmentPlannedPaths(), '/account', '/shade-match'])
+  : null
+
+function hrefFor(link: FooterDestination) {
+  return footerHref(link, openPaths)
+}
 const unpublished = ref<string | null>(null)
 const consent = ref(false)
 const openGroups = ref<string[]>([])
@@ -56,7 +64,7 @@ function toggleGroup(id: string) {
             <h2 class="ikona-h6 ikona-footer-heading">{{ group.title }}</h2>
             <ul class="ikona-footer-links">
               <li v-for="link in group.links" :key="link.label">
-                <a v-if="link.href" class="ikona-footer-link" :href="link.href">{{ link.label }}</a>
+                <a v-if="hrefFor(link)" class="ikona-footer-link" :href="hrefFor(link)">{{ link.label }}</a>
                 <button v-else type="button" class="ikona-footer-link" @click="unpublished = link.label">
                   {{ link.label }}
                 </button>
@@ -81,7 +89,7 @@ function toggleGroup(id: string) {
             </h2>
             <ul v-show="isOpen(group.id)" :id="`footer-${group.id}`" class="ikona-footer-links">
               <li v-for="link in group.links" :key="link.label">
-                <a v-if="link.href" class="ikona-footer-link" :href="link.href">{{ link.label }}</a>
+                <a v-if="hrefFor(link)" class="ikona-footer-link" :href="hrefFor(link)">{{ link.label }}</a>
                 <button v-else type="button" class="ikona-footer-link" @click="unpublished = link.label">
                   {{ link.label }}
                 </button>
@@ -94,8 +102,15 @@ function toggleGroup(id: string) {
       <div class="ikona-footer-legal">
         <ul class="ikona-footer-legal-links">
           <li v-for="link in legalLinks" :key="link.id">
+            <a
+              v-if="legalHref(link, openPaths)"
+              class="ikona-footer-link ikona-footer-legal-link"
+              :href="legalHref(link, openPaths)"
+            >
+              {{ link.label }}
+            </a>
             <button
-              v-if="link.id === 'consent'"
+              v-else-if="link.id === 'consent'"
               type="button"
               class="ikona-footer-link ikona-footer-legal-link"
               @click="openCookiePreferences"
