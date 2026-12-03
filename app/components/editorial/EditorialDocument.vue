@@ -99,6 +99,7 @@ const gridCards = computed(() => {
   return props.cards.filter(card => card.category === topic.category)
 })
 const showReading = computed(() => props.document.kind === 'page' || props.document.kind === 'guide' || props.document.kind === 'article')
+const contentAligned = computed(() => ['length', 'colour', 'hair-care', 'methods', 'our-story', 'delivery-returns', 'contact', 'finding-your-shade', 'caring-for-extensions'].includes(props.document.slug))
 const showHero = computed(() => Boolean(heroImage.value) && (props.document.kind === 'page' || props.document.kind === 'guide' || props.document.kind === 'article' || props.document.kind === 'category'))
 const heroClass = computed(() => {
   const frame = props.document.kind === 'category' ? 'editorial-hero-compact' : 'editorial-hero-landscape'
@@ -125,9 +126,9 @@ useHead(() => ({
 </script>
 
 <template>
-  <article class="editorial-page bg-ivory text-espresso" :class="{ 'editorial-landing': document.kind === 'landing' }">
+  <article class="editorial-page bg-ivory text-espresso" :class="{ 'editorial-landing': document.kind === 'landing', 'editorial-aligned': contentAligned, 'editorial-story': document.slug === 'our-story' }">
     <header class="editorial-header ikona-container">
-      <div :class="showReading ? 'ikona-reading mx-auto' : ''">
+      <div :class="showReading && !contentAligned ? 'ikona-reading mx-auto' : ''">
       <nav class="ikona-breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li v-for="(crumb, index) in crumbs" :key="crumb.name">
@@ -140,7 +141,7 @@ useHead(() => ({
       <p v-if="fixture" class="ikona-caption mt-6 text-ink-soft">Technical fixture. Not published commercial copy.</p>
       <IkonaSectionHeading
         class="mt-5"
-        :class="{ 'max-w-3xl': document.kind !== 'landing' }"
+        :class="{ 'max-w-3xl': document.kind !== 'landing' && !contentAligned }"
         :level="1"
         :eyebrow="document.category || 'Editorial'"
         :title="document.title"
@@ -268,7 +269,7 @@ useHead(() => ({
         </section>
       </div>
 
-      <div v-else-if="showReading" :class="showSidebar ? 'editorial-layout editorial-layout-sidebar' : 'editorial-stage'">
+      <div v-else-if="showReading" :class="showSidebar && !contentAligned ? 'editorial-layout editorial-layout-sidebar' : 'editorial-stage'">
         <nav v-if="showSidebar" class="editorial-sidebar" aria-label="Contents">
           <h2 class="ikona-h3 text-espresso">Contents</h2>
           <ol class="mt-4 space-y-2">

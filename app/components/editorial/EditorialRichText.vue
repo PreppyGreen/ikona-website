@@ -95,10 +95,12 @@ function reversed(index: number) {
       <EditorialSplitFeature v-else-if="block.type === 'split'" :frame="block.frame" :heading="block.heading" :kicker="block.kicker" :body="block.body" :action="block.action" :href="present(block.href)" :reverse="reversed(index)" />
       <EditorialFullBleedImage v-else-if="block.type === 'bleed'" :frame="block.frame" />
       <EditorialPullQuote v-else-if="block.type === 'quote'" :body="block.body" />
+      <EditorialProductColumns v-else-if="block.type === 'products'" :products="block.products" />
       <EditorialMethodFeature v-else-if="block.type === 'method'" :frame="block.frame" :heading="block.heading" :kicker="block.kicker" :body="block.body" :specs="block.specs" :action="block.action" :href="present(block.href)" :reverse="reversed(index)" />
       <EditorialProfessionalBenefit v-else-if="block.type === 'benefit'" :heading="block.heading" :body="block.body" :action="block.action" :href="present(block.href)" :secondary="block.secondary" :secondary-href="present(block.secondaryHref)" />
       <EditorialProcessSteps v-else-if="block.type === 'process'" :steps="block.process" />
       <EditorialClosingStatement v-else-if="block.type === 'closing'" :kicker="block.kicker" :heading="block.heading" :body="block.body" :action="block.action" :href="present(block.href)" />
+      <EditorialStoneBand v-else-if="block.type === 'stone'" :heading="block.heading" :body="block.body" :action="block.action" :href="present(block.href)" />
       <EditorialShadeRow v-else-if="block.type === 'shades'" :heading="block.heading" :body="block.body" :action="block.action" :href="present(block.href)" />
       <figure v-else-if="block.type === 'figure' && block.frame" class="mt-8">
         <IkonaPhotograph

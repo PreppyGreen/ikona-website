@@ -11,7 +11,7 @@ crumb: Our story
 seoDescription: IKONA is a collection of Genius Wefts, Nanos and Invisi Tapes, made for individuality and for the professionals who create beautiful hair.
 hero: salon
 heroAlt: A salon interior with a burgundy chair and a quiet window.
-heroPosition: center
+heroPosition: bottom
 ogFrame: salon
 category: Our story
 updatedAt: 2026-12-03
@@ -22,11 +22,13 @@ We believe hair is an expression of individuality.
 :::
 
 :::split shade
+kicker: OUR PHILOSOPHY
 heading: A belief in beautiful hair
 body: Sometimes a change is a subtle enhancement. Sometimes it is a completely new beginning. Whatever your inspiration, IKONA is about discovering a look that feels unmistakably yours.
 :::
 
 :::split weft
+kicker: THE IKONA EXPERIENCE
 heading: Luxury in the details
 body: True luxury is found in the details. From the shades within the collection to the experience of discovering and receiving your IKONA hair, every touchpoint is an opportunity to make the everyday feel extraordinary.
 :::
@@ -35,15 +37,22 @@ body: True luxury is found in the details. From the shades within the collection
 
 The collection brings together Genius Wefts, Nanos and Invisi Tapes, with a considered selection of shades and lengths. Three methods. Endless possibilities. One signature — yours.
 
+:::products
+item: Genius Weft | /products/genius-weft | weft
+item: Nanos | /products/nano-extensions | nano
+item: Invisi Tapes | /products/invisi-tapes | tape
+:::
+
 :::quote
 More than hair. A signature of who you are.
 :::
 
-## For those who create beauty
-
-Professional stylists are at the heart of beautiful hair transformations. We believe in celebrating their creativity, expertise and ability to help people discover their confidence through hair.
-
-[Discover IKONA Professional Access](/professionals)
+:::stone
+heading: For those who create beauty
+body: Professional stylists are at the heart of beautiful hair transformations. We believe in celebrating their creativity, expertise and ability to help people discover their confidence through hair.
+action: Discover IKONA Professional Access
+href: /professionals
+:::
 
 :::closing
 heading: Where hair becomes iconic.

@@ -49,7 +49,7 @@ export interface EditorialPart {
 }
 
 export interface EditorialBlock {
-  type: 'heading' | 'paragraph' | 'list' | 'steps' | 'table' | 'figure' | 'lengths' | 'split' | 'bleed' | 'quote' | 'method' | 'benefit' | 'process' | 'closing' | 'shades'
+  type: 'heading' | 'paragraph' | 'list' | 'steps' | 'table' | 'figure' | 'lengths' | 'split' | 'bleed' | 'quote' | 'method' | 'benefit' | 'process' | 'closing' | 'shades' | 'stone' | 'products'
   note?: boolean
   level?: 2 | 3 | 4
   id?: string
@@ -69,6 +69,7 @@ export interface EditorialBlock {
   specs?: string[]
   process?: { title: string, body: string }[]
   lengths?: { inches: string, title: string, meta: string, body: string, image?: EditorialFrame }[]
+  products?: { title: string, href: string, frame?: EditorialFrame }[]
   notice?: string
 }
 
@@ -234,13 +235,14 @@ export function readingMinutes(blocks: readonly EditorialBlock[]) {
 }
 
 const HERO_POSITIONS = new Set(['center', 'top', 'bottom', 'left', 'right'])
-const FENCE = /^:::(note|method|split|bleed|quote|benefit|process|closing|shades|lengths)(?:\s+([a-z0-9-]+))?$/
+const FENCE = /^:::(note|method|split|bleed|quote|benefit|process|closing|shades|lengths|stone|products)(?:\s+([a-z0-9-]+))?$/
 
 function fenceBlock(kind: string, frameName: string | undefined, lines: string[]): EditorialBlock | null {
   const fields = new Map<string, string>()
   const specs: string[] = []
   const process: { title: string, body: string }[] = []
   const lengths: EditorialBlock['lengths'] = []
+  const products: NonNullable<EditorialBlock['products']> = []
   let notice = ''
   const prose: string[] = []
   for (const line of lines) {
@@ -278,6 +280,15 @@ function fenceBlock(kind: string, frameName: string | undefined, lines: string[]
         notice = value
         continue
       }
+      if (kind === 'products' && key === 'item') {
+        const [title, hrefValue, image] = value.split('|').map(part => part.trim())
+        const productHref = editorialHref(hrefValue ?? '')
+        const productFrame = image && EDITORIAL_FRAMES.includes(image as EditorialFrame) ? image as EditorialFrame : undefined
+        if (title && productHref) {
+          products.push({ title, href: productHref, frame: productFrame })
+        }
+        continue
+      }
       fields.set(key, value)
       continue
     }
@@ -299,6 +310,9 @@ function fenceBlock(kind: string, frameName: string | undefined, lines: string[]
   }
   if (kind === 'process') {
     return process.length ? { type: 'process', process } : null
+  }
+  if (kind === 'products') {
+    return products.length ? { type: 'products', products } : null
   }
   return {
     type: kind as EditorialBlock['type'],

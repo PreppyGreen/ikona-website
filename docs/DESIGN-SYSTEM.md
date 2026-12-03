@@ -225,7 +225,7 @@ The spacing foundation is 4 pixels, set with `--spacing: 0.25rem`. Use the Tailw
 
 Breakpoints match the existing shell: 48rem tablet, 64rem desktop. The container, not the viewport, stops at 1440 pixels.
 
-Editorial pages keep the introduction and article body inside the reading width. Product grids may use the full content width. A photograph may bleed, but the heading and the shopping action return to the container.
+Editorial pages keep an article body inside the reading width. The length guide, colour guide, hair care guide, extension methods guide, shade match, our story, delivery and returns, contact, and the journal articles on shade and care follow the journal and professionals pages: the header, introduction, and photographs use the content width, and the body text keeps the reading measure from that same left edge. Product grids may use the full content width. A photograph may bleed, but the heading and the shopping action return to the container. The shop closing band runs the full width of the page, and its copy returns to that inset.
 
 Do not stretch a desktop composition into one mobile screen. Stack sections in the same order and give each section its own vertical space.
 
@@ -384,9 +384,9 @@ Accordions render only when Shopify returned information, application, or afterc
 
 `/professionals` is the only public professional access page. The Phase 5F screenshots in `docs/design/review/phase-5f/` remain the previous baseline and are not replaced. The current review set is `docs/design/review/professionals-engagement/`.
 
-The page is ivory. From 64rem the hero is two columns. The heading “For professionals who expect more.”, the introduction, the professional pricing benefit, and Apply for professional access sit on the left, aligned with the content width. The photograph of a stylist fitting hair extensions sits on the right and runs to the right edge of the page. Below 64rem the copy stacks above that photograph. The photograph is 16:9 below 48rem, 4:3 from 48rem to 64rem, and fills the column from 64rem. The crop stays on the stylist and the fitting.
+The page is ivory. From 64rem the hero is two columns. The heading “For professionals who expect more.”, the introduction, the professional pricing benefit, and Apply for professional access sit on the left, aligned with the content width. The photograph of a stylist fitting hair extensions sits on the right and runs to the right edge of the page. From 64rem it starts 1.5rem below the header. Below 64rem the copy stacks above that photograph. The photograph is 16:9 below 48rem, 4:3 from 48rem to 64rem, and fills the column from 64rem. The crop stays on the stylist and the fitting.
 
-A burgundy section is titled “The professional advantage.” The heading is Cormorant Garamond and centred. The three items are centred. The titles and icons stay champagne. The description under each title is ivory. Three items use champagne line icons: Exclusive pricing, “Enjoy 10% off the collection as an approved professional.”; Three signature methods, “Genius Wefts, Nanos and Invisi Tapes.”; Creative freedom, “Six signature shades and three lengths.” This section has no application action. From 48rem the three items are columns.
+A burgundy section is titled “The professional advantage.” It sits 1.5rem below the hero, and 2.5rem from 64rem. The heading is Cormorant Garamond and centred. The three items are centred. The titles and icons stay champagne. The description under each title is ivory. Three items use champagne line icons: Exclusive pricing, “Enjoy 10% off the collection as an approved professional.”; Three signature methods, “Genius Wefts, Nanos and Invisi Tapes.”; Creative freedom, “Six signature shades and three lengths.” This section has no application action. From 48rem the three items are columns.
 
 “Your creativity. Your signature.” sits beside the photograph of hair extensions in several shades. Below 64rem the photograph stacks above the copy. Explore the collection opens `/collections/hair-extensions`.
 

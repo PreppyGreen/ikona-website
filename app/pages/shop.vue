@@ -21,7 +21,7 @@ useHead(() => ({
 
 <template>
   <article class="bg-ivory text-espresso">
-    <div class="ikona-container py-12 lg:py-24">
+    <div class="ikona-container pt-12 pb-12 lg:pt-24 lg:pb-16">
       <IkonaSectionHeading
         :level="1"
         :eyebrow="shopPage.eyebrow"
@@ -66,14 +66,10 @@ useHead(() => ({
           </a>
         </li>
       </ul>
-      <ul class="mt-12 flex flex-col gap-12 md:gap-14 lg:gap-16">
-        <li v-for="(method, index) in shopMethods" :key="method.handle" class="grid items-center gap-5 md:grid-cols-2 md:gap-10 lg:gap-16">
-          <a
-            :href="`/collections/${method.handle}`"
-            class="ikona-shop-method-photo"
-            :class="index % 2 === 1 ? 'ikona-shop-method-photo-end md:order-2' : ''"
-            :aria-label="method.action"
-          >
+      <ul class="ikona-shop-methods">
+        <li v-for="method in shopMethods" :key="method.handle" class="ikona-shop-method">
+          <h2 class="ikona-h2 text-espresso">{{ method.title }}</h2>
+          <a class="ikona-shop-method-photo" :href="`/collections/${method.handle}`" :aria-label="method.action">
             <IkonaPhotograph
               :src="homePhotographs.collections[method.image].src"
               :webp="homePhotographs.collections[method.image].webp"
@@ -81,17 +77,15 @@ useHead(() => ({
               :width="homePhotographs.collections[method.image].width"
               :height="homePhotographs.collections[method.image].height"
               loading="lazy"
-            /></a>
-          <div>
-            <h2 class="ikona-h1 text-espresso">{{ method.title }}</h2>
-            <p class="ikona-intro mt-3 text-espresso">{{ method.intro }}</p>
-            <div class="mt-4">
-              <IkonaTextLink :href="`/collections/${method.handle}`">{{ method.action }}</IkonaTextLink>
-            </div>
-          </div>
+            />
+          </a>
+          <p class="ikona-intro text-espresso">{{ method.intro }}</p>
+          <IkonaTextLink :href="`/collections/${method.handle}`">{{ method.action }}</IkonaTextLink>
         </li>
       </ul>
-      <section class="editorial-benefit bg-burgundy text-champagne" aria-labelledby="shop-choice-heading">
+    </div>
+    <section class="journal-close bg-burgundy text-champagne" aria-labelledby="shop-choice-heading">
+      <div class="ikona-container">
         <h2 id="shop-choice-heading" class="editorial-benefit-figure">{{ shopClosing.heading }}</h2>
         <p class="ikona-body mt-4">{{ shopClosing.body }}</p>
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -99,7 +93,7 @@ useHead(() => ({
           <IkonaTextLink :href="shopClosing.shadeHref">{{ shopClosing.shadeLabel }}</IkonaTextLink>
           <IkonaTextLink :href="shopClosing.careHref">{{ shopClosing.careLabel }}</IkonaTextLink>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </article>
 </template>

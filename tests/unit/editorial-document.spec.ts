@@ -111,6 +111,11 @@ describe('editorial documents', () => {
     expect(quality?.blocks.some(block => block.type === 'shades')).toBe(true)
     expect(quality?.kind).toBe('page')
     expect(story?.blocks.some(block => block.type === 'closing')).toBe(true)
+    expect(story?.blocks.find(block => block.type === 'products')?.products?.map(product => product.href)).toEqual([
+      '/products/genius-weft',
+      '/products/nano-extensions',
+      '/products/invisi-tapes',
+    ])
     expect(story?.blocks.some(block => block.note && JSON.stringify(block).includes('17571770'))).toBe(true)
     expect(story?.blocks.some(block => !block.note && JSON.stringify(block).includes('17571770'))).toBe(false)
     expect(professional?.headerActions).toBe(true)

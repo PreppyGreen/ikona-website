@@ -20,7 +20,7 @@ test('new development pages can be reviewed at each width', async ({ page }) => 
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toContainText(title)
       if (path === '/shade-match') {
-        await expect(page.getByText('These are the development photographs')).toBeVisible()
+        await expect(page.getByText('Beautiful hair begins with a beautiful blend.')).toBeVisible()
       }
       await expect(page.getByText('Approval notes')).toHaveCount(0)
       await expect(page.getByText('Approval record')).toHaveCount(0)

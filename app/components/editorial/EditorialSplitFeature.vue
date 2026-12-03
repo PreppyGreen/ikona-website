@@ -17,14 +17,16 @@ const image = computed(() => props.frame ? editorialFrame(props.frame) : null)
 
 <template>
   <section v-if="image" class="editorial-split" :class="{ 'editorial-split-reverse': reverse }">
-    <IkonaPhotograph
-      :src="image.src"
-      :webp="imageWebp(image)"
-      :alt="image.alt"
-      :width="image.width"
-      :height="image.height"
-      loading="lazy"
-    />
+    <div class="editorial-split-media">
+      <IkonaPhotograph
+        :src="image.src"
+        :webp="imageWebp(image)"
+        :alt="image.alt"
+        :width="image.width"
+        :height="image.height"
+        loading="lazy"
+      />
+    </div>
     <div class="editorial-split-copy">
       <p v-if="kicker" class="ikona-eyebrow text-espresso">{{ kicker }}</p>
       <h2 v-if="heading" class="ikona-h2 mt-3 text-espresso">{{ heading }}</h2>
