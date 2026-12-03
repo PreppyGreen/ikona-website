@@ -2736,3 +2736,120 @@ dialog.ikona-dialog::backdrop {
     padding: 1.5rem;
   }
 }
+
+.editorial-page .ikona-intro {
+  max-width: 72ch;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+.editorial-measure {
+  max-width: 72ch;
+}
+
+.editorial-hero-landscape,
+.editorial-hero-compact {
+  aspect-ratio: 16 / 9;
+  max-height: 16rem;
+  object-fit: cover;
+}
+
+.editorial-landing > header {
+  padding-bottom: 1.25rem;
+}
+
+.editorial-landing .editorial-body {
+  padding-top: 1.35rem;
+}
+
+.editorial-feature-title {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.editorial-feature-title a {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+}
+
+.editorial-feature-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.editorial-category-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+  color: var(--color-espresso);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 0.35rem;
+}
+
+.editorial-category-link[aria-current="page"] {
+  border-bottom: 2px solid var(--color-burgundy);
+  color: var(--color-burgundy);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.editorial-wide {
+  width: 100%;
+  max-width: 66rem;
+}
+
+.editorial-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 40rem) {
+  .editorial-landing > header {
+    padding-bottom: 1.5rem;
+  }
+
+  .editorial-landing .editorial-body {
+    padding-top: 1.5rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .editorial-page .ikona-intro {
+    font-size: 1.125rem;
+  }
+
+  .editorial-hero-compact {
+    max-height: 18rem;
+  }
+
+  .editorial-hero-landscape {
+    aspect-ratio: 2 / 1;
+    max-height: 28rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .editorial-landing > header {
+    padding-bottom: 2.25rem;
+  }
+
+  .editorial-landing .editorial-body {
+    padding-top: 2.25rem;
+  }
+
+  .editorial-feature-title {
+    font-size: 2.25rem;
+  }
+}

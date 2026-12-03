@@ -10,10 +10,12 @@ const props = withDefaults(defineProps<{
   href?: string
   action?: string
   level?: 2 | 3 | 4
+  loading?: 'eager' | 'lazy'
 }>(), {
   action: 'Read article',
   level: 3,
   href: undefined,
+  loading: 'lazy',
 })
 
 const tag = computed(() => props.href ? 'a' : 'div')
@@ -27,7 +29,7 @@ const tag = computed(() => props.href ? 'a' : 'div')
         :alt="alt"
         :width="width"
         :height="height"
-        loading="lazy"
+        :loading="loading"
         decoding="async"
       >
     </span>

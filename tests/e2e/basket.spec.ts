@@ -25,11 +25,15 @@ test('retail basket keeps Shopify lines, quantities, and checkout on the develop
   await basketButton.click()
   await expect(drawer).toBeVisible()
 
+  const increased = page.waitForResponse(response => response.url().includes('/api/basket') && response.request().method() === 'PATCH' && response.ok())
   await drawer.getByRole('button', { name: /Increase quantity of/ }).click()
+  await increased
   await expect(drawer.getByText('£750.00').first()).toBeVisible()
   await expect(drawer.getByText('170 g total')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Basket, 2 packs' }).first()).toBeVisible()
+  const decreased = page.waitForResponse(response => response.url().includes('/api/basket') && response.request().method() === 'PATCH' && response.ok())
   await drawer.getByRole('button', { name: /Decrease quantity of/ }).click()
+  await decreased
   await expect(drawer.getByText('£375.00').first()).toBeVisible()
 
   await drawer.getByRole('link', { name: 'View basket' }).click()

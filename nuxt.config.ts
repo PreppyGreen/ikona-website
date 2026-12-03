@@ -50,6 +50,7 @@ function adminFrameHeaders(production: boolean) {
 export default defineNuxtConfig({
   $production: {
     studio: false,
+    devtools: { enabled: false },
   },
   compatibilityDate: '2026-11-28',
   devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
@@ -70,6 +71,7 @@ export default defineNuxtConfig({
   },
   nitro: {
     preset: 'aws-lambda',
+    ...(process.env.IKONA_ISOLATED_OUTPUT ? { output: { dir: process.env.IKONA_ISOLATED_OUTPUT } } : {}),
   },
   content: {
     database: {
@@ -117,6 +119,9 @@ export default defineNuxtConfig({
     shopifyLiveWrite: '',
     shopifyTaxesIncluded: '',
     editorialEditors: '',
+    editorialAuthoring: process.env.NUXT_EDITORIAL_AUTHORING === 'true'
+      && process.env.NODE_ENV !== 'production'
+      && !['production', 'live', 'uat'].includes(process.env.NUXT_PUBLIC_ENVIRONMENT ?? ''),
     public: {
       siteUrl: localHttps ? 'https://localhost:3000' : 'http://127.0.0.1:3000',
       environment: 'local',

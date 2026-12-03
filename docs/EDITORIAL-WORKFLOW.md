@@ -1,6 +1,6 @@
 # Editorial workflow
 
-Phase 5B is accepted on 3 December 2026 as the local CMS foundation. Nuxt Studio 1.8.2 is installed and its local panel opens. Studio is not fully operational: the document form, Git save, revert, and publish were not demonstrated. Nuxt Content 3.17.0 stores markdown. There is no separate CMS database and no CMS subscription. Phase 5C has not started.
+Phase 5B is accepted on 3 December 2026 as the local CMS foundation. Nuxt Studio 1.8.2 is installed and its local panel opens. Studio is not fully operational: the document form, Git save, revert, and publish were not demonstrated. Nuxt Content 3.17.0 stores markdown. There is no separate CMS database and no CMS subscription. Phase 5C is visually approved and complete. It does not make Studio operational.
 
 ## What was demonstrated locally
 
@@ -88,23 +88,76 @@ Secret storage:
 
 Local development keeps the module so the panel can be reviewed. UAT and production builds set `studio` off until an approved OAuth application exists. `NUXT_PUBLIC_ENVIRONMENT` is `uat` or `live` on those deployments. Indexing stays off.
 
-## Content-only deployment
+## Phase 5C templates
 
-Not implemented and not deployed. The proposed pipeline is a CircleCI workflow that runs only when the changed files are under `content/editorial/published/` and approved editorial media. It builds the existing Nitro `aws-lambda` artefact and deploys that artefact through the current UAT path after the normal approval. It does not change infrastructure templates, DNS, Shopify, or application code. A change outside those content paths keeps the existing application-and-infrastructure approval. The production index switch stays off.
+Visually approved on 3 December 2026. The public collection includes only `editorial/published/**/*.md`. It still excludes `editorial/draft/**` and `editorial/private/**`. No file is published. The schema covers a page, a guide, an article, a category, an FAQ, and the journal landing kind. Each record can carry a title, slug, introduction, description, body, hero frame, alternative text, SEO title and description, an Open Graph frame, related guides and articles, related Shopify handles, publication and modification dates, and the workflow status.
+
+The reusable layout is `EditorialDocument`. It uses the existing ivory canvas, burgundy and champagne chrome, Cormorant Garamond headings, and Montserrat body type. It provides the heading and introduction, hero, rich text, an image-and-text band, a gallery, related articles, related shop links, a call to action, the FAQ accordion, breadcrumbs, and article metadata. Journal cards use `IkonaArticleCard`. Rich text is a small block parser. It drops any line containing `<` or `>`, and it allows a link only for an already published storefront path or an `https` URL. `javascript:` and `data:` links are rejected. There is no `v-html`.
+
+Private fixtures render on the authenticated preview:
+
+| Template | Fixture | Preview |
+| --- | --- | --- |
+| Brand page | `page-brand` | `/preview/editorial/page-brand` |
+| Guide | `guide-methods` | `/preview/editorial/guide-methods` |
+| Journal landing | `journal-landing` | `/preview/editorial/journal-landing` |
+| Journal article | `article-technical` | `/preview/editorial/article-technical` |
+| Journal category | `category-technical` | `/preview/editorial/category-technical` |
+| Customer care | `faq-care` | `/preview/editorial/faq-care` |
+
+Screenshots at 320, 390, 768, and 1440 pixels are in `docs/design/review/phase-5c/`. Each fixture has one H1, no selling price, and the caption “Technical fixture. Not published commercial copy.” The FAQ accordion opens from the keyboard. Horizontal overflow was 0 at each width. The photographs are the existing development frames. They are not approved commercial photography.
+
+`/journal`, `/journal/<slug>`, `/journal/category/<slug>`, `/guides/<slug>`, `/stories/<slug>`, and `/faq` use the same template only after a collection record has `draft: false` and `status: published`. With no published file, each route returns 404 and the body does not contain a fixture. Header and footer links are unchanged. There is no sitemap entry for these routes. A published page would still send `noindex, nofollow` until Phase 5F. A canonical URL is emitted only when the status is `published`, so the draft previews do not emit one. Preview responses stay `private, no-store`.
+
+The states remain conventions. `publicationTarget` is still not called. Approval is not enforced.
+
+## Phase 5C.1 refinements
+
+Included in the approved Phase 5C. The shared components remain. Each kind now has its own composition. The brand page uses a landscape hero, an image-and-text band, a gallery, and a call to action. The guide uses a compact hero, a contents list, a comparison table, numbered steps, and captions, inside a 72 character measure. The journal landing uses a featured article and a card grid, with no large decorative hero. Layouts with 1, 3, 6, and 9 private articles are in `docs/design/review/phase-5c/journal-1-*`, `journal-3-*`, `journal-6-*`, and `journal-*`. The article uses the landscape hero, the same measure, a reading time, published and updated dates, a caption, and related reading. The long fixture is about 1,500 words. The category uses a compact image and the card grid. Customer care has no hero, grouped disclosures, and a call to action to the shop. Draft status and the technical-fixture caption render only on the private preview.
+
+The shop heading is “Discover the collection”. Product and collection names come from the catalogue titles. The page does not mention Shopify. Prices remain on the product pages. The first discovery image is not lazy-loaded. The earlier missing category card image was a lazy-loaded image that had not been fetched when the screenshot was taken. The new category screenshots include it. Unpublished routes are still not header or footer links. Screenshots were taken after the images had loaded. The service-worker card was removed from the capture only. It is still raised by the development server.
+
+## Authoring environment
+
+Nuxt Content 3.17 sets `private: true` only for the collection named `info`. Every other collection is written to `.output/public/__nuxt_content/<name>/sql_dump.txt` during a production build. A draft collection in the storefront build would become a public asset. That is why the storefront source stays `editorial/published/**/*.md` and keeps excluding `editorial/draft/**` and `editorial/private/**`.
+
+`NUXT_EDITORIAL_AUTHORING=true` adds `editorial/private/**/*.md` as a second source. The flag is ignored when `NODE_ENV` is `production` or `NUXT_PUBLIC_ENVIRONMENT` is `production`, `live`, or `uat`. It is a separate local process, with `NUXT_IGNORE_LOCK=1` and its own `IKONA_CONTENT_DATABASE`. On 3 December 2026 that process parsed 16 private files. The storefront database still had no editorial rows. An unauthenticated request to `/__nuxt_content/editorial/query` returned 404 and did not contain a fixture title. `/journal` on that process also returned 404.
+
+Studio edits a file only when the file belongs to a collection. The authoring process is the supported place for that. The document form was still not demonstrated: the panel’s shadow text did not list the fixture titles in this check. Git-backed save, history, revert, review, and publish still require the GitHub OAuth application. No application was created. Publication remains a convention until branch protection and the content-only CircleCI workflow exist. A second AWS stack for authoring is not required for the local process and was not created. A deployed authoring build would package whatever its collection includes, so it must not be the public storefront origin.
+
+## Service worker
+
+Studio calls `navigator.serviceWorker.register('/sw.js?v0.0.5')` and does not catch the promise. The worker serves unpublished media previews from IndexedDB. Chrome rejects the registration on `https://localhost:3000` with:
+
+`SecurityError: Failed to register a ServiceWorker for scope ('https://localhost:3000/') with script ('https://localhost:3000/sw.js?v0.0.5'): An SSL certificate error occurred when fetching the script.`
+
+The certificate is the local mkcert certificate. A strict TLS fetch of `/sw.js` fails. Playwright’s certificate bypass loads the document and does not apply to the service-worker script fetch. Nuxt then shows the rejection in `nuxt-error-overlay`. The same `register()` call on `http://127.0.0.1:3020` reached the `installing` state, because that origin is a secure context without a certificate. Production TLS, the content-security policy, and the editorial session were not changed. The production build still disables Studio. Trusting the existing mkcert authority in the local browser, or using the HTTP authoring process on `127.0.0.1`, is the resolution. Hiding the overlay is not.
+
+## Branch protection and content validation
+
+Not configured. The intended GitHub controls are a protected `main` branch, a required pull-request review, and a path restriction so an editor cannot commit application code, infrastructure, or Shopify data. The application write guard covers only the local Studio route. It does not constrain a Git push.
+
+Not implemented and not deployed. The intended CircleCI workflow runs only when the changed files are under `content/editorial/published/` and approved editorial media. It builds the existing Nitro `aws-lambda` artefact and deploys that artefact through the current UAT path after the normal approval. It does not change infrastructure templates, DNS, Shopify, or application code. A change outside those content paths keeps the existing application-and-infrastructure approval. The production index switch stays off.
 
 ## UAT acceptance gates
 
 These have not passed:
 
 - GitHub OAuth sign-in, save, history, revert, and publish against `PreppyGreen/ikona-website`.
-- The Studio form for title, description, body, SEO, headings, links, and imagery, including a preview that stays on an IKONA template instead of a 404.
+- The Studio form for title, description, body, SEO, headings, links, and imagery. The IKONA templates now exist. Studio does not list the private fixtures, so the form was still not opened.
 - GitHub branch protection, required reviews, and a path restriction that stops an editor committing application code, infrastructure, or Shopify data.
 - The content-only CircleCI pipeline.
 - Confirmation that a trusted certificate lets Studio’s service worker install. The local untrusted certificate does not.
 
 ## Verification results
 
-ESLint and `nuxt typecheck` passed. Vitest passed 197 tests. Playwright passed 18 tests, including the retail journey under the parallel run. The production build processed 0 content files. The public SQL dump does not contain the private test sentence, the fixture sentence, or the temporary Studio file name. `/_studio` returns 404 with `private, no-store` because the production build does not register Studio. Nitro stays on `aws-lambda` with streaming off. The client bundle is 5.08 MB and Nitro is 2.35 MB. `vite-plugin-nuxt-component-meta` still runs during the build.
+Phase 5B: ESLint and `nuxt typecheck` passed. Vitest passed 197 tests. Playwright passed 18 tests, including the retail journey under the parallel run. The production build processed 0 content files. The public SQL dump does not contain the private test sentence, the fixture sentence, or the temporary Studio file name. `/_studio` returns 404 with `private, no-store` because the production build does not register Studio. Nitro stays on `aws-lambda` with streaming off. The client bundle was 5.08 MB and Nitro was 2.35 MB. `vite-plugin-nuxt-component-meta` still runs during the build.
+
+Phase 5C, visually approved: ESLint and `nuxt typecheck` passed. Vitest passed 200 tests. Playwright passed 18 tests. A later full run lost the checkout announcement assertion because the browser had already left for the development-store password page; that test passed on its own in 5.1 seconds. The production build processed 0 content files. The decoded public SQL dump contains the empty editorial table and no fixture sentence, fixture title, or editorial identity. Public assets do not contain those strings. `/_studio`, `/journal`, `/faq`, `/guides/guide-methods`, `/stories/page-brand`, and the preview route return 404 from the Lambda handler, with `private, no-store`, and the body does not contain a fixture. The compatibility probe returns 404 when the environment is `production`. Nitro stays on `aws-lambda` with streaming off. The client bundle is 5.10 MB (3.85 MB gzip) and Nitro is 2.42 MB.
+
+Phase 5C.1, included in the approval: ESLint and `nuxt typecheck` passed. Vitest passed 200 tests. Playwright passed 18 tests after the checkout announcement was held until the assertion, and the basket quantity assertion waited for the basket response. The storefront production build processed 0 content files. The decoded dump has no editorial inserts and the public assets do not contain the fixture titles. An isolated build, removed afterwards, processed 1 published file and rendered `/journal/isolated-technical` with the fixture sentence, no draft label, and no technical-fixture caption. An unauthorised preview returns 404. Development and UAT remain `noindex`. Nitro stays on `aws-lambda` with streaming off. The client bundle is 5.11 MB (3.85 MB gzip) and Nitro is 2.44 MB.
+
+Phase 5C close-out, 3 December 2026: the revised journal and brand screenshots were visually approved. No further visual change was made. The production build processed 0 content files. Nitro stays on `aws-lambda` with streaming off. The client bundle is 5.12 MB (3.85 MB gzip) and Nitro is 2.44 MB. The public SQL dump has no editorial inserts. The production client does not contain the error overlay or the development onboard control. With the environment set to production, `/journal`, the article, guide, story, and FAQ routes, the preview, `/_studio`, `/sitemap.xml`, and `/robots.txt` return 404 and do not contain a fixture. The homepage is `noindex, nofollow`. Dedicated Playwright coverage in `tests/e2e/editorial.spec.ts` passed: category navigation, private article links, unpublished routes, and the phone, tablet, and desktop layouts. Workstream 5D has not started.
 
 ## Retail journey check
 

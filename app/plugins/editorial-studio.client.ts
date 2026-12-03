@@ -1,7 +1,7 @@
 export default defineNuxtPlugin(() => {
   const allowed = () => {
     const path = window.location.pathname
-    return path.startsWith('/preview/editorial') || path.startsWith('/_studio')
+    return path.startsWith('/preview/editorial') || path.startsWith('/editorial/private') || path.startsWith('/_studio')
   }
   const trim = () => {
     if (allowed()) {

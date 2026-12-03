@@ -135,17 +135,26 @@ test('checkout sends one navigation for the latest basket', async ({ page }) => 
   await addEspresso(page)
   await page.goto('/basket')
   let calls = 0
+  let release = () => {}
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
   await page.route('**/api/basket/checkout', async (route) => {
     calls += 1
-    await new Promise(resolve => setTimeout(resolve, 400))
+    await gate
     await route.continue()
   })
   const checkout = page.getByRole('button', { name: 'Checkout' })
   const pending = checkout.click()
-  await expect.poll(() => calls).toBe(1)
-  await expect(page.locator('p.sr-only[aria-live="polite"]')).toContainText('Opening checkout.')
-  await checkout.click({ force: true })
-  expect(calls).toBe(1)
+  try {
+    await expect.poll(() => calls).toBe(1)
+    await expect(page.locator('p.sr-only[aria-live="polite"]')).toContainText('Opening checkout.')
+    await checkout.click({ force: true })
+    expect(calls).toBe(1)
+  }
+  finally {
+    release()
+  }
   await pending
   await expect(page).toHaveURL(/myshopify\.com|shopify\.com/)
   expect(page.url()).toMatch(/^https:\/\//)

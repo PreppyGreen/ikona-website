@@ -8,7 +8,7 @@ Revised on 2 December 2026. Content and SEO come before any UAT deployment. Phas
 
 1. Phase 4E.4 is complete.
 2. Phase 4E.5 is visually accepted. Phase 4 development is closed.
-3. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Workstreams 5C–5G have not started. Accept Phase 5 before deployment.
+3. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Phase 5C is visually approved and complete. Workstreams 5D–5G have not started. Accept Phase 5 before deployment.
 4. Deploy the completed website to UAT on AWS.
 5. Complete UAT acceptance, marketing integrations, and analytics.
 6. Complete production readiness and launch.
@@ -249,7 +249,7 @@ Account, journal, search, shade matching, professional pricing, checkout brandin
 
 ## Phase 4
 
-Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is complete and frozen. Phase 4E.1 findings are approved. Phase 4E.2 refinements are implemented on the read-only desk. The development app version was released on 2 December 2026. The review metaobject and one pending index record exist on the development store. New applications upsert that index. Product pricing, basket identity, and checkout preparation withhold professional pricing for a pending, declined, or suspended application. Phase 4E.2 is formally accepted. The customer-details extension remains deferred and is not a launch requirement. Version `ikona-professionals-11` loaded its static bundle and did not project a body. Rendering and pinning remain unresolved. The source is preserved at `deferred/ikona-professionals-customer`. Version `ikona-professionals-13` removes that extension from the released development app. The embedded desk remains operational. Phase 4E.3 is implemented on the development store. Do not change Shopify scopes without a separate approval. Phase 4E.4 is accepted and committed as `95da68e`. Phase 4E.5 is visually accepted. Phase 4 development is closed. Phase 5A is accepted. Phase 5B is next. Workstreams 5C–5G have not started. UAT deployment waits until Phase 5 is accepted. Phase 4E.6 and Phase 4F stay closed.
+Approved in principle on 1 December 2026 and divided into the milestones below. Each one is reviewed on its own. Phase 4A is closed. Phase 4B is complete and frozen. Phase 4C is closed. Phase 4D is complete and frozen. Phase 4E.1 findings are approved. Phase 4E.2 refinements are implemented on the read-only desk. The development app version was released on 2 December 2026. The review metaobject and one pending index record exist on the development store. New applications upsert that index. Product pricing, basket identity, and checkout preparation withhold professional pricing for a pending, declined, or suspended application. Phase 4E.2 is formally accepted. The customer-details extension remains deferred and is not a launch requirement. Version `ikona-professionals-11` loaded its static bundle and did not project a body. Rendering and pinning remain unresolved. The source is preserved at `deferred/ikona-professionals-customer`. Version `ikona-professionals-13` removes that extension from the released development app. The embedded desk remains operational. Phase 4E.3 is implemented on the development store. Do not change Shopify scopes without a separate approval. Phase 4E.4 is accepted and committed as `95da68e`. Phase 4E.5 is visually accepted. Phase 4 development is closed. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Phase 5C is visually approved and complete. Workstreams 5D–5G have not started. UAT deployment waits until Phase 5 is accepted. Phase 4E.6 and Phase 4F stay closed.
 
 Shopify Customer Accounts provide the customer identity for both retail and professional customers. There is one Shopify catalogue and one inventory. Shopify remains authoritative for every price and discount. A professional application does not grant trade eligibility; an explicit approval does. Public catalogue pages stay retail. Customer information, professional eligibility, and personalised prices stay out of shared caches. The approved retail baselines stay in place. New account screens reuse the existing design system and shared components.
 
@@ -620,7 +620,7 @@ Acceptance: the checks above pass; lint, type checking, unit tests, Playwright, 
 
 ## Phase 5 — Content, CMS, journal, and SEO
 
-Approved as a plan on 2 December 2026 and divided into 5A–5G. Not started. Phase 5 is accepted before any UAT deployment. It follows `docs/decisions/0003-editorial-cms.md` and `docs/SEO-STRATEGY.md`.
+Approved as a plan on 2 December 2026 and divided into 5A–5G. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Phase 5C is visually approved and complete. Workstreams 5D–5G have not started. Phase 5 is accepted before any UAT deployment. It follows `docs/decisions/0003-editorial-cms.md` and `docs/SEO-STRATEGY.md`.
 
 Nuxt Content and Nuxt Studio provide the editorial workflow. Publication stays Git-backed until a controlled content-only pipeline is proven. That pipeline must leave infrastructure and application code unchanged. Application and infrastructure deploys keep a manual approval. Storyblok stays deferred. Shopify remains the source for products, variants, prices, inventory, and checkout. Editorial pages do not copy a selling price into content, and they do not calculate a professional discount.
 
@@ -656,9 +656,13 @@ The production build sets `studio` off. No OAuth client or personal access token
 
 ### 5C — Reusable editorial page, guide, article, and FAQ templates
 
-Define schemas for a page, a guide, a journal article, a journal category, and an FAQ. Each schema carries a title, description, canonical path, Open Graph fields, and an approval state. Build the reading layout, guide layout, journal landing page, article template, category navigation, related content, and FAQ on the existing design system. Templates can render a private fixture draft before any commercial copy exists.
+Visually approved on 3 December 2026. The collection schema covers a page, a guide, a journal article, a journal category, an FAQ, and the journal landing kind. The public source is `editorial/published/**/*.md`. Drafts and private fixtures stay excluded. The shared template renders a private fixture for each layout. The approved journal landing and brand page screenshots, at 320, 390, 768, and 1440 pixels, stay in `docs/design/review/phase-5c/`. No further visual change is approved.
 
-Acceptance: each template renders a private fixture with one H1, the shared chrome, and no selling price. A fixture cannot be opened on a public route.
+The journal landing uses the editorial serif for the featured heading, a tighter introduction and category block, and a selected category state that is available to assistive technology. The card grid stays one, two, and three columns, with a short row left-aligned. The brand page keeps the full-width hero, centres a 760px reading column, and places the image-and-text block and gallery in a 1,056px column. Text stays left-aligned. The header and footer are unchanged.
+
+Each reviewed fixture has one H1, the shared chrome, and no selling price. `/journal`, `/faq`, `/guides/<slug>`, and `/stories/<slug>` return 404. The same template is used for a published record, and no published record exists. There is no sitemap, and development and production HTML stay `noindex, nofollow`. Studio opens beside the article template and does not list the private fixtures. The document form, Git save, and publish were not demonstrated. Nuxt Studio is not fully operational. GitHub OAuth, branch protection, and the content-only pipeline remain outstanding. Publication status is still a convention. Workstream 5D has not started.
+
+Acceptance: each template renders a private fixture with one H1, the shared chrome, and no selling price, and a fixture cannot be opened on a public route.
 
 ### 5D — Brand, customer care, and educational content
 

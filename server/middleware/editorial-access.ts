@@ -12,16 +12,19 @@ function closed(event: Parameters<typeof setResponseStatus>[0]) {
 
 export default defineEventHandler((event) => {
   const path = event.path.split('?')[0] || '/'
+  const config = useRuntimeConfig()
+  const authoringQuery = Boolean(config.editorialAuthoring) && path.startsWith('/__nuxt_content/editorial')
   const editorial = path.startsWith('/_studio')
     || path.startsWith('/__nuxt_studio')
     || path.startsWith('/preview/editorial')
+    || path.startsWith('/editorial')
     || path.startsWith('/api/editorial')
+    || authoringQuery
   if (!editorial) {
     return
   }
   setResponseHeader(event, 'cache-control', 'private, no-store')
   setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
-  const config = useRuntimeConfig()
   const editors = editorialEditors(String(config.editorialEditors ?? ''))
   if (!editorialAccessOpen(String(config.public.environment), editors)) {
     closed(event)

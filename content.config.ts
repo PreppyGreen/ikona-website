@@ -1,15 +1,68 @@
 import { defineCollection, defineContentConfig, z } from '@nuxt/content'
 
+const authoring = process.env.NUXT_EDITORIAL_AUTHORING === 'true'
+  && process.env.NODE_ENV !== 'production'
+  && !['production', 'live', 'uat'].includes(process.env.NUXT_PUBLIC_ENVIRONMENT ?? '')
+
+const storefrontSource = {
+  include: 'editorial/published/**/*.md',
+  exclude: ['editorial/draft/**', 'editorial/private/**'],
+}
+
 export default defineContentConfig({
   collections: {
     editorial: defineCollection({
       type: 'page',
-      source: {
-        include: 'editorial/**/*.md',
-        exclude: ['editorial/draft/**', 'editorial/private/**'],
-      },
+      source: authoring
+        ? [
+            { include: 'editorial/published/**/*.md', exclude: ['editorial/draft/**', 'editorial/private/**'] },
+            { include: 'editorial/private/**/*.md', exclude: ['editorial/draft/**'] },
+          ]
+        : storefrontSource,
       schema: z.object({
-        draft: z.boolean().default(false),
+        draft: z.boolean().default(true),
+        kind: z.enum(['page', 'guide', 'article', 'category', 'faq', 'landing']).optional(),
+        status: z.enum(['draft', 'in-review', 'approved', 'published']).default('draft'),
+        introduction: z.string().optional(),
+        seoTitle: z.string().optional(),
+        seoDescription: z.string().optional(),
+        hero: z.enum(['methods', 'shade', 'care', 'salon']).optional(),
+        heroAlt: z.string().optional(),
+        category: z.string().optional(),
+        slug: z.string().optional(),
+        publishedAt: z.string().optional(),
+        ogFrame: z.enum(['methods', 'shade', 'care', 'salon']).optional(),
+        relatedArticles: z.string().optional(),
+        relatedGuides: z.string().optional(),
+        relatedProducts: z.string().optional(),
+        relatedCollections: z.string().optional(),
+        gallery: z.string().optional(),
+        splitFrame: z.enum(['methods', 'shade', 'care', 'salon']).optional(),
+        splitHeading: z.string().optional(),
+        splitBody: z.string().optional(),
+        actionLabel: z.string().optional(),
+        actionHref: z.string().optional(),
+        contents: z.boolean().optional(),
+        categories: z.string().optional(),
+        group1: z.string().optional(),
+        group2: z.string().optional(),
+        group3: z.string().optional(),
+        group4: z.string().optional(),
+        group5: z.string().optional(),
+        group6: z.string().optional(),
+        question1: z.string().optional(),
+        answer1: z.string().optional(),
+        question2: z.string().optional(),
+        answer2: z.string().optional(),
+        question3: z.string().optional(),
+        answer3: z.string().optional(),
+        question4: z.string().optional(),
+        answer4: z.string().optional(),
+        question5: z.string().optional(),
+        answer5: z.string().optional(),
+        question6: z.string().optional(),
+        answer6: z.string().optional(),
+        updatedAt: z.string().optional(),
       }),
     }),
   },
