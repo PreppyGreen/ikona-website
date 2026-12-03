@@ -49,6 +49,7 @@ const frames = computed(() => {
   const items: {
     id: string
     src: string
+    webp?: string
     srcset?: string
     sizes: string
     alt: string
@@ -63,6 +64,7 @@ const frames = computed(() => {
     items.push({
       id: 'product',
       src: photograph.src,
+      webp: photograph.webp,
       sizes: '(min-width: 64rem) 46rem, (min-width: 48rem) 27.2rem, calc(100vw - 2.5rem)',
       alt: photograph.alt,
       width: photograph.width,

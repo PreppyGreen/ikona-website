@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EditorialFrame } from '#shared/editorial/document'
 import { configuredPackWeights } from '#shared/shopify/retail-catalogue'
-import { editorialFrame } from './frames'
+import { editorialFrame, imageWebp } from './frames'
 
 const props = defineProps<{
   lengths?: { inches: string, title: string, meta: string, body: string, image?: EditorialFrame }[]
@@ -33,16 +33,16 @@ const packs = [
   <section class="editorial-lengths" aria-label="Length comparison">
     <ol class="editorial-length-cards">
       <li v-for="entry in entries" :key="entry.inches">
-        <img
+        <IkonaPhotograph
           v-if="photograph(entry.image)"
           class="editorial-length-photo"
-          :src="photograph(entry.image)?.src"
-          :alt="photograph(entry.image)?.alt"
-          :width="photograph(entry.image)?.width"
-          :height="photograph(entry.image)?.height"
+          :src="photograph(entry.image)?.src || ''"
+          :webp="photograph(entry.image) ? imageWebp(photograph(entry.image)!) : undefined"
+          :alt="photograph(entry.image)?.alt || ''"
+          :width="photograph(entry.image)?.width || 0"
+          :height="photograph(entry.image)?.height || 0"
           loading="lazy"
-          decoding="async"
-        >
+        />
         <p class="editorial-length-figure">{{ entry.inches }}<span> inch</span></p>
         <h3 class="ikona-h3 mt-3 text-espresso">{{ entry.title }}</h3>
         <p class="ikona-small mt-2 text-ink-soft">{{ entry.meta }}</p>

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { editorialSessionEmail } from '../../../utils/editorial-session'
@@ -23,7 +24,11 @@ export default defineEventHandler(async (event) => {
   if (!name || !FILES.has(name)) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
-  setHeader(event, 'content-type', 'image/jpeg')
+  const directory = resolve(process.cwd(), 'config/catalogue/imagery')
+  const webp = resolve(directory, `${name}.webp`)
+  const acceptsWebp = (getHeader(event, 'accept') ?? '').includes('image/webp') && existsSync(webp)
+  setHeader(event, 'content-type', acceptsWebp ? 'image/webp' : 'image/jpeg')
+  setHeader(event, 'vary', 'Accept')
   setHeader(event, 'cache-control', 'private, no-store')
-  return readFile(resolve(process.cwd(), 'config/catalogue/imagery', `${name}.jpg`))
+  return readFile(acceptsWebp ? webp : resolve(directory, `${name}.jpg`))
 })

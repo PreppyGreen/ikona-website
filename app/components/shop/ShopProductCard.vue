@@ -3,9 +3,12 @@ import type { RetailProduct } from '#shared/shopify/retail-catalogue'
 import { productDescriptions, productPhotographs } from '#shared/content/shop'
 import { homePhotographs } from '../home/photography'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   product: RetailProduct
-}>()
+  priority?: boolean
+}>(), {
+  priority: false,
+})
 
 const photograph = computed(() => {
   const key = productPhotographs[props.product.handle]
@@ -17,16 +20,17 @@ const description = computed(() => props.product.description ?? productDescripti
 
 <template>
   <article class="ikona-shop-card">
-    <img
+    <IkonaPhotograph
       v-if="photograph"
       :src="photograph.src"
+      :webp="photograph.webp"
       :alt="photograph.alt"
       :width="photograph.width"
       :height="photograph.height"
       class="aspect-[4/5] w-full object-cover"
-      loading="lazy"
-      decoding="async"
-    >
+      :loading="priority ? 'eager' : 'lazy'"
+      :fetchpriority="priority ? 'high' : undefined"
+    />
     <p v-else class="ikona-caption flex aspect-[4/5] items-end bg-stone p-4 text-espresso">Photograph to be supplied</p>
     <h3 class="ikona-product-title text-espresso">{{ product.title }}</h3>
     <ShopProductFacts :product="product" :description="description" />

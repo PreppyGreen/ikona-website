@@ -17,6 +17,7 @@ import { homePhotographs } from './photography'
             :title="collection.title"
             :detail="collection.detail"
             :src="homePhotographs.collections[collection.id].src"
+            :webp="homePhotographs.collections[collection.id].webp"
             :alt="homePhotographs.collections[collection.id].alt"
             :width="homePhotographs.collections[collection.id].width"
             :height="homePhotographs.collections[collection.id].height"

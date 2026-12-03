@@ -25,6 +25,7 @@ useHead({
 </script>
 
 <template>
+  <NuxtLoadingIndicator color="#400d18" :height="2" :throttle="0" :hide-delay="200" />
   <NuxtRouteAnnouncer />
   <NuxtLayout>
     <NuxtPage />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EditorialFrame } from '#shared/editorial/document'
-import { editorialFrame } from './frames'
+import { editorialFrame, imageWebp } from './frames'
 
 const props = defineProps<{ frame?: EditorialFrame }>()
 const image = computed(() => props.frame ? editorialFrame(props.frame) : null)
@@ -8,13 +8,12 @@ const image = computed(() => props.frame ? editorialFrame(props.frame) : null)
 
 <template>
   <figure v-if="image" class="editorial-bleed">
-    <img
+    <IkonaPhotograph
       :src="image.src"
+      :webp="imageWebp(image)"
       :alt="image.alt"
       :width="image.width"
       :height="image.height"
       loading="lazy"
-      decoding="async"
-    >
-  </figure>
+    /></figure>
 </template>

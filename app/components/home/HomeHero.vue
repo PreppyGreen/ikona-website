@@ -1,6 +1,27 @@
 <script setup lang="ts">
 import { homepage } from '#shared/content/homepage'
 import { homePhotographs } from './photography'
+
+useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'image',
+      type: 'image/webp',
+      href: homePhotographs.hero.desktop.webp,
+      media: '(min-width: 64rem)',
+      fetchpriority: 'high',
+    },
+    {
+      rel: 'preload',
+      as: 'image',
+      type: 'image/webp',
+      href: homePhotographs.hero.mobile.webp,
+      media: '(max-width: 63.99rem)',
+      fetchpriority: 'high',
+    },
+  ],
+})
 </script>
 
 <template>
@@ -21,7 +42,9 @@ import { homePhotographs } from './photography'
       </div>
       <div class="ikona-hero-media">
         <picture class="lg:absolute lg:inset-0">
+          <source type="image/webp" media="(min-width: 64rem)" :srcset="homePhotographs.hero.desktop.webp">
           <source media="(min-width: 64rem)" :srcset="homePhotographs.hero.desktop.src">
+          <source type="image/webp" :srcset="homePhotographs.hero.mobile.webp">
           <img
             :src="homePhotographs.hero.mobile.src"
             :alt="homePhotographs.hero.alt"

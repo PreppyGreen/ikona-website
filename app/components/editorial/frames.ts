@@ -19,6 +19,7 @@ const lifestyle = {
   wave: { ...homePhotographs.collections['invisi-tapes'], alt: 'Caramel blonde hair in a side wave.' },
   portrait: {
     src: homePhotographs.hero.desktop.src,
+    webp: homePhotographs.hero.desktop.webp,
     width: homePhotographs.hero.desktop.width,
     height: homePhotographs.hero.desktop.height,
     alt: 'A campaign portrait with long hair on a burgundy ground.',
@@ -28,6 +29,11 @@ const lifestyle = {
   care: { ...homePhotographs.journal.care, alt: 'A honey-blonde chignon, seen from behind.' },
   salon: { ...homePhotographs.salon, alt: 'A salon interior with a burgundy chair and a quiet window.' },
 } as const
+
+export function imageWebp(image: object) {
+  const value = (image as { webp?: unknown }).webp
+  return typeof value === 'string' ? value : undefined
+}
 
 export function editorialFrame(frame: EditorialFrame) {
   if (frame in catalogue) {

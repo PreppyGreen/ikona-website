@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EditorialBlock, EditorialPart } from '#shared/editorial/document'
 import { developmentCustomerPath } from '#shared/editorial/development'
-import { editorialFrame } from './frames'
+import { editorialFrame, imageWebp } from './frames'
 
 const props = withDefaults(defineProps<{
   blocks: EditorialBlock[]
@@ -101,15 +101,15 @@ function reversed(index: number) {
       <EditorialClosingStatement v-else-if="block.type === 'closing'" :kicker="block.kicker" :heading="block.heading" :body="block.body" :action="block.action" :href="present(block.href)" />
       <EditorialShadeRow v-else-if="block.type === 'shades'" :heading="block.heading" :body="block.body" :action="block.action" :href="present(block.href)" />
       <figure v-else-if="block.type === 'figure' && block.frame" class="mt-8">
-        <img
+        <IkonaPhotograph
           class="aspect-[3/2] w-full object-cover"
           :src="editorialFrame(block.frame).src"
+          :webp="imageWebp(editorialFrame(block.frame))"
           :alt="block.caption || editorialFrame(block.frame).alt"
           :width="editorialFrame(block.frame).width"
           :height="editorialFrame(block.frame).height"
           loading="lazy"
-          decoding="async"
-        >
+        />
         <figcaption v-if="block.caption" class="ikona-caption mt-3 text-ink-soft">{{ block.caption }}</figcaption>
       </figure>
     </template>

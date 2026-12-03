@@ -3,6 +3,7 @@ const props = defineProps<{
   frames: {
     id: string
     src: string
+    webp?: string
     srcset?: string
     sizes: string
     alt: string
@@ -86,9 +87,10 @@ function thumbLabel(id: string) {
 <template>
   <div v-if="current" class="ikona-product-gallery">
     <div class="ikona-product-frame">
-      <img
+      <IkonaPhotograph
         class="ikona-product-photo"
         :src="current.src"
+        :webp="current.webp"
         :srcset="current.srcset"
         :sizes="current.sizes"
         :alt="current.alt"
@@ -96,10 +98,8 @@ function thumbLabel(id: string) {
         :height="current.height"
         :data-fit="current.fit"
         :style="current.fit === 'contain' ? { '--photo-width': `${current.width}px` } : undefined"
-        decoding="async"
         fetchpriority="high"
-      >
-    </div>
+      /></div>
     <p class="ikona-caption ikona-product-caption text-ink-soft">{{ current.caption }}</p>
     <ul v-if="frames.length > 1" class="ikona-product-thumbs">
       <li v-for="frame in frames" :key="frame.id">

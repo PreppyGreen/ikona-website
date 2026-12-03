@@ -21,15 +21,14 @@ import { homePhotographs } from './photography'
           </IkonaButton>
         </div>
       </div>
-      <img
+      <IkonaPhotograph
         :src="homePhotographs.salon.src"
+        :webp="homePhotographs.salon.webp"
         :alt="homePhotographs.salon.alt"
         :width="homePhotographs.salon.width"
         :height="homePhotographs.salon.height"
         class="aspect-[16/9] w-full object-cover md:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[32rem]"
         loading="lazy"
-        decoding="async"
-      >
-    </div>
+      /></div>
   </section>
 </template>

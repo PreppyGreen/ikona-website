@@ -35,14 +35,14 @@ const cards = computed(() => (['genius-wefts', 'nano-extensions', 'invisi-tapes'
     <ul class="editorial-discovery-list mt-6">
       <li v-for="card in cards" :key="card.handle">
         <a class="editorial-discovery-card" :href="card.href">
-          <img
+          <IkonaPhotograph
             :src="card.image.src"
+            :webp="card.image.webp"
             :alt="card.image.alt"
             :width="card.image.width"
             :height="card.image.height"
             loading="lazy"
-            decoding="async"
-          >
+          />
           <span class="editorial-discovery-copy">
             <span class="ikona-product-title text-espresso">{{ card.title }}</span>
             <span class="ikona-small text-ink-soft">{{ card.detail }}</span>

@@ -69,6 +69,7 @@ export default defineNuxtConfig({
       },
     },
   },
+  ...(process.env.NUXT_BUILD_DIR ? { buildDir: process.env.NUXT_BUILD_DIR } : {}),
   nitro: {
     preset: 'aws-lambda',
     ...(process.env.IKONA_ISOLATED_OUTPUT ? { output: { dir: process.env.IKONA_ISOLATED_OUTPUT } } : {}),

@@ -2,6 +2,7 @@
 import { shopClosing, shopGuides, shopMethods, shopPage } from '#shared/content/shop'
 import { shadePhotographs } from '#shared/content/shade-photography'
 import lengthPhotograph from '../../config/catalogue/imagery/hair-extensions-collection.jpg'
+import lengthPhotographWebp from '../../config/catalogue/imagery/hair-extensions-collection.webp'
 import { homePhotographs } from '../components/home/photography'
 
 const requestUrl = useRequestURL()
@@ -45,16 +46,15 @@ useHead(() => ({
                   decoding="async"
                 >
               </span>
-              <img
+              <IkonaPhotograph
                 v-else
                 class="ikona-shop-guide-image"
                 :src="lengthPhotograph"
+                :webp="lengthPhotographWebp"
                 alt="Development photograph of a weft, nanos and tapes, shown at length. Not a commercial colour reference."
                 width="1200"
                 height="1500"
-                decoding="async"
-              >
-            </span>
+              /></span>
             <span class="ikona-shop-guide-copy">
               <h2 class="ikona-h4 text-espresso">{{ guide.title }}</h2>
               <p class="ikona-shop-guide-description">{{ guide.description }}</p>
@@ -74,15 +74,14 @@ useHead(() => ({
             :class="index % 2 === 1 ? 'ikona-shop-method-photo-end md:order-2' : ''"
             :aria-label="method.action"
           >
-            <img
+            <IkonaPhotograph
               :src="homePhotographs.collections[method.image].src"
+              :webp="homePhotographs.collections[method.image].webp"
               :alt="homePhotographs.collections[method.image].alt"
               :width="homePhotographs.collections[method.image].width"
               :height="homePhotographs.collections[method.image].height"
               loading="lazy"
-              decoding="async"
-            >
-          </a>
+            /></a>
           <div>
             <h2 class="ikona-h1 text-espresso">{{ method.title }}</h2>
             <p class="ikona-intro mt-3 text-espresso">{{ method.intro }}</p>

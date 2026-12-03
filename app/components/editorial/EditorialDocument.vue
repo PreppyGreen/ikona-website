@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EditorialDocument } from '#shared/editorial/document'
 import { catalogueName, publicEditorialPath, readingMinutes } from '#shared/editorial/document'
-import { editorialFrame } from './frames'
+import { editorialFrame, imageWebp } from './frames'
 
 const props = withDefaults(defineProps<{
   document: EditorialDocument
@@ -138,16 +138,16 @@ useHead(() => ({
     </header>
 
     <div v-if="showHero && heroImage" class="ikona-container">
-      <img
+      <IkonaPhotograph
         :class="heroClass"
         :style="heroPosition"
         :src="heroImage.src"
+        :webp="imageWebp(heroImage)"
         :alt="document.heroAlt"
         :width="heroImage.width"
         :height="heroImage.height"
-        decoding="async"
-      >
-    </div>
+        fetchpriority="high"
+      /></div>
 
     <div class="editorial-body ikona-container">
       <div v-if="document.kind === 'landing'" class="grid gap-8 lg:gap-10">
@@ -162,14 +162,15 @@ useHead(() => ({
           </ul>
         </nav>
         <section v-if="featured && featured.hero" class="grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
-          <img
+          <IkonaPhotograph
             class="aspect-[3/2] w-full object-cover"
             :src="editorialFrame(featured.hero).src"
+            :webp="imageWebp(editorialFrame(featured.hero))"
             :alt="editorialFrame(featured.hero).alt"
             :width="editorialFrame(featured.hero).width"
             :height="editorialFrame(featured.hero).height"
-            decoding="async"
-          >
+            fetchpriority="high"
+          />
           <div>
             <p class="ikona-eyebrow text-espresso">{{ featured.category || 'Journal' }}</p>
             <h2 class="editorial-feature-title mt-2 text-espresso">
@@ -189,6 +190,7 @@ useHead(() => ({
               :title="card.title"
               :description="card.description"
               :src="editorialFrame(card.hero).src"
+              :webp="imageWebp(editorialFrame(card.hero))"
               :alt="editorialFrame(card.hero).alt"
               :width="editorialFrame(card.hero).width"
               :height="editorialFrame(card.hero).height"
@@ -208,6 +210,7 @@ useHead(() => ({
               :title="card.title"
               :description="card.description"
               :src="editorialFrame(card.hero).src"
+              :webp="imageWebp(editorialFrame(card.hero))"
               :alt="editorialFrame(card.hero).alt"
               :width="editorialFrame(card.hero).width"
               :height="editorialFrame(card.hero).height"
@@ -256,15 +259,15 @@ useHead(() => ({
       </div>
       <div v-if="showReading && (split || gallery.length)" class="mt-10" :class="document.kind === 'page' ? 'editorial-wide mx-auto' : 'editorial-measure'">
         <section v-if="split && document.splitHeading" class="grid items-center gap-6 bg-stone p-5 md:grid-cols-2 md:p-8">
-          <img
+          <IkonaPhotograph
             class="aspect-[4/3] w-full object-cover"
             :src="split.src"
+            :webp="imageWebp(split)"
             :alt="split.alt"
             :width="split.width"
             :height="split.height"
             loading="lazy"
-            decoding="async"
-          >
+          />
           <div>
             <h2 class="ikona-h3 text-espresso">{{ document.splitHeading }}</h2>
             <p class="ikona-body mt-4 text-espresso">{{ document.splitBody }}</p>
@@ -273,15 +276,15 @@ useHead(() => ({
         <ul v-if="gallery.length" class="editorial-gallery grid gap-6" :class="[split && document.splitHeading ? 'mt-10' : '', document.kind === 'page' ? 'md:grid-cols-2' : 'md:grid-cols-2 xl:grid-cols-3']">
           <li v-for="item in gallery" :key="item.frame">
             <figure>
-              <img
+              <IkonaPhotograph
                 class="aspect-[4/3] w-full object-cover"
                 :src="item.image.src"
+                :webp="imageWebp(item.image)"
                 :alt="item.image.alt"
                 :width="item.image.width"
                 :height="item.image.height"
                 loading="lazy"
-                decoding="async"
-              >
+              />
               <figcaption class="ikona-caption mt-3 text-ink-soft">{{ item.image.alt }}</figcaption>
             </figure>
           </li>
@@ -309,6 +312,7 @@ useHead(() => ({
               :title="card.title"
               :description="card.description"
               :src="editorialFrame(card.hero).src"
+              :webp="imageWebp(editorialFrame(card.hero))"
               :alt="editorialFrame(card.hero).alt"
               :width="editorialFrame(card.hero).width"
               :height="editorialFrame(card.hero).height"

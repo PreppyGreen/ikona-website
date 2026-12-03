@@ -39,6 +39,7 @@ function journalHref(id: string) {
             :title="article.title"
             :description="article.description"
             :src="homePhotographs.journal[article.id].src"
+            :webp="homePhotographs.journal[article.id].webp"
             :alt="homePhotographs.journal[article.id].alt"
             :width="homePhotographs.journal[article.id].width"
             :height="homePhotographs.journal[article.id].height"

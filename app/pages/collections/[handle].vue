@@ -85,16 +85,16 @@ function photographFor(product: RetailProduct) {
           The collection list was incomplete.
         </IkonaNotice>
         <div v-if="presentation === 'feature' && featured" class="ikona-shop-feature mt-10">
-          <img
+          <IkonaPhotograph
             v-if="photographFor(featured)"
             :src="photographFor(featured)!.src"
+            :webp="photographFor(featured)!.webp"
             :alt="photographFor(featured)!.alt"
             :width="photographFor(featured)!.width"
             :height="photographFor(featured)!.height"
             class="ikona-shop-feature-photo"
-            loading="lazy"
-            decoding="async"
-          >
+            fetchpriority="high"
+          />
           <p v-else class="ikona-caption ikona-shop-feature-photo flex items-end bg-stone p-4 text-espresso">Photograph to be supplied</p>
           <div>
             <h2 class="ikona-h2 text-espresso">{{ featured.title }}</h2>
@@ -102,8 +102,8 @@ function photographFor(product: RetailProduct) {
           </div>
         </div>
         <ul v-else class="ikona-shop-grid">
-          <li v-for="product in products" :key="product.handle">
-            <ShopProductCard :product="product" />
+          <li v-for="(product, index) in products" :key="product.handle">
+            <ShopProductCard :product="product" :priority="index === 0" />
           </li>
         </ul>
       </template>

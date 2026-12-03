@@ -147,6 +147,8 @@ The content-security policy allows fonts from `'self'` only.
 
 Montserrat 200 is the editorial introduction. Montserrat 300 is the homepage hero and its supporting description. Montserrat 300 italic is the word “ICONIC.” in that hero. Montserrat 400 is body, small text, prices, form labels, captions, and the line “Exceptional hair. Effortless confidence.” Montserrat 500 is navigation, eyebrows, and buttons. Cormorant Garamond 500 is display, H1 to H4, and product titles. No heavier weight is loaded.
 
+The brand files use `font-display: swap`. Adjusted fallback faces keep the line length stable if a file arrives after the first paint, and the page is not hidden while fonts load. Montserrat 300, Montserrat 300 italic, Montserrat 400, Montserrat 500, and Cormorant Garamond 500 are preloaded from the first HTML response. The same document keeps those files for later pages, so client-side navigation does not request them again.
+
 The homepage hero uses `.ikona-hero`: Montserrat Light 300, uppercase, with 0.06em tracking and a line height of 1.05. “WHERE HAIR BECOMES” is hero ivory `#F5EBDD`. “ICONIC.” is `.ikona-hero-accent`: the same size and line height, in genuine Montserrat Light Italic 300, coloured with the champagne token. The supporting description uses `.ikona-hero-intro`: Montserrat Light 300, in the ordinary ivory token. Below 64rem it is 1.0625rem with a line height of 1.5. From 64rem it is 1.25rem with a line height of 1.6. These colours stay on the hero. Each phrase is a `.ikona-hero-line`. From 64rem those lines are blocks and the accent stays on the second line, so the desktop heading is:
 
 WHERE HAIR
