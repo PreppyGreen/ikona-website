@@ -17,7 +17,12 @@ jobs:
       - checkout
       - run:
           name: Install AWS SAM CLI
-          command: pip3 install --no-cache-dir aws-sam-cli
+          command: |
+            apt-get update
+            apt-get install -y python3 python3-venv
+            python3 -m venv /opt/aws-tools
+            /opt/aws-tools/bin/pip install --no-cache-dir aws-sam-cli
+            ln -sf /opt/aws-tools/bin/sam /usr/local/bin/sam
       - run:
           name: Install Playwright browser
           command: npx playwright install --with-deps chromium
@@ -52,7 +57,15 @@ jobs:
           command: npm ci && npm run build
           environment:
             NUXT_TELEMETRY_DISABLED: "1"
-      - run: pip3 install --no-cache-dir aws-sam-cli awscli
+      - run:
+          name: Install AWS SAM and AWS CLI
+          command: |
+            apt-get update
+            apt-get install -y python3 python3-venv
+            python3 -m venv /opt/aws-tools
+            /opt/aws-tools/bin/pip install --no-cache-dir aws-sam-cli awscli
+            ln -sf /opt/aws-tools/bin/sam /usr/local/bin/sam
+            ln -sf /opt/aws-tools/bin/aws /usr/local/bin/aws
       - run:
           name: Assume the environment role with CircleCI OIDC
           command: |

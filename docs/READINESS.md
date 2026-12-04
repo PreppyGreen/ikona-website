@@ -78,7 +78,7 @@ On the local development server, published editorial responses are `public, max-
 | UAT production build | Passed. Client 9.56 MB (8.20 MB gzip). Nitro 2.67 MB. Nuxt Content processed 15 published files. |
 | Lambda invoke | Payload 2.0 checks passed, including origin-secret rotation with the fixture secrets in the script |
 | Customer routes on that bundle | The routes listed above returned 200. Closed routes returned 404. `/stories/our-story` returned 301 to `/about`. |
-| `npm run validate:infra` | Passed with AWS SAM CLI 1.174.1. `website.yaml`, `certificate.yaml`, and `cloudfront-alarms.yaml` are valid. The command does not deploy. |
+| `npm run validate:infra` | Passed locally with AWS SAM CLI 1.174.1. `website.yaml`, `certificate.yaml`, and `cloudfront-alarms.yaml` are valid. The command does not deploy. The first CircleCI verify failed because `pip3` is not in the Node 24 image. The job now installs Python and SAM inside a virtual environment. |
 | Public assets | The client bundle contains the fixture and approval-note labels that belong to the editorial components. It does not contain the private fixture articles. The generated published sources do not contain those fixtures, the compatibility drafts, or a Shopify token. `.env` is not in the change set. |
 | Preserved work | Recent customer routes, copy, and imagery stay in the build. Frozen Phase 4D and professionals-engagement screenshots that the browser tests rewrote were restored. |
 | Shopify write scripts | Not run. |
