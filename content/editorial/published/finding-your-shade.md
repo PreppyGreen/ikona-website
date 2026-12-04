@@ -4,8 +4,8 @@ slug: finding-your-shade
 description: How to use the IKONA shade photographs and the product page, without a matching promise.
 introduction: Shade is chosen on the product page. The photographs on the site are the current development swatches. They are a starting point, not a guarantee of a match.
 kind: article
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Finding your shade | IKONA Hair
 seoDescription: IKONA shade choice stays on the product page. Development photographs are not a verified colour match.
 hero: shade-hero
@@ -13,6 +13,7 @@ heroAlt: Wavy hair in a range of shades, from dark brown to blonde.
 ogFrame: shade-hero
 category: Shade matching
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 relatedArticles: choosing-a-method, hair-care
 relatedProducts: genius-weft
 ctaHeading: Become iconic with IKONA
@@ -24,7 +25,7 @@ Hair is rarely one flat colour. Light, texture and the hair already on your head
 
 ## What you can use today
 
-The [shade match](/shade-match) page shows the six development photographs used across the site: Espresso, Dark Chocolate, Chestnut, Caramel, Honey Blonde and Champagne Blonde. Those names come from the development catalogue. They are not a certified colour reference.
+The [shade match](/#shade-match) page shows the six development photographs used across the site: Espresso, Dark Chocolate, Chestnut, Caramel, Honey Blonde and Champagne Blonde. Those names come from the development catalogue. They are not a certified colour reference.
 
 The shades you can buy are the ones shown on the product page. If a shade is unavailable, the product page says so. This article does not repeat a price.
 

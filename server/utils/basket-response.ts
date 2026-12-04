@@ -10,7 +10,7 @@ const BASKET_MAX_AGE = 60 * 60 * 24 * 10
 
 export function privateBasket(event: Parameters<typeof setHeader>[0]) {
   setHeader(event, 'cache-control', PRIVATE_CACHE_CONTROL)
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
 }
 
 export function storeBasketCookie(event: Parameters<typeof setHeader>[0], cartId: string | null) {

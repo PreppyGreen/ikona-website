@@ -25,7 +25,6 @@ const emit = defineEmits<{
   }]
 }>()
 
-const developmentOpen = useDevelopmentEditorial()
 const firstName = ref(props.firstName)
 const lastName = ref(props.lastName)
 const businessName = ref('')
@@ -35,7 +34,6 @@ const methods = ref<string[]>([])
 const instagram = ref('')
 const website = ref('')
 const declaration = ref(false)
-const privacy = ref(false)
 
 const emailParts = computed(() => props.email.split(/([.@])/))
 
@@ -122,14 +120,10 @@ function onSubmit(event: Event) {
       <p v-if="errors.declaration" class="ikona-caption -mt-4 text-error" role="alert">{{ errors.declaration }}</p>
       <p class="ikona-caption text-ink-soft">
         We use these details to review your application.
-        <a v-if="developmentOpen" class="ikona-text-link" href="/privacy-policy">Privacy policy</a>
-        <button v-else type="button" class="ikona-text-link" @click="privacy = true">Privacy policy</button>
+        <a class="ikona-text-link" href="/privacy-policy">Privacy policy</a>
       </p>
       <IkonaButton type="submit" :loading="submitting" :disabled="submitting">Submit application</IkonaButton>
     </div>
-    <IkonaDialog :open="privacy" title="Privacy policy is not published yet" @close="privacy = false">
-      <p>Privacy policy does not open a further page.</p>
-    </IkonaDialog>
   </form>
 </template>
 

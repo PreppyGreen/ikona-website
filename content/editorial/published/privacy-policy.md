@@ -4,13 +4,14 @@ slug: privacy-policy
 description: Draft privacy notice for the IKONA website. Retention periods and a customer-care contact are not yet set.
 introduction: This draft explains what the development website does with a basket, a sign-in and an order. It is not the final privacy notice, and it does not invent a retention period or a contact address.
 kind: page
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Privacy policy | IKONA Hair
 seoDescription: Draft privacy notice for IKONA Hair Limited. Account and order records stay with the shop. A final notice is not yet approved.
 category: Customer care
 crumb: Privacy policy
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 actionLabel: Contact us
 actionHref: /contact
 ---

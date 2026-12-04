@@ -28,7 +28,7 @@ if (import.meta.server) {
 useSeoMeta({
   title: 'Shade match | IKONA Hair',
   description: 'Development shade photographs for the IKONA collection. The shade you can buy is shown on the product page.',
-  robots: 'noindex, nofollow',
+  robots: 'noindex, nofollow, noarchive',
 })
 </script>
 

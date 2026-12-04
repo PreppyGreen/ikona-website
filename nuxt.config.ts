@@ -2,6 +2,9 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { CONTENT_DATABASE_FILENAME } from './shared/content/database-file'
+import { embedPublishedEditorial } from './scripts/embed-published-editorial.mjs'
+
+embedPublishedEditorial()
 
 const isProduction = process.env.NODE_ENV === 'production'
 const certificatePath = resolve('.certs/localhost.pem')
@@ -126,6 +129,7 @@ export default defineNuxtConfig({
     public: {
       siteUrl: localHttps ? 'https://localhost:3000' : 'http://127.0.0.1:3000',
       environment: 'local',
+      indexLive: '',
       accountDevUi: false,
       professionalDeskPreview: false,
       shopifyAdminClientId: process.env.NUXT_SHOPIFY_ADMIN_CLIENT_ID ?? '',
@@ -138,9 +142,9 @@ export default defineNuxtConfig({
       meta: [
         {
           name: 'description',
-          content: 'Draft IKONA Hair storefront. Catalogue and editorial pages are not yet published.',
+          content: 'IKONA Hair. Where hair becomes iconic.',
         },
-        { name: 'robots', content: 'noindex, nofollow' },
+        { name: 'robots', content: 'noindex, nofollow, noarchive' },
       ],
     },
   },
@@ -203,5 +207,12 @@ export default defineNuxtConfig({
     '/admin/professionals': { security: { headers: adminFrameHeaders(isProduction) } },
     '/admin/professionals/**': { security: { headers: adminFrameHeaders(isProduction) } },
     '/journal/caring-for-extensions': { redirect: { to: '/haircare-guide', statusCode: 301 } },
+    '/stories/our-story': { redirect: { to: '/about', statusCode: 301 } },
+    '/stories/hair-quality': { redirect: { to: '/hair-quality', statusCode: 301 } },
+    '/stories/delivery-returns': { redirect: { to: '/delivery-returns', statusCode: 301 } },
+    '/stories/contact': { redirect: { to: '/contact', statusCode: 301 } },
+    '/guides/length': { redirect: { to: '/length-guide', statusCode: 301 } },
+    '/guides/colour': { redirect: { to: '/colour-guide', statusCode: 301 } },
+    '/guides/hair-care': { redirect: { to: '/haircare-guide', statusCode: 301 } },
   },
 })

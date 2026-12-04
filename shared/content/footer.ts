@@ -42,27 +42,27 @@ export const footerGroups: FooterGroup[] = [
       { label: 'Genius Wefts', href: '/collections/genius-wefts' },
       { label: 'Nanos', href: '/collections/nano-extensions' },
       { label: 'Invisi Tapes', href: '/collections/invisi-tapes' },
-      { label: 'Shade match', href: '/#shade-match', plannedPath: '/shade-match' },
-      { label: 'Length guide', plannedPath: '/length-guide' },
+      { label: 'Shade match', href: '/colour-guide' },
+      { label: 'Length guide', href: '/length-guide' },
     ],
   },
   {
     id: 'care',
     title: 'Customer care',
     links: [
-      { label: 'Contact us', plannedPath: '/contact' },
-      { label: 'Delivery & returns', plannedPath: '/delivery-returns' },
-      { label: 'Frequently asked questions', plannedPath: '/faq' },
-      { label: 'Hair care guide', plannedPath: '/haircare-guide' },
-      { label: 'My account', plannedPath: '/account' },
+      { label: 'Contact us', href: '/contact' },
+      { label: 'Delivery & returns', href: '/delivery-returns' },
+      { label: 'Frequently asked questions', href: '/faq' },
+      { label: 'Hair care guide', href: '/haircare-guide' },
+      { label: 'My account', href: '/account' },
     ],
   },
   {
     id: 'discover',
     title: 'Discover IKONA',
     links: [
-      { label: 'Our story', href: '/#story', plannedPath: '/about' },
-      { label: 'The journal', href: '/#journal', plannedPath: '/journal' },
+      { label: 'Our story', href: '/about' },
+      { label: 'The journal', href: '/journal' },
       { label: 'Professional access', href: '/professionals' },
       { label: 'Apply for professional access', href: '/professionals/apply' },
     ],
@@ -76,7 +76,10 @@ export function footerHref(link: FooterDestination, openPaths: ReadonlySet<strin
   return link.href
 }
 
-export function legalHref(link: { id: string, plannedPath?: string }, openPaths: ReadonlySet<string> | null): string | undefined {
+export function legalHref(link: { id: string, href?: string, plannedPath?: string }, openPaths: ReadonlySet<string> | null): string | undefined {
+  if (link.href) {
+    return link.href
+  }
   if (!openPaths) {
     return undefined
   }
@@ -84,7 +87,7 @@ export function legalHref(link: { id: string, plannedPath?: string }, openPaths:
 }
 
 export const legalLinks = [
-  { id: 'privacy', label: 'Privacy policy', plannedPath: '/privacy-policy' },
-  { id: 'terms', label: 'Terms & conditions', plannedPath: '/terms' },
-  { id: 'cookies', label: 'Cookie policy', plannedPath: '/cookie-policy' },
+  { id: 'privacy', label: 'Privacy policy', href: '/privacy-policy' },
+  { id: 'terms', label: 'Terms & conditions', href: '/terms' },
+  { id: 'cookies', label: 'Cookie policy', href: '/cookie-policy' },
 ] as const

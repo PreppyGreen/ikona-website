@@ -14,28 +14,30 @@ const CLOSED_PATHS = [
 
 const CUSTOMER_EDITORIAL_PATHS = [
   ['/about', 'Where hair becomes iconic.'],
-  ['/stories/our-story', 'Where hair becomes iconic.'],
   ['/hair-quality', 'Beautiful hair begins with quality.'],
-  ['/stories/hair-quality', 'Beautiful hair begins with quality.'],
   ['/guides/methods', 'Three methods. Endless possibilities.'],
   ['/length-guide', 'Find your perfect length.'],
-  ['/guides/length', 'Find your perfect length.'],
   ['/colour-guide', 'Colour guide'],
-  ['/guides/colour', 'Colour guide'],
   ['/haircare-guide', 'Hair care guide'],
-  ['/guides/hair-care', 'Hair care guide'],
   ['/faq', 'Frequently asked questions'],
   ['/delivery-returns', 'Delivery and returns'],
-  ['/stories/delivery-returns', 'Delivery and returns'],
   ['/contact', 'Contact us'],
-  ['/stories/contact', 'Contact us'],
   ['/journal', 'The IKONA Journal'],
   ['/journal/choosing-a-method', 'Wefts, nanos or tapes: which extensions are right for you?'],
   ['/journal/finding-your-shade', 'Finding your perfect hair extension shade'],
-  ['/shade-match', 'Shade match'],
   ['/privacy-policy', 'Privacy policy'],
   ['/terms', 'Terms and conditions'],
   ['/cookie-policy', 'Cookie policy'],
+] as const
+
+const EDITORIAL_REDIRECTS = [
+  ['/stories/our-story', '/about'],
+  ['/stories/hair-quality', '/hair-quality'],
+  ['/guides/length', '/length-guide'],
+  ['/guides/colour', '/colour-guide'],
+  ['/guides/hair-care', '/haircare-guide'],
+  ['/stories/delivery-returns', '/delivery-returns'],
+  ['/stories/contact', '/contact'],
 ] as const
 
 function editorEmail() {
@@ -73,7 +75,14 @@ test('unpublished editorial routes stay out of public pages and search', async (
   expect(html).toContain('href="/journal/choosing-a-method"')
   expect(html).toContain('href="/about"')
   expect(html).toContain('href="/hair-quality"')
-  expect(html).toContain('href="/shade-match"')
+  expect(html).toContain('href="/colour-guide"')
+  expect(html).not.toContain('href="/shade-match"')
+
+  for (const [path, target] of EDITORIAL_REDIRECTS) {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status(), path).toBe(301)
+    expect(response.headers().location, path).toContain(target)
+  }
   expect(html).not.toContain('Grid fixture')
   expect(html).not.toContain('Approval notes')
 
@@ -81,7 +90,7 @@ test('unpublished editorial routes stay out of public pages and search', async (
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)
     expect(response.headers()['x-robots-tag'] ?? '', path).toContain('noindex')
-    expect(response.headers()['cache-control'] ?? '', path).toContain('private')
+    expect(response.headers()['cache-control'] ?? '', path).toContain('public')
     const body = await response.text()
     expect(body, path).toContain(title)
     if (path === '/journal/choosing-a-method' || path === '/hair-quality') {
@@ -108,7 +117,7 @@ test('unpublished editorial routes stay out of public pages and search', async (
       expect(body, path).not.toContain('Shop the collection')
       expect(body, path).not.toContain('editorial-cta')
     }
-    if (path === '/delivery-returns' || path === '/stories/delivery-returns' || path === '/contact' || path === '/stories/contact' || path === '/faq') {
+    if (path === '/delivery-returns' || path === '/contact' || path === '/faq') {
       const crumbs = body.match(/aria-label="Breadcrumb"[\s\S]*?<\/nav>/)?.[0] ?? ''
       expect(crumbs, path).toContain('Home')
       expect(crumbs, path).toContain(title)
@@ -187,7 +196,7 @@ test('guide pages keep a readable comparison, contents, and collection cards', a
 
   for (const width of [320, 375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/preview/editorial/methods')
+    await page.goto('/guides/methods')
     await expect(page.getByRole('heading', { level: 1, name: 'Three methods. Endless possibilities.' })).toBeVisible()
     await expect(page.getByText('Beautiful length. Statement volume.')).toBeVisible()
     expect(await overflow(), `${width}px methods`).toBeLessThanOrEqual(1)
@@ -206,11 +215,10 @@ test('guide pages keep a readable comparison, contents, and collection cards', a
   await expect(page.getByRole('link', { name: 'Explore Nanos' })).toHaveAttribute('href', '/collections/nano-extensions')
   await expect(page.getByRole('link', { name: 'Explore Invisi Tapes' })).toHaveAttribute('href', '/collections/invisi-tapes')
   await expect(page.getByText('What is not included')).toHaveCount(0)
-  await page.getByText('Approval notes').click()
-  await expect(page.locator('.editorial-review')).toContainText('Application technique')
+  await expect(page.getByText('Approval notes')).toHaveCount(0)
 
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/preview/editorial/length')
+  await page.goto('/length-guide')
   expect(await page.locator('.editorial-length-cards').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(3)
   await expect(page.getByText('Illustrative length guide.')).toBeVisible()
   await expect(page.getByText('Approximately 51 cm.')).toBeVisible()
@@ -224,28 +232,26 @@ test('guide pages keep a readable comparison, contents, and collection cards', a
   await expect(page.getByText('The price there is the price charged.')).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Length guide')
 
-  await page.goto('/preview/editorial/our-story')
+  await page.goto('/about')
   await expect(page.getByText('Draft')).toHaveCount(0)
   await expect(page.getByText(/Updated/)).toHaveCount(0)
   await expect(page.locator('.editorial-prose').getByText('17571770')).toHaveCount(0)
-  await expect(page.getByText('Approval notes')).toBeVisible()
-  await page.getByText('Approval notes').click()
-  await expect(page.locator('.editorial-review')).toContainText('17571770')
+  await expect(page.getByText('Approval notes')).toHaveCount(0)
+  await expect(page.getByText('Approval record')).toHaveCount(0)
   await expect(page.getByText('What is withheld')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Shop the collection' })).toHaveAttribute('href', '/shop')
   await expect(page.getByText('More than hair. A signature of who you are.')).toHaveCount(1)
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Home / Our story')
 
-  await page.goto('/preview/editorial/hair-quality')
+  await page.goto('/hair-quality')
   await expect(page.getByText(/Updated/)).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Discover your shade' })).toHaveAttribute('href', '/shade-match')
+  await expect(page.getByRole('link', { name: 'Discover your shade' })).toHaveAttribute('href', '/colour-guide')
 
-  await page.goto('/preview/editorial/professional-access')
+  await page.goto('/professionals')
   const apply = page.locator('#main').getByRole('link', { name: 'Apply for professional access' })
   await expect(apply.first()).toHaveAttribute('href', '/professionals/apply')
-  await expect(page.getByRole('heading', { name: 'Exclusive professional pricing.' })).toBeVisible()
-  await expect(page.locator('.editorial-header-actions').getByRole('link', { name: 'Already registered? Sign in' })).toHaveAttribute('href', '/account/login')
-  await expect(page.locator('#main img[alt*="salon"]')).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: 'Exclusive pricing' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Already registered? Sign in' }).first()).toHaveAttribute('href', '/account/login')
   await expect(page.getByText(/Updated/)).toHaveCount(0)
 })
 

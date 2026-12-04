@@ -1,8 +1,6 @@
 # Content and photography completion register
 
-Updated on 3 December 2026. This is the internal list of what the development website still needs before publication. The pages below are available on the local development server so they can be reviewed. They are drafts. A production build does not serve the private editorial files.
-
-Do not treat a row here as an approved claim. Product specifications, supplier credentials, certifications, founder history, and commercial policy stay blank until they are verified.
+Updated on 4 December 2026. The accepted customer pages are in the production build. This register still lists the facts, photographs, and commercial terms that are withheld. A row here is not an approved claim. See `docs/READINESS.md`.
 
 ## Pages
 

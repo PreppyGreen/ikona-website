@@ -4,8 +4,8 @@ slug: hair-care
 description: Draft hair care guide. The care instructions themselves are not approved.
 introduction: A care routine for IKONA extensions has not been approved. This page names the subjects and does not invent the instructions.
 kind: guide
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Hair care guide | IKONA Hair
 seoDescription: The IKONA hair care guide is drafted. Washing, heat, colouring and removal instructions are awaiting approval.
 hero: care
@@ -13,6 +13,7 @@ heroAlt: Development photograph of hair. Not approved commercial photography.
 ogFrame: care
 category: Guides
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 contents: true
 relatedCollections: hair-extensions
 ---

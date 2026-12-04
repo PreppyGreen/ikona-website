@@ -4,8 +4,8 @@ slug: hair-quality
 description: The IKONA collection is shaped by colour, texture, movement and the three extension methods.
 introduction: Beautiful hair is about more than length. It's the movement, the colour, the texture and the confidence that comes with feeling entirely yourself. At IKONA, we believe every detail matters.
 kind: page
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Beautiful hair begins with quality | IKONA Hair
 crumb: Hair quality
 seoDescription: Colour, texture and movement in the IKONA collection, with Genius Wefts, Nanos and Invisi Tapes in 20, 22 and 24 inches.
@@ -15,6 +15,7 @@ heroPosition: center
 ogFrame: weft-texture
 category: The IKONA difference
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 relatedCollections: hair-extensions, genius-wefts, nano-extensions, invisi-tapes
 discoveryHeading: The collection
 discoveryIntro: Three methods, six shades and three lengths. Prices are shown on each product page.
@@ -29,7 +30,7 @@ body: From soft, understated tones to richer, more dramatic shades, the IKONA co
 heading: Colour, movement and dimension
 body: Hair is never simply one colour. Light, texture and movement all contribute to the way a shade appears. Explore six shades, from deep Espresso to luminous Champagne Blonde, and discover the possibilities for your next transformation.
 action: Discover your shade
-href: /shade-match
+href: /colour-guide
 :::
 
 :::bleed brunette
@@ -48,10 +49,3 @@ action: Discover the haircare guide
 href: editorial:hair-care
 :::
 
-:::note
-
-## Approval record
-
-Verified quality information is still required before this page can describe fibre, construction or care beyond the catalogue lengths, shades and pack weights. Origin, processing, certifications, ethical sourcing and any promise about how long the hair will last are not stated. Shade names and swatches are the development catalogue. They are not a commercial colour-matching reference. The texture and construction photographs are development assets awaiting approved commercial replacements.
-
-:::

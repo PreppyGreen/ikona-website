@@ -1,8 +1,14 @@
+import { publishedSources } from './published-sources'
+
 export interface PublishedEditorialRecord {
   kind?: string
   stem?: string
   status?: string
   draft?: boolean
+}
+
+function publishedFile(slug: string) {
+  return publishedSources[slug] ?? ''
 }
 
 const PUBLISHED_FIELDS = [
@@ -17,6 +23,13 @@ const PUBLISHED_FIELDS = [
 
 export function publishedSource(record: object) {
   const values = record as Record<string, unknown>
+  const slug = typeof values.slug === 'string' && values.slug.trim()
+    ? values.slug.trim()
+    : String(values.stem ?? '').split('/').filter(Boolean).at(-1) ?? ''
+  const file = (slug ? publishedFile(slug) : '').replace(/^\uFEFF/, '').trim()
+  if (file.startsWith('---')) {
+    return file.endsWith('\n') ? file : `${file}\n`
+  }
   const lines = ['---']
   for (const key of PUBLISHED_FIELDS) {
     const value = values[key]

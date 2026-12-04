@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PublicOrderPage } from '#shared/shopify/account-view'
 
-useSeoMeta({ title: 'Orders', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'Orders', robots: 'noindex, nofollow, noarchive' })
 
 const requestFetch = useRequestFetch()
 const { data, error, status, refresh } = await useAccountData('customer-orders', () => requestFetch<PublicOrderPage>('/api/account/orders'))

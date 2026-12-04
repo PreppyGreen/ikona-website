@@ -30,7 +30,7 @@ if (preview) {
   useSeoMeta({
     title: preview.title,
     description: preview.description,
-    robots: 'noindex, nofollow',
+    robots: 'noindex, nofollow, noarchive',
   })
 }
 </script>

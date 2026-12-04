@@ -35,7 +35,7 @@ export function applyPlannedCookies(event: Parameters<typeof setHeader>[0], cook
 
 export async function applyAccountResult(event: Parameters<typeof setHeader>[0], result: AccountResult): Promise<Record<string, unknown> | undefined> {
   setHeader(event, 'cache-control', PRIVATE_CACHE_CONTROL)
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   const attributes = accountCookieAttributes(String(useRuntimeConfig().public.siteUrl))
   for (const cookie of result.cookies) {
     setCookie(event, cookie.name, cookie.value, {

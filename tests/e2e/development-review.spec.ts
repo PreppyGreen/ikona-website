@@ -42,7 +42,7 @@ test('homepage journal and header navigation open the customer pages', async ({ 
   await page.getByRole('link', { name: 'Read article' }).first().click()
   await expect(page).toHaveURL(/\/journal\/choosing-a-method$/)
   await page.goto('/shade-match')
-  await expect(page.getByRole('link', { name: 'Read the colour guide' })).toHaveAttribute('href', '/colour-guide')
+  await expect(page.getByRole('link', { name: 'Read the colour guide' }).first()).toHaveAttribute('href', '/colour-guide')
   await page.goto('/cookie-policy')
   await expect(page.getByRole('heading', { level: 2, name: 'Preferences' })).toBeVisible()
 })

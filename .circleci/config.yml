@@ -74,14 +74,67 @@ jobs:
       - run:
           name: Package and deploy
           command: |
+            set -euo pipefail
+            environment="<< parameters.environment >>"
+            region="<< parameters.stack_region >>"
+            stack="${environment}-ikona-website"
+            if [ "$environment" != "uat" ] && [ "${IKONA_ALLOW_LIVE:-}" != "true" ]; then
+              echo "Refusing to deploy: this pipeline is not approved for live."
+              exit 1
+            fi
+            mkdir -p /tmp/ikona-deploy
+            chmod 700 /tmp/ikona-deploy
+            if aws lambda get-function-configuration \
+              --function-name "$stack" \
+              --region "$region" \
+              --query 'Environment.Variables' \
+              --output json > /tmp/ikona-deploy/lambda-env.json
+            then
+              echo "lambda-env: captured"
+            else
+              echo '{}' > /tmp/ikona-deploy/lambda-env.json
+              echo "lambda-env: function not found"
+            fi
+            if aws cloudformation describe-stacks --stack-name "$stack" --region "$region" >/dev/null 2>&1; then
+              stack_flag="--stack-exists"
+              echo "stack: exists"
+            else
+              stack_flag=""
+              echo "stack: absent"
+            fi
+            python3 scripts/prepare-deploy-overrides.py \
+              "infrastructure/parameters/${environment}.json" \
+              --expect "$environment" \
+              $stack_flag \
+              --out /tmp/ikona-deploy/overrides.json
             sam deploy \
               --template-file "<< parameters.template >>" \
-              --stack-name "<< parameters.environment >>-ikona-website" \
-              --region "<< parameters.stack_region >>" \
-              --parameter-overrides "file://infrastructure/parameters/<< parameters.environment >>.json" \
+              --stack-name "$stack" \
+              --region "$region" \
+              --parameter-overrides file:///tmp/ikona-deploy/overrides.json \
               --capabilities CAPABILITY_IAM \
               --no-fail-on-empty-changeset \
               --no-confirm-changeset
+            python3 scripts/restore-shopify-env.py /tmp/ikona-deploy/lambda-env.json "$stack" "$region"
+            bucket=$(aws cloudformation describe-stacks \
+              --stack-name "$stack" \
+              --region "$region" \
+              --query "Stacks[0].Outputs[?OutputKey=='AssetsBucketName'].OutputValue" \
+              --output text)
+            distribution=$(aws cloudformation describe-stacks \
+              --stack-name "$stack" \
+              --region "$region" \
+              --query "Stacks[0].Outputs[?OutputKey=='DistributionDomainName'].OutputValue" \
+              --output text)
+            distribution_id=$(aws cloudformation describe-stacks \
+              --stack-name "$stack" \
+              --region "$region" \
+              --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue" \
+              --output text)
+            aws s3 sync .output/public "s3://${bucket}" --delete --only-show-errors
+            aws cloudfront create-invalidation --distribution-id "$distribution_id" --paths "/*" >/dev/null
+            echo "assets: synced"
+            echo "distribution: ${distribution}"
 
 workflows:
   verify:

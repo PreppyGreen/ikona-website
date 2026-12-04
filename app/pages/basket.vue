@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useSeoMeta({ title: 'Your basket', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'Your basket', robots: 'noindex, nofollow, noarchive' })
 
 const { basket: basketState, packs, notice, busy, loaded, loadFailed, setQuantity, checkout } = useBasket()
 const basket = computed(() => basketState.value)

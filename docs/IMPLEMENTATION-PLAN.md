@@ -8,7 +8,7 @@ Revised on 2 December 2026. Content and SEO come before any UAT deployment. Phas
 
 1. Phase 4E.4 is complete.
 2. Phase 4E.5 is visually accepted. Phase 4 development is closed.
-3. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Phase 5C is visually approved and complete. Phase 5D drafts remain private. Phase 5F visually approves Hair Quality, the Length Guide, Extension Methods, Our Story, Professional Access, and `/professionals` at 320, 390, 768, and 1440px. `docs/design/review/phase-5f/` is that baseline. Content and publication are not approved. Phase 5G has not started. Accept Phase 5 before deployment.
+3. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Phase 5C is visually approved and complete. On 4 December 2026 the accepted customer editorial was included in the production build. Technical fixtures and `/shade-match` stay out of it. Phase 5F screenshots in `docs/design/review/phase-5f/` remain that visual baseline. Phase 5G has not started. Do not deploy or enable indexing without a separate approval. The readiness report is `docs/READINESS.md`.
 4. Deploy the completed website to UAT on AWS.
 5. Complete UAT acceptance, marketing integrations, and analytics.
 6. Complete production readiness and launch.
@@ -711,7 +711,7 @@ Acceptance: an unapproved draft remains private. Each published page has a title
 
 ## Phase 6 — UAT deployment
 
-Not started. It begins only after Phase 5 is accepted. The completed storefront, account, professional workflow, and approved editorial content deploy to UAT on AWS. The existing CircleCI `deploy_uat` workflow stays off until that approval. UAT uses basic authentication, `X-Robots-Tag: noindex`, a separate Shopify store, and separate marketing accounts. It is not submitted to Search Console. Production DNS and the production shop stay unchanged. The deployment steps remain in `docs/DEPLOYMENT.md`.
+The accepted storefront and editorial build are approved for UAT. The CircleCI `deploy_uat` workflow is the deployment path. Basic authentication is not enabled. UAT sends `X-Robots-Tag: noindex, nofollow, noarchive`, uses the development Shopify store, and is not submitted to Search Console. Production DNS and the production shop stay unchanged. The deployment steps remain in `docs/DEPLOYMENT.md`.
 
 Acceptance: `/api/health` answers through CloudFront, a direct API Gateway call without the origin header is rejected, UAT responds `noindex`, and the deployed build is the accepted Phase 5 build.
 

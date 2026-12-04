@@ -1,4 +1,5 @@
 import { classifyCache } from '../../shared/cache/policy'
+import { indexingAllowed, ROBOTS_DENIED } from '../../shared/seo/indexing'
 
 interface PolicyContext {
   ikonaPreview?: boolean
@@ -38,9 +39,15 @@ export default defineNitroPlugin((nitroApp) => {
     setHeader(event, 'cache-control', decision.cacheControl)
     setHeader(event, 'x-ikona-cache-scope', decision.scope)
 
-    const environment = useRuntimeConfig(event).public.environment
-    if (environment === 'uat' || environment === 'local') {
-      setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+    const config = useRuntimeConfig(event)
+    if (!indexingAllowed({
+      environment: config.public.environment,
+      host: getRequestHost(event, { xForwardedHost: false }),
+      forwardedHost: getHeader(event, 'x-forwarded-host'),
+      siteUrl: config.public.siteUrl,
+      indexLive: config.public.indexLive,
+    })) {
+      setHeader(event, 'x-robots-tag', ROBOTS_DENIED)
     }
   })
 })

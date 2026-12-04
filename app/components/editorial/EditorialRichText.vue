@@ -13,7 +13,6 @@ const props = withDefaults(defineProps<{
 })
 
 const visible = computed(() => props.blocks.filter(block => props.notes || !block.note))
-const developmentOpen = useDevelopmentEditorial()
 
 function external(href: string) {
   return href.startsWith('https://')
@@ -30,7 +29,7 @@ function present(href?: string) {
   if (props.preview) {
     return `/preview/editorial/${slug}`
   }
-  return developmentOpen ? developmentCustomerPath(slug) ?? '' : ''
+  return developmentCustomerPath(slug) ?? ''
 }
 
 function reversed(index: number) {

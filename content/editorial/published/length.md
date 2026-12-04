@@ -4,8 +4,8 @@ slug: length
 description: Three IKONA lengths, from 20 to 24 inches, with the catalogue pack weights.
 introduction: From understated elegance to a more dramatic transformation, the perfect length is the one that feels like you. Explore three signature lengths and discover the possibilities within the IKONA collection.
 kind: guide
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Find your perfect length | IKONA Hair
 seoDescription: Compare IKONA lengths of 20, 22 and 24 inches, approximately 51, 56 and 61 cm, and see the catalogue pack weights.
 crumb: Length guide
@@ -15,6 +15,7 @@ heroPosition: center
 ogFrame: lengths
 category: The IKONA guides
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 contents: false
 relatedCollections: hair-extensions
 discoveryHeading: Shop by method
@@ -35,10 +36,3 @@ heading: Choosing your length
 body: Consider your natural hair length, the look you would like to achieve and how you prefer to style your hair. Your extension specialist can help you choose a length and quantity that complements your individual look.
 :::
 
-:::note
-
-## Approval record
-
-The hero shows three lengths of hair, marked 20, 22 and 24 inches. The comparison cards stay typographic until each length has its own photograph. No pack quantity is prescribed. Suitability for a haircut, face or style is not stated.
-
-:::

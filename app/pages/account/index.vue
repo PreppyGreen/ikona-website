@@ -2,7 +2,7 @@
 import type { PublicAccount } from '#shared/shopify/account-view'
 import { professionalAccessMessage, type ProfessionalAccountPanel, type ProfessionalApplicationView } from '#shared/shopify/professional-application'
 
-useSeoMeta({ title: 'My account', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'My account', robots: 'noindex, nofollow, noarchive' })
 
 interface AccountResponse {
   account: PublicAccount

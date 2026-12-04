@@ -4,12 +4,13 @@ slug: customer-care
 description: Draft customer-care questions. Unapproved policies are left unanswered.
 introduction: These answers use only the catalogue and the published professional terms. Where a policy is not approved, the answer says so.
 kind: faq
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Frequently asked questions | IKONA Hair
 seoDescription: Draft answers for IKONA orders, the collection and professional access. Unapproved policies are not invented.
 category: Customer care
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 heroAlt: Development photograph. Not approved commercial photography.
 group1: Your order
 question1: Where is the price shown?

@@ -2,7 +2,7 @@
 import type { DeskDetail } from '#shared/shopify/professional-desk'
 
 definePageMeta({ layout: 'admin' })
-useSeoMeta({ title: 'Professional application', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'Professional application', robots: 'noindex, nofollow, noarchive' })
 
 const route = useRoute()
 const session = useDeskSession()

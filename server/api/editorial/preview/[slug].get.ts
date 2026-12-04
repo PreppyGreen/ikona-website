@@ -14,7 +14,7 @@ async function readPrivate(slug: string) {
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'cache-control', 'private, no-store')
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   const slug = String(event.context.params?.slug ?? '')
   const source = await readPrivate(slug)
   const document = parseEditorialDocument(source, slug)

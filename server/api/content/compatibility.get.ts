@@ -7,7 +7,7 @@ const CLOSED_CONTENT_PROBE = new Set(['production', 'live', 'uat'])
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'cache-control', 'private, no-store')
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   const environment = String(useRuntimeConfig(event).public.environment)
   if (CLOSED_CONTENT_PROBE.has(environment)) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })

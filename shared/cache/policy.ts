@@ -31,6 +31,7 @@ export const PUBLIC_ROUTES = [
   '/faq',
   '/delivery-returns',
   '/haircare-guide',
+  '/guides',
   '/privacy-policy',
   '/cookie-policy',
   '/terms',

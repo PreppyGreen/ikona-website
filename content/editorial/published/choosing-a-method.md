@@ -4,8 +4,8 @@ slug: choosing-a-method
 description: Genius Wefts, Nanos and Invisi Tapes, described from the catalogue without a suitability prescription.
 introduction: The IKONA collection has three methods. This article names them, their pack weights and their lengths. It does not decide which method belongs in your hair. A specialist can help with that.
 kind: article
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Choosing an extension method | IKONA Hair
 seoDescription: Genius Wefts, Nanos and Invisi Tapes, with catalogue pack weights and lengths. Suitability is left to a specialist.
 hero: choosing-hero
@@ -13,6 +13,7 @@ heroAlt: Wavy hair from dark brown to blonde, with details of a weft, nano rings
 ogFrame: choosing-hero
 category: Extension guides
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 relatedArticles: finding-your-shade, hair-care
 relatedCollections: hair-extensions
 discoveryHeading: Shop the three methods

@@ -2,7 +2,7 @@
 import { applicationReceived } from '#shared/content/professionals'
 import { professionalAccessMessage, type ProfessionalAccountPanel, type ProfessionalApplicationView } from '#shared/shopify/professional-application'
 
-useSeoMeta({ title: 'Apply for professional access', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'Apply for professional access', robots: 'noindex, nofollow, noarchive' })
 
 interface ApplicationResponse {
   status: ProfessionalApplicationView

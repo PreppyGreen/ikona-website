@@ -25,9 +25,6 @@ const quantity = ref(1)
 const action = ref<HTMLElement | null>(null)
 const sticky = ref(false)
 const ready = ref(false)
-const shadeGuide = ref(false)
-const lengthGuide = ref(false)
-const developmentGuides = useDevelopmentEditorial()
 const quantityId = useId()
 const shadeGroup = useId()
 const lengthGroup = useId()
@@ -221,8 +218,7 @@ onBeforeUnmount(() => {
       <p v-if="shadeOptions.some(option => option.handle)" class="ikona-caption text-ink-soft">
         Provisional shade photographs. Not a commercial colour reference.
       </p>
-      <a v-if="developmentGuides" class="ikona-text-link ikona-product-assist" href="/shade-match">Shade matching</a>
-      <button v-else type="button" class="ikona-text-link ikona-product-assist" @click="shadeGuide = true">Shade matching</button>
+      <a class="ikona-text-link ikona-product-assist" href="/colour-guide">Shade matching</a>
     </fieldset>
 
     <fieldset v-if="lengthOptions.length > 0" class="ikona-product-choice">
@@ -247,8 +243,7 @@ onBeforeUnmount(() => {
           <span v-if="!option.available" class="ikona-product-length-note" aria-hidden="true">Sold out</span>
         </label>
       </div>
-      <a v-if="developmentGuides" class="ikona-text-link ikona-product-assist" href="/length-guide">Length guide</a>
-      <button v-else type="button" class="ikona-text-link ikona-product-assist" @click="lengthGuide = true">Length guide</button>
+      <a class="ikona-text-link ikona-product-assist" href="/length-guide">Length guide</a>
     </fieldset>
 
     <div class="ikona-product-quantity">
@@ -295,11 +290,5 @@ onBeforeUnmount(() => {
       <IkonaButton class="ikona-product-buy" :disabled="!canAdd" :loading="busy" @click="add">{{ buttonLabel }}</IkonaButton>
     </div>
 
-    <IkonaDialog :open="shadeGuide" title="Shade matching is not published yet" @close="shadeGuide = false">
-      <p>Shade matching does not open a further page.</p>
-    </IkonaDialog>
-    <IkonaDialog :open="lengthGuide" title="Length guide is not published yet" @close="lengthGuide = false">
-      <p>Length guide does not open a further page.</p>
-    </IkonaDialog>
   </div>
 </template>

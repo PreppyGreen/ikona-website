@@ -27,6 +27,6 @@ export default defineEventHandler((event) => {
     return
   }
   setHeader(event, 'cache-control', PRIVATE_CACHE_CONTROL)
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   return sendRedirect(event, `/account/login?return=${encodeURIComponent(destination)}`, 302)
 })

@@ -2,7 +2,7 @@
 import type { AddressDraft } from '~/components/account/AccountAddressForm.vue'
 import type { PublicAccount, PublicAddressPage } from '#shared/shopify/account-view'
 
-useSeoMeta({ title: 'Addresses', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'Addresses', robots: 'noindex, nofollow, noarchive' })
 
 interface AccountResponse {
   account: PublicAccount

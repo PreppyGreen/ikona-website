@@ -7,7 +7,7 @@ if (!accountDevUi) {
   throw createError({ statusCode: 404, statusMessage: 'Not found' })
 }
 
-useSeoMeta({ title: 'Account fixture', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'Account fixture', robots: 'noindex, nofollow, noarchive' })
 
 const route = useRoute()
 const view = computed(() => typeof route.query.view === 'string' ? route.query.view : 'orders')

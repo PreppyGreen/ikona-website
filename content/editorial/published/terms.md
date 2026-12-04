@@ -4,13 +4,14 @@ slug: terms
 description: Draft terms for shopping with IKONA. Delivery times, returns and a registered office are not yet set.
 introduction: These draft terms describe how a development order is priced and paid. They do not add a delivery promise or a returns window, and they do not take away a right you already have.
 kind: page
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Terms and conditions | IKONA Hair
 seoDescription: Draft terms for IKONA Hair Limited. Prices and delivery come from checkout. A returns window is not yet approved.
 category: Customer care
 crumb: Terms and conditions
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 actionLabel: Read delivery and returns
 actionHref: /delivery-returns
 ---

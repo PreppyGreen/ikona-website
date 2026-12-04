@@ -4,13 +4,14 @@ slug: cookie-policy
 description: Draft cookie notice for the IKONA website. A consent tool is not yet available.
 introduction: This website uses cookies for the basket and for signing in. It does not describe an advertising cookie, because none is in use. A preference centre is not available yet.
 kind: page
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Cookie policy | IKONA Hair
 seoDescription: Draft cookie notice for IKONA. Basket and sign-in cookies are explained. Marketing cookies and a consent tool are not in use.
 category: Customer care
 crumb: Cookie policy
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 actionLabel: Read the privacy policy
 actionHref: /privacy-policy
 ---

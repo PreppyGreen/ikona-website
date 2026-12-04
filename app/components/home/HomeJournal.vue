@@ -2,7 +2,6 @@
 import { homepage, homepageJournal } from '#shared/content/homepage'
 import { editorialFrame, imageWebp } from '../editorial/frames'
 
-const developmentOpen = useDevelopmentEditorial()
 const journalPhotographs = {
   methods: editorialFrame('choosing-hero'),
   shade: editorialFrame('shade-hero'),
@@ -13,10 +12,8 @@ const journalDestinations: Record<string, string> = {
   shade: '/journal/finding-your-shade',
   care: '/haircare-guide',
 }
-const exploreHref = developmentOpen ? '/journal' : ''
-
 function journalHref(id: string) {
-  return developmentOpen ? journalDestinations[id] : undefined
+  return journalDestinations[id]
 }
 </script>
 
@@ -31,11 +28,7 @@ function journalHref(id: string) {
         :intro="homepage.journalIntro"
       />
       <p class="ikona-journal-explore">
-        <IkonaTextLink v-if="exploreHref" :href="exploreHref">{{ homepage.journalAction }}</IkonaTextLink>
-        <span v-else class="ikona-text-link">
-          {{ homepage.journalAction }}
-          <span aria-hidden="true">→</span>
-        </span>
+        <IkonaTextLink href="/journal">{{ homepage.journalAction }}</IkonaTextLink>
       </p>
       <ul class="ikona-journal-cards">
         <li v-for="article in homepageJournal" :key="article.id">

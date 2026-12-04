@@ -48,7 +48,7 @@ describe('design tokens', () => {
     expect(app).not.toContain('cormorant-garamond-latin-500-italic.woff2')
     expect(css).toContain('#fff1d8')
     expect(css).toContain('letter-spacing: 0.08em')
-    expect(css).not.toContain('0.16em')
+    expect(css).toContain('.professionals-process .editorial-process-index')
     expect(css).toContain('220ms ease')
     expect(css).toContain('(hover: hover) and (pointer: fine)')
     expect(css).toContain('prefers-reduced-motion: reduce')

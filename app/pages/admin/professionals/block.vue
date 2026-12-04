@@ -2,7 +2,7 @@
 import type { DeskDetail } from '#shared/shopify/professional-desk'
 
 definePageMeta({ layout: 'admin' })
-useSeoMeta({ title: 'IKONA Professionals customer block', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'IKONA Professionals customer block', robots: 'noindex, nofollow, noarchive' })
 
 const route = useRoute()
 const fixture = computed(() => typeof route.query.fixture === 'string' ? route.query.fixture : 'missing-review')

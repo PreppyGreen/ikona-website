@@ -2,7 +2,7 @@
 useSeoMeta({
   title: 'IKONA Hair',
   description: 'IKONA hair extensions. Discover a new era of hair.',
-  robots: 'noindex, nofollow',
+  robots: 'noindex, nofollow, noarchive',
 })
 </script>
 

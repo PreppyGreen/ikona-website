@@ -10,7 +10,7 @@ const BASKET_MAX_AGE = 60 * 60 * 24 * 10
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'cache-control', PRIVATE_CACHE_CONTROL)
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   const handle = getRouterParam(event, 'handle') ?? ''
   if (!isProductHandle(handle)) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })

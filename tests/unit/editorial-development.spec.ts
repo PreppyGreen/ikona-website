@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { footerHref, legalHref } from '../../shared/content/footer'
-import { developmentCustomer, developmentCustomerPath, developmentEditorialEnabled, developmentPlannedPaths } from '../../shared/editorial/development'
-import { readDevelopmentCards, readDevelopmentEditorial } from '../../server/utils/editorial-development'
+import { footerGroups, footerHref, legalHref, legalLinks } from '../../shared/content/footer'
+import { canonicalEditorialPath, developmentCustomer, developmentCustomerPath, developmentEditorialEnabled, developmentPlannedPaths } from '../../shared/editorial/development'
+import { parseEditorialDocument } from '../../shared/editorial/document'
+import { readDevelopmentEditorial } from '../../server/utils/editorial-development'
 
 describe('development editorial routes', () => {
   it('opens only on the local development server', () => {
@@ -31,44 +32,43 @@ describe('development editorial routes', () => {
     expect(developmentCustomerPath('workflow-test')).toBeNull()
     expect(developmentPlannedPaths().has('/journal')).toBe(true)
     expect(developmentPlannedPaths().has('/account')).toBe(false)
-    const openPaths = new Set([...developmentPlannedPaths(), '/account', '/shade-match'])
-    expect(footerHref({ label: 'Our story', href: '/#story', plannedPath: '/about' }, developmentPlannedPaths())).toBe('/about')
-    expect(footerHref({ label: 'Our story', href: '/#story', plannedPath: '/about' }, null)).toBe('/#story')
-    expect(footerHref({ label: 'The journal', href: '/#journal', plannedPath: '/journal' }, developmentPlannedPaths())).toBe('/journal')
-    expect(footerHref({ label: 'Shade match', href: '/#shade-match', plannedPath: '/shade-match' }, openPaths)).toBe('/shade-match')
-    expect(footerHref({ label: 'My account', plannedPath: '/account' }, developmentPlannedPaths())).toBeUndefined()
-    expect(footerHref({ label: 'My account', plannedPath: '/account' }, openPaths)).toBe('/account')
-    expect(legalHref({ id: 'privacy', plannedPath: '/privacy-policy' }, developmentPlannedPaths())).toBe('/privacy-policy')
-    expect(legalHref({ id: 'cookies', plannedPath: '/cookie-policy' }, developmentPlannedPaths())).toBe('/cookie-policy')
+    expect(developmentPlannedPaths().has('/shade-match')).toBe(false)
+    expect(canonicalEditorialPath('page', 'our-story')).toBe('/about')
+    expect(canonicalEditorialPath('guide', 'hair-care')).toBe('/haircare-guide')
+    expect(footerGroups.flatMap(group => group.links).find(link => link.label === 'Our story')?.href).toBe('/about')
+    expect(footerGroups.flatMap(group => group.links).find(link => link.label === 'Shade match')?.href).toBe('/colour-guide')
+    expect(footerGroups.flatMap(group => group.links).find(link => link.label === 'My account')?.href).toBe('/account')
+    expect(footerHref({ label: 'Our story', href: '/about' }, null)).toBe('/about')
+    expect(legalHref(legalLinks[0], null)).toBe('/privacy-policy')
     expect(legalHref({ id: 'privacy', plannedPath: '/privacy-policy' }, null)).toBeUndefined()
   })
 
   it('serves the customer page without approval notes', async () => {
-    const story = await readDevelopmentEditorial('page', 'our-story')
+    const story = parseEditorialDocument(readFileSync('content/editorial/published/our-story.md', 'utf8'), 'our-story', 'published')
     expect(story?.title).toBe('Where hair becomes iconic.')
     expect(story?.blocks.some(block => block.note)).toBe(false)
     expect(JSON.stringify(story)).not.toContain('Approval record')
     expect(JSON.stringify(story)).not.toContain('company number')
-    const quality = await readDevelopmentEditorial('page', 'hair-quality')
+    expect(await readDevelopmentEditorial('page', 'our-story')).toBeNull()
+    const quality = parseEditorialDocument(readFileSync('content/editorial/published/hair-quality.md', 'utf8'), 'hair-quality', 'published')
     const methods = quality?.blocks.flatMap(block => block.parts ?? []).find(part => part.type === 'link')
     expect(methods?.href).toBe('editorial:methods')
     expect(await readDevelopmentEditorial('page', 'page-brand')).toBeNull()
     expect(await readDevelopmentEditorial('page', 'professional-access')).toBeNull()
     expect(await readDevelopmentEditorial('landing', 'journal-landing')).toBeNull()
-    const journal = await readDevelopmentEditorial('landing', '')
+    const journal = parseEditorialDocument(readFileSync('content/editorial/published/journal.md', 'utf8'), 'journal', 'published')
     expect(journal?.title).toBe('The IKONA Journal')
     expect(journal?.relatedArticles).toEqual(['choosing-a-method', 'finding-your-shade', 'hair-care'])
     expect(JSON.stringify(journal)).not.toContain('Grid fixture')
-    const article = await readDevelopmentEditorial('article', 'choosing-a-method')
+    const article = parseEditorialDocument(readFileSync('content/editorial/published/choosing-a-method.md', 'utf8'), 'choosing-a-method', 'published')
     expect(article?.title).toContain('which extensions are right for you?')
     expect(article?.blocks.some(block => block.note)).toBe(false)
-    const cards = await readDevelopmentCards(journal?.relatedArticles ?? [])
-    expect(cards.map(card => card.href)).toEqual([
+    expect((journal?.relatedArticles ?? []).map(slug => developmentCustomerPath(slug))).toEqual([
       '/journal/choosing-a-method',
       '/journal/finding-your-shade',
       '/haircare-guide',
     ])
-    const privacy = await readDevelopmentEditorial('page', 'privacy-policy')
+    const privacy = parseEditorialDocument(readFileSync('content/editorial/published/privacy-policy.md', 'utf8'), 'privacy-policy', 'published')
     expect(privacy?.hero).toBeNull()
     const register = privacy?.blocks.flatMap(block => block.parts ?? []).find(part => part.type === 'link' && part.href?.includes('company-information'))
     expect(register?.href).toBe('https://find-and-update.company-information.service.gov.uk/company/17571770')

@@ -2,7 +2,7 @@
 import type { DeskQueuePage } from '#shared/shopify/professional-desk'
 
 definePageMeta({ layout: 'admin' })
-useSeoMeta({ title: 'IKONA Professionals', robots: 'noindex, nofollow' })
+useSeoMeta({ title: 'IKONA Professionals', robots: 'noindex, nofollow, noarchive' })
 
 const route = useRoute()
 const session = useDeskSession()

@@ -3,7 +3,7 @@ import { readDevelopmentCards, readDevelopmentEditorial } from '../../utils/edit
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'cache-control', 'private, no-store')
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   if (!import.meta.dev || !developmentEditorialEnabled(true, String(useRuntimeConfig().public.environment))) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }

@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { socialProfiles } from '#shared/brand/social'
-import { developmentPlannedPaths } from '#shared/editorial/development'
 import { company, footerGroups, footerHref, legalHref, legalLinks, strapline, type FooterDestination } from '#shared/content/footer'
 
 const year = new Date().getFullYear()
-const openPaths = useDevelopmentEditorial()
-  ? new Set([...developmentPlannedPaths(), '/account', '/shade-match'])
-  : null
 
 function hrefFor(link: FooterDestination) {
-  return footerHref(link, openPaths)
+  return footerHref(link, null)
 }
 const unpublished = ref<string | null>(null)
 const openGroups = ref<string[]>([])
@@ -98,9 +94,9 @@ function toggleGroup(id: string) {
         <ul class="ikona-footer-legal-links">
           <li v-for="link in legalLinks" :key="link.id">
             <a
-              v-if="legalHref(link, openPaths)"
+              v-if="legalHref(link, null)"
               class="ikona-footer-link ikona-footer-legal-link"
-              :href="legalHref(link, openPaths)"
+              :href="legalHref(link, null)"
             >
               {{ link.label }}
             </a>

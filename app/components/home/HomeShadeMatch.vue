@@ -2,8 +2,6 @@
 import { homepage } from '#shared/content/homepage'
 import { shadePhotographs } from '#shared/content/shade-photography'
 
-const guide = ref(false)
-const colourHref = useDevelopmentEditorial() ? '/shade-match' : ''
 </script>
 
 <template>
@@ -23,18 +21,11 @@ const colourHref = useDevelopmentEditorial() ? '/shade-match' : ''
         </li>
       </ul>
       <div class="mt-8 text-center">
-        <IkonaButton v-if="colourHref" :href="colourHref">
-          {{ homepage.shadeGuideAction }}
-          <span aria-hidden="true">→</span>
-        </IkonaButton>
-        <IkonaButton v-else @click="guide = true">
+        <IkonaButton href="/colour-guide">
           {{ homepage.shadeGuideAction }}
           <span aria-hidden="true">→</span>
         </IkonaButton>
       </div>
-      <IkonaDialog :open="guide" :title="homepage.shadeGuideTitle" @close="guide = false">
-        <p>{{ homepage.shadeGuideBody }}</p>
-      </IkonaDialog>
     </div>
   </section>
 </template>

@@ -6,7 +6,7 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1'])
 
 function closed(event: Parameters<typeof setResponseStatus>[0]) {
   setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   throw createError({ statusCode: 404, statusMessage: 'Not found' })
 }
 
@@ -24,7 +24,7 @@ export default defineEventHandler((event) => {
     return
   }
   setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   const developmentMedia = import.meta.dev
     && String(config.public.environment) === 'local'
     && (event.method === 'GET' || event.method === 'HEAD')

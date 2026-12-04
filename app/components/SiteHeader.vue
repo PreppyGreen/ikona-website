@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { homepage } from '#shared/content/homepage'
 
-const developmentOpen = useDevelopmentEditorial()
 const destinations = computed(() => [
   { href: '/shop', label: 'Shop' },
-  { href: developmentOpen ? '/shade-match' : '/#shade-match', label: 'Shade match' },
-  { href: developmentOpen ? '/journal' : '/#journal', label: 'Journal' },
-  { href: developmentOpen ? '/about' : '/#story', label: 'Our story' },
+  { href: '/colour-guide', label: 'Shade match' },
+  { href: '/journal', label: 'Journal' },
+  { href: '/about', label: 'Our story' },
 ])
 
 const route = useRoute()

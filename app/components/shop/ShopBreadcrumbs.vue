@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { canonicalOrigin } from '#shared/seo/indexing'
+
 const props = withDefaults(defineProps<{
   current: string
   trail?: { name: string, href: string }[]
@@ -7,7 +9,7 @@ const props = withDefaults(defineProps<{
 })
 
 const route = useRoute()
-const request = useRequestURL()
+const origin = canonicalOrigin(useRuntimeConfig().public.siteUrl)
 const crumbs = computed(() => [
   { name: 'Home', href: '/', current: false },
   { name: 'Shop', href: '/shop', current: false },
@@ -26,7 +28,7 @@ useHead(() => ({
           '@type': 'ListItem',
           position: index + 1,
           name: crumb.name,
-          item: `${request.origin}${crumb.href}`,
+          ...(origin ? { item: `${origin}${crumb.href}` } : {}),
         })),
       }),
     },

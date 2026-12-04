@@ -24,7 +24,8 @@ describe('homepage', () => {
   it('does not link to unpublished routes or publish unapproved claims', () => {
     for (const file of homepageFiles) {
       const source = readFileSync(file, 'utf8').toLowerCase()
-      expect(source, file).not.toMatch(/href=["']\/(journal|account|basket)/)
+      expect(source, file).not.toMatch(/href=["']\/basket/)
+      expect(source, file).not.toMatch(/href=["']\/shade-match/)
       expect(source, file).not.toMatch(/href=["']\/products\//)
       expect(source, file).not.toContain('shopify')
       for (const phrase of forbidden) {
@@ -53,9 +54,8 @@ describe('homepage', () => {
     expect(shades).not.toContain('{{ shade.id }}')
     expect(shades).not.toContain('shade.code')
     expect(copy).toContain('Find your shade')
-    expect(shades).toContain('useDevelopmentEditorial')
-    expect(shades).toContain('@click="guide = true"')
-    expect(shades).toContain('shadeGuideTitle')
+    expect(shades).toContain('href="/colour-guide"')
+    expect(shades).not.toContain('/shade-match')
     expect(shades).toContain('grid-cols-2')
     expect(shades).toContain('min-[24rem]:grid-cols-3')
     expect(shades).toContain('lg:grid-cols-6')
@@ -77,8 +77,8 @@ describe('homepage', () => {
     expect(copy).toContain('Discover our story')
     expect(copy).not.toContain('Professional access stays separate')
     expect(copy).not.toContain('A separate path')
-    expect(section).toContain('useDevelopmentEditorial')
-    expect(section).toContain('storyPendingTitle')
+    expect(section).toContain('href="/about"')
+    expect(section).toContain('href="/hair-quality"')
     expect(section).toContain('bg-ivory')
   })
 
@@ -108,7 +108,8 @@ describe('homepage', () => {
     expect(copy).toContain('Haircare')
     expect(copy).toContain('Discover the different extension methods and find the right fit for your hair and lifestyle.')
     expect(copy).not.toContain('Proposed articles')
-    expect(section).not.toMatch(/href="\/journal/)
+    expect(section).toContain('href="/journal"')
+    expect(section).toContain("methods: '/journal/choosing-a-method'")
     expect(card).not.toMatch(/href="\/journal/)
     const css = readFileSync('app/assets/css/main.css', 'utf8')
     expect(css).toContain('scale(1.035)')

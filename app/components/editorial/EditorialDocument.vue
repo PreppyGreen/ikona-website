@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { EditorialDocument } from '#shared/editorial/document'
 import { catalogueName, publicEditorialPath, readingMinutes } from '#shared/editorial/document'
+import { canonicalEditorialPath } from '#shared/editorial/development'
+import { canonicalHref, canonicalOrigin, ROBOTS_DENIED } from '#shared/seo/indexing'
 import { editorialFrame, imageWebp } from './frames'
 
 const props = withDefaults(defineProps<{
@@ -16,7 +18,7 @@ const props = withDefaults(defineProps<{
   categoryLinks: () => [],
 })
 
-const request = useRequestURL()
+const siteUrl = useRuntimeConfig().public.siteUrl
 const heroImage = computed(() => props.document.hero ? editorialFrame(props.document.hero) : null)
 const gallery = computed(() => props.document.gallery.map(frame => ({ frame, image: editorialFrame(frame) })))
 const formatDate = (value: string) => new Intl.DateTimeFormat('en-GB', {
@@ -24,14 +26,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London',
 }).format(new Date(`${value}T12:00:00Z`))
 const updated = computed(() => formatDate(props.document.updatedAt))
-const published = computed(() => props.document.status === 'published' && props.document.publishedAt ? formatDate(props.document.publishedAt) : '')
-const showPublishedDate = computed(() => Boolean(published.value))
-const showUpdatedDate = computed(() => {
-  if (!props.document.updatedAt) {
-    return false
-  }
-  return !(showPublishedDate.value && props.document.publishedAt === props.document.updatedAt)
-})
+const showUpdatedDate = computed(() => Boolean(props.document.updatedAt))
 const minutes = computed(() => readingMinutes(props.document.blocks))
 const contents = computed(() => props.document.blocks.flatMap((block) => {
   if (block.note || block.type !== 'heading' || block.level !== 2 || !block.id) {
@@ -150,21 +145,23 @@ const heroClass = computed(() => {
 })
 const heroPosition = computed(() => ({ objectPosition: props.document.heroPosition }))
 
+const canonicalPath = computed(() => canonicalEditorialPath(props.document.kind, props.document.slug) ?? publicEditorialPath(props.document.kind, props.document.slug))
+const canonical = computed(() => props.document.status === 'published' ? canonicalHref(siteUrl, canonicalPath.value) : null)
+
 useSeoMeta({
   title: () => props.document.seoTitle,
   description: () => props.document.seoDescription,
-  robots: 'noindex, nofollow',
+  robots: ROBOTS_DENIED,
   ogTitle: () => props.document.seoTitle,
   ogDescription: () => props.document.seoDescription,
-  ogImage: () => props.document.ogFrame ? `${request.origin}${editorialFrame(props.document.ogFrame).src}` : '',
+  ogImage: () => {
+    const origin = canonicalOrigin(siteUrl)
+    return props.document.ogFrame && origin ? `${origin}${editorialFrame(props.document.ogFrame).src}` : ''
+  },
 })
 
-const canonicalPath = computed(() => publicEditorialPath(props.document.kind, props.document.slug))
-
 useHead(() => ({
-  link: props.document.status === 'published'
-    ? [{ rel: 'canonical', href: `${request.origin}${canonicalPath.value}` }]
-    : [],
+  link: canonical.value ? [{ rel: 'canonical', href: canonical.value }] : [],
 }))
 </script>
 
@@ -196,16 +193,12 @@ useHead(() => ({
         <IkonaButton :href="document.actionHref">{{ document.actionLabel }}</IkonaButton>
         <IkonaTextLink v-if="document.secondaryLabel && document.secondaryHref" :href="document.secondaryHref">{{ document.secondaryLabel }}</IkonaTextLink>
       </div>
-      <p v-if="showDates && (document.kind === 'article' || showPublishedDate || showUpdatedDate)" class="ikona-small mt-5 text-ink-soft">
+      <p v-if="showDates && (document.kind === 'article' || showUpdatedDate)" class="ikona-small mt-5 text-ink-soft">
         <template v-if="document.kind === 'article'">
           <span>{{ minutes }} {{ minutes === 1 ? 'minute' : 'minutes' }} read</span>
         </template>
-        <template v-if="showPublishedDate">
-          <span v-if="document.kind === 'article'" aria-hidden="true"> · </span>
-          <time :datetime="document.publishedAt">Published {{ published }}</time>
-        </template>
         <template v-if="showUpdatedDate">
-          <span v-if="document.kind === 'article' || showPublishedDate" aria-hidden="true"> · </span>
+          <span v-if="document.kind === 'article'" aria-hidden="true"> · </span>
           <time :datetime="document.updatedAt">Updated {{ updated }}</time>
         </template>
       </p>
@@ -471,7 +464,7 @@ useHead(() => ({
         <p class="ikona-body mt-4">Discover our signature collection of luxury hair extensions.</p>
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <IkonaButton variant="champagne" href="/collections/hair-extensions">Explore the collection</IkonaButton>
-          <IkonaTextLink href="/shade-match">Find your shade</IkonaTextLink>
+          <IkonaTextLink href="/colour-guide">Find your shade</IkonaTextLink>
         </div>
       </div>
     </section>

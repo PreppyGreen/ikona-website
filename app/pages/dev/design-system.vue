@@ -9,7 +9,7 @@ if (!designShowcaseEnabled(import.meta.dev)) {
 
 useSeoMeta({
   title: 'Design system',
-  robots: 'noindex, nofollow',
+  robots: 'noindex, nofollow, noarchive',
 })
 
 const shades = [

@@ -28,19 +28,30 @@ describe('footer configuration', () => {
   })
 
   it('renders published homepage sections and keeps planned routes out of the markup', () => {
-    const publishedCollections = new Set([
+    const publishedDestinations = new Set([
+      '/',
+      '/professionals',
+      '/professionals/apply',
       '/collections/hair-extensions',
       '/collections/genius-wefts',
       '/collections/nano-extensions',
       '/collections/invisi-tapes',
+      '/colour-guide',
+      '/length-guide',
+      '/contact',
+      '/delivery-returns',
+      '/faq',
+      '/haircare-guide',
+      '/account',
+      '/about',
+      '/journal',
+      '/privacy-policy',
+      '/terms',
+      '/cookie-policy',
     ])
     for (const link of published) {
       if (link.href) {
-        const allowed = link.href === '/' || link.href === '/professionals' || link.href.startsWith('/#') || publishedCollections.has(link.href)
-        expect(allowed, link.label).toBe(true)
-        if ('plannedPath' in link && link.plannedPath) {
-          expect(link.href, link.label).not.toBe(link.plannedPath)
-        }
+        expect(publishedDestinations.has(link.href), link.label).toBe(true)
       }
     }
     const footer = readFileSync('app/components/SiteFooter.vue', 'utf8')
@@ -51,6 +62,6 @@ describe('footer configuration', () => {
     expect(footer).not.toContain('companiesHouseUrl')
     expect(footer).not.toContain('find-and-update.company-information')
     expect(footer).toContain('shared/brand/social')
-    expect(footer).not.toMatch(/href="\/(shop|journal|account|basket|privacy|terms|contact|faq)/)
+    expect(footer).not.toMatch(/href="\/(shop|basket)/)
   })
 })

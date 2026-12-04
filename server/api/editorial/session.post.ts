@@ -7,7 +7,7 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1'])
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'cache-control', 'private, no-store')
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   const config = useRuntimeConfig()
   const editors = editorialEditors(String(config.editorialEditors ?? ''))
   const host = getRequestHost(event, { xForwardedHost: false }).split(':')[0] ?? ''

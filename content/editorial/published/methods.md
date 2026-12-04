@@ -4,8 +4,8 @@ slug: methods
 description: Genius Wefts, Nanos and Invisi Tapes, with their catalogue pack weights and lengths.
 introduction: Every hair transformation is different. Whether you are looking for added volume, beautiful length or a completely new look, discover the three methods within the IKONA collection.
 kind: guide
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Three extension methods | IKONA Hair
 crumb: Extension methods
 seoDescription: Genius Wefts, Nanos and Invisi Tapes. Pack weights are 85 g, 50 g and 50 g, in 20, 22 and 24 inches.
@@ -15,6 +15,7 @@ heroPosition: center
 ogFrame: methods-hero
 category: Discover your method
 updatedAt: 2026-12-03
+publishedAt: 2026-12-04
 contents: false
 ctaHeading: Discover your extension method
 ctaBody: Open the collection to see each method, its lengths and the price on the product page.
@@ -64,10 +65,3 @@ Your natural hair, the result you have in mind and the way you like to live with
 | Nanos | 50 g | 20, 22 and 24 inches |
 | Invisi Tapes | 50 g | 20, 22 and 24 inches |
 
-:::note
-
-## Approval record
-
-Application technique, fitting time, maintenance and suitability are not stated. The comparison can gain further columns when a method attribute is verified. No unverified specification is added here. The hero shows a weft, nano rings, and tape tabs on champagne silk. The method photographs beside each method are development product assets, not an approved commercial campaign. They show construction. They are not a colour reference.
-
-:::

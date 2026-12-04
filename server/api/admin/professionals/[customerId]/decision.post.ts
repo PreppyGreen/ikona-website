@@ -11,7 +11,7 @@ const ACTIONS = ['approve', 'decline', 'suspend', 'reinstate', 'reopen'] as cons
 function finish(event: Parameters<typeof setHeader>[0], status: number, body: unknown) {
   setResponseStatus(event, status)
   setHeader(event, 'cache-control', PRIVATE_CACHE_CONTROL)
-  setHeader(event, 'x-robots-tag', 'noindex, nofollow')
+  setHeader(event, 'x-robots-tag', 'noindex, nofollow, noarchive')
   if (status === 401) {
     setHeader(event, 'x-shopify-retry-invalid-session-request', '1')
   }

@@ -2,11 +2,12 @@
 import { isProductHandle, productDescriptions, productPages, productPhotographs } from '#shared/content/shop'
 import { shadePhotographs } from '#shared/content/shade-photography'
 import { selectRetailVariant, type RetailProductDetail } from '#shared/shopify/retail-product'
+import { canonicalHref, canonicalOrigin } from '#shared/seo/indexing'
 import { homePhotographs } from '../../components/home/photography'
 
 const route = useRoute()
 const router = useRouter()
-const requestUrl = useRequestURL()
+const siteUrl = useRuntimeConfig().public.siteUrl
 const requestFetch = useRequestFetch()
 const handle = computed(() => String(route.params.handle))
 
@@ -31,7 +32,7 @@ const description = computed((): string | null => {
   }
   return productDescriptions[handle.value] ?? null
 })
-const canonical = computed(() => `${requestUrl.origin}/products/${handle.value}`)
+const canonical = computed(() => canonicalHref(siteUrl, `/products/${handle.value}`))
 const shade = ref('')
 const length = ref('')
 const frame = ref('product')
@@ -111,7 +112,7 @@ function applySelection(detail: RetailProductDetail | null) {
 useSeoMeta({
   title: () => title.value,
   description: () => description.value || title.value,
-  robots: 'noindex, nofollow',
+  robots: 'noindex, nofollow, noarchive',
 })
 
 useHead(() => {
@@ -121,12 +122,12 @@ useHead(() => {
         priceCurrency: 'GBP',
         price: selected.value.price,
         availability: selected.value.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        url: canonical.value,
+        url: canonical.value ?? undefined,
       }
     : null
   const photograph = frames.value[0]?.src
   return {
-    link: [{ rel: 'canonical', href: canonical.value }],
+    link: canonical.value ? [{ rel: 'canonical', href: canonical.value }] : [],
     script: [
       {
         type: 'application/ld+json',
@@ -135,7 +136,7 @@ useHead(() => {
           '@type': 'Product',
           name: title.value,
           description: description.value || undefined,
-          image: photograph ? new URL(photograph, requestUrl.origin).href : undefined,
+          image: photograph && canonicalOrigin(siteUrl) ? new URL(photograph, canonicalOrigin(siteUrl) ?? undefined).href : undefined,
           brand: { '@type': 'Brand', name: 'IKONA Hair' },
           offers: offer || undefined,
         }),

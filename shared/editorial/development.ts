@@ -9,9 +9,10 @@ export interface DevelopmentEditorialRoute {
 }
 
 /**
- * Customer routes for implemented editorial drafts.
- * Available only while the Nuxt development server is running with a local environment.
- * Technical fixtures and the professional-access draft are intentionally absent.
+ * Canonical public paths for accepted customer editorial.
+ * Alias paths redirect here. Technical fixtures are absent.
+ * Professional Access is the Vue page at /professionals.
+ * The interactive shade-match tool stays on the local development server.
  */
 export const DEVELOPMENT_EDITORIAL_ROUTES: readonly DevelopmentEditorialRoute[] = [
   { path: '/about', slug: 'our-story', kind: 'page', canonical: true },
@@ -51,6 +52,14 @@ export function developmentCustomer(kind: string, slug: string): DevelopmentEdit
 
 export function developmentCustomerPath(slug: string): string | null {
   return DEVELOPMENT_EDITORIAL_ROUTES.find(route => route.canonical && route.slug === slug)?.path ?? null
+}
+
+export function canonicalEditorialPath(kind: string, slug: string): string | null {
+  if (slug === '' && (kind === 'faq' || kind === 'landing')) {
+    return DEVELOPMENT_EDITORIAL_ROUTES.find(route => route.canonical && route.kind === kind)?.path ?? null
+  }
+  return DEVELOPMENT_EDITORIAL_ROUTES.find(route => route.canonical && route.kind === kind && route.slug === slug)?.path
+    ?? developmentCustomerPath(slug)
 }
 
 export function developmentPlannedPaths(): Set<string> {

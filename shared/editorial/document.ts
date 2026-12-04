@@ -29,7 +29,6 @@ const PUBLISHED_LINKS = new Set([
   '/length-guide',
   '/colour-guide',
   '/haircare-guide',
-  '/shade-match',
   '/faq',
   '/delivery-returns',
   '/contact',

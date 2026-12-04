@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { shopClosing, shopGuides, shopMethods, shopPage } from '#shared/content/shop'
 import { shadePhotographs } from '#shared/content/shade-photography'
+import { canonicalHref } from '#shared/seo/indexing'
 import lengthPhotograph from '../../config/catalogue/imagery/hair-extensions-collection.jpg'
 import lengthPhotographWebp from '../../config/catalogue/imagery/hair-extensions-collection.webp'
 import { homePhotographs } from '../components/home/photography'
 
-const requestUrl = useRequestURL()
-const canonical = computed(() => `${requestUrl.origin}/shop`)
+const siteUrl = useRuntimeConfig().public.siteUrl
+const canonical = computed(() => canonicalHref(siteUrl, '/shop'))
 
 useSeoMeta({
   title: 'Shop',
   description: shopPage.intro,
-  robots: 'noindex, nofollow',
+  robots: 'noindex, nofollow, noarchive',
 })
 
 useHead(() => ({
-  link: [{ rel: 'canonical', href: canonical.value }],
+  link: canonical.value ? [{ rel: 'canonical', href: canonical.value }] : [],
 }))
 </script>
 

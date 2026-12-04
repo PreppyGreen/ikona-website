@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { professionalsPage } from '#shared/content/professionals'
+import { canonicalHref } from '#shared/seo/indexing'
 import fitting from '../../../config/professionals/imagery/professionals-fitting.jpg'
 import fittingWebp from '../../../config/professionals/imagery/professionals-fitting.webp'
 import signature from '../../../config/professionals/imagery/professionals-signature.jpg'
 import signatureWebp from '../../../config/professionals/imagery/professionals-signature.webp'
 
-const requestUrl = useRequestURL()
+const siteUrl = useRuntimeConfig().public.siteUrl
+const canonical = computed(() => canonicalHref(siteUrl, '/professionals'))
 const fittingPhotograph = {
   src: fitting,
   webp: fittingWebp,
@@ -24,11 +26,11 @@ const signaturePhotograph = {
 useSeoMeta({
   title: 'For professionals who expect more | IKONA Hair',
   description: 'Apply for IKONA Professional Access. Approved professionals receive 10% off the collection. Retail shopping stays available during review.',
-  robots: 'noindex, nofollow',
+  robots: 'noindex, nofollow, noarchive',
 })
 
 useHead(() => ({
-  link: [{ rel: 'canonical', href: `${requestUrl.origin}/professionals` }],
+  link: canonical.value ? [{ rel: 'canonical', href: canonical.value }] : [],
 }))
 </script>
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { collectionPages, compareProductDisplayOrder, isCollectionHandle, productDescriptions, productPhotographs } from '#shared/content/shop'
 import type { RetailCollection, RetailProduct } from '#shared/shopify/retail-catalogue'
+import { canonicalHref } from '#shared/seo/indexing'
 import { homePhotographs } from '../../components/home/photography'
 
 const route = useRoute()
-const requestUrl = useRequestURL()
 const requestFetch = useRequestFetch()
 const handle = computed(() => String(route.params.handle))
 
@@ -24,16 +24,17 @@ const intro = computed(() => page.value?.intro || data.value?.description || '')
 const products = computed(() => [...(data.value?.products ?? [])].sort((left, right) => compareProductDisplayOrder(left.handle, right.handle)))
 const presentation = computed(() => page.value?.presentation === 'grid' || products.value.length !== 1 ? 'grid' : 'feature')
 const featured = computed(() => products.value[0] ?? null)
-const canonical = computed(() => `${requestUrl.origin}/collections/${handle.value}`)
+const siteUrl = useRuntimeConfig().public.siteUrl
+const canonical = computed(() => canonicalHref(siteUrl, `/collections/${handle.value}`))
 
 useSeoMeta({
   title: () => title.value,
   description: () => intro.value,
-  robots: 'noindex, nofollow',
+  robots: 'noindex, nofollow, noarchive',
 })
 
 useHead(() => ({
-  link: [{ rel: 'canonical', href: canonical.value }],
+  link: canonical.value ? [{ rel: 'canonical', href: canonical.value }] : [],
 }))
 
 await collection

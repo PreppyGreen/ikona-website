@@ -14,7 +14,7 @@ if (accountStatus(error.value) === 404) {
 const order = computed(() => data.value?.order ?? null)
 const pending = computed(() => !data.value && (status.value === 'pending' || status.value === 'idle'))
 
-useSeoMeta({ title: () => order.value?.name || 'Order', robots: 'noindex, nofollow' })
+useSeoMeta({ title: () => order.value?.name || 'Order', robots: 'noindex, nofollow, noarchive' })
 </script>
 
 <template>
