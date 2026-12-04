@@ -161,7 +161,7 @@ jobs:
               --duration-seconds 3600 \
               --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
               --output text)
-            # CircleCI treats << as a pipeline parameter, so do not use a here-string.
+            # Split the credential line with parameter expansion. A here-string is not valid here.
             key=${creds%%[[:space:]]*}
             rest=${creds#*[[:space:]]}
             secret=${rest%%[[:space:]]*}
