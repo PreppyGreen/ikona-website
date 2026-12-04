@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { CONTENT_DATABASE_FILENAME } from './shared/content/database-file'
+import { studioModuleEnabled } from './shared/editorial/access'
 import { embedPublishedEditorial } from './scripts/embed-published-editorial.mjs'
 
 embedPublishedEditorial()
@@ -28,6 +29,7 @@ function developmentAllowedHost(value: string | undefined) {
 }
 
 const devAllowedHost = developmentAllowedHost(process.env.NUXT_DEV_ALLOWED_HOST)
+const studioDev = studioModuleEnabled(isProduction, process.env.NUXT_PUBLIC_ENVIRONMENT, process.env.NUXT_EDITORIAL_EDITORS)
 
 function adminFrameHeaders(production: boolean) {
   return {
@@ -57,7 +59,7 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2026-11-28',
   devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
-  modules: ['@nuxt/eslint', 'nuxt-security', '@nuxt/content', 'nuxt-studio'],
+  modules: ['@nuxt/eslint', 'nuxt-security', '@nuxt/content', ...(studioDev ? ['nuxt-studio'] : [])],
   css: ['~/assets/css/main.css'],
   components: [
     { path: '~/components', pathPrefix: false },
@@ -146,6 +148,9 @@ export default defineNuxtConfig({
         },
         { name: 'robots', content: 'noindex, nofollow, noarchive' },
       ],
+      link: [
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      ],
     },
   },
   eslint: {
@@ -153,22 +158,26 @@ export default defineNuxtConfig({
       stylistic: false,
     },
   },
-  studio: {
-    route: '/_studio',
-    ai: false,
-    repository: {
-      provider: 'github',
-      owner: 'PreppyGreen',
-      repo: 'ikona-website',
-      branch: 'main',
-      private: true,
-    },
-    auth: {
-      github: {
-        moderators: process.env.NUXT_EDITORIAL_EDITORS || '',
-      },
-    },
-  },
+  ...(studioDev
+    ? {
+        studio: {
+          route: '/_studio',
+          ai: false,
+          repository: {
+            provider: 'github' as const,
+            owner: 'PreppyGreen',
+            repo: 'ikona-website',
+            branch: 'main',
+            private: true,
+          },
+          auth: {
+            github: {
+              moderators: process.env.NUXT_EDITORIAL_EDITORS || '',
+            },
+          },
+        },
+      }
+    : {}),
   security: {
     nonce: true,
     rateLimiter: false,

@@ -1,13 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { recordPageErrors } from './page-errors'
 
 test('development design system can be reviewed without leaving the draft shop', async ({ page }) => {
-  const errors: string[] = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error' && !message.text().includes('/__devtools/embedded.js')) {
-      errors.push(message.text())
-    }
-  })
+  const errors = recordPageErrors(page)
 
   await page.goto('/dev/design-system')
   await page.waitForFunction(() => document.querySelector('#__nuxt')?.__vue_app__)

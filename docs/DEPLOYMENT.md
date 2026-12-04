@@ -212,9 +212,9 @@ Origin-secret rotation is the existing two-step change: set `IKONA_ORIGIN_SECRET
 
 CircleCI job 3 for `db886a6` failed in `npm run test:e2e`. Lint, type checking, and unit tests passed. Playwright ran 26 tests: 9 passed, 16 failed, and 1 was flaky.
 
-The job has no `.env` and no Shopify credentials. Catalogue pages rendered no product cards, and `[data-product-ready="true"]` never appeared. `/api/account` and the professional desk returned 503 instead of 401. The private preview tests tried to read `.env` for `NUXT_EDITORIAL_EDITORS` and failed with `ENOENT`. The homepage test also recorded a browser 404.
+The job has no `.env` and no Shopify credentials. Catalogue pages rendered no product cards, and `[data-product-ready="true"]` never appeared. `/api/account` and the professional desk returned 503 instead of 401. The private preview tests tried to read `.env` for `NUXT_EDITORIAL_EDITORS` and failed with `ENOENT`. One public editorial check also exceeded 30 seconds while several Playwright workers shared the development server, and the homepage test recorded a browser 404.
 
-Those tests pass locally because `.env` is present. Do not attach `ikona-uat` to `test` or `build-uat`. The context stays on `deploy-uat` only. A later, separate decision is required before the test server can receive the development-store credentials. Until `test` is green, do not approve `hold-uat`.
+The development server loads Nuxt Studio only when local editors are configured, so CircleCI does not request `/__nuxt_studio`. The storefront advertises `/favicon.svg`. Catalogue, basket, checkout, and product journeys are skipped when the development-store credentials are absent. A guest account or desk call expects 503 in that job and 401 when the store is configured. Private editorial preview is skipped when `NUXT_EDITORIAL_EDITORS` is absent. CircleCI runs Playwright with one worker. Do not attach `ikona-uat` to `test` or `build-uat`. Run `npm run test:e2e` locally, where `.env` is present, before approving `hold-uat`. The skipped journeys are not covered by the CircleCI job.
 
 ## What stays manual
 

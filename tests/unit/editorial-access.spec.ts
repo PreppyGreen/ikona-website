@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { editorialAccessOpen, editorialEditors, publicationTarget, studioContentAllowed } from '../../shared/editorial/access'
+import { editorialAccessOpen, editorialEditors, publicationTarget, studioContentAllowed, studioModuleEnabled } from '../../shared/editorial/access'
 import { issueEditorialSession, readEditorialSession } from '../../server/utils/editorial-session'
 import { parseEditorialPreview } from '../../shared/editorial/preview'
 
@@ -14,6 +14,10 @@ describe('editorial access', () => {
     expect(editorialAccessOpen('uat', ['editor@example.com'])).toBe(false)
     expect(editorialAccessOpen('production', ['editor@example.com'])).toBe(false)
     expect(editorialAccessOpen('local', ['editor@example.com'])).toBe(true)
+    expect(studioModuleEnabled(false, undefined, '')).toBe(false)
+    expect(studioModuleEnabled(false, 'uat', 'editor@example.com')).toBe(false)
+    expect(studioModuleEnabled(true, 'local', 'editor@example.com')).toBe(false)
+    expect(studioModuleEnabled(false, 'local', 'editor@example.com')).toBe(true)
     expect(studioContentAllowed('editorial/private/workflow-test.md')).toBe(true)
     expect(studioContentAllowed('editorial/published/workflow-test.md')).toBe(false)
     expect(studioContentAllowed('editorial/workflow-test.md')).toBe(false)

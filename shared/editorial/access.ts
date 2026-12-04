@@ -16,6 +16,11 @@ export function editorialAccessOpen(environment: string | undefined, editors: re
   return environment === 'local' && editors.length > 0
 }
 
+/** The Studio client is loaded only for local authoring. An empty editor list keeps it out of CI. */
+export function studioModuleEnabled(production: boolean, environment: string | undefined, editors: string | undefined) {
+  return !production && editorialAccessOpen(environment ?? 'local', editorialEditors(editors))
+}
+
 export function editorialSlug(value: string): string | null {
   const slug = value.trim().toLowerCase()
   return SLUG.test(slug) ? slug : null
