@@ -417,6 +417,16 @@ Resources:
           }
           return diff === 0;
         }
+      # CreateFunction has no resource ARN. These tags are the only constraint the deploy role can enforce.
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
 
   Distribution:
     Type: AWS::CloudFront::Distribution

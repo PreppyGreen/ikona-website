@@ -116,27 +116,33 @@ sam deploy \
   --no-execute-changeset
 ```
 
-Inspect the changeset. Execute it only if it creates the UAT role and the artefact bucket. If the account already has the CircleCI provider, set `CreateOidcProvider=false` and `ExistingOidcProviderArn` to that provider’s ARN, then review the changeset again.
+Inspect the changeset. Execute it only if it creates the UAT role and the artefact bucket. If the account already has the CircleCI provider, set `CreateOidcProvider=false` and `ExistingOidcProviderArn` to that provider’s ARN, then review the changeset again. If `uat-ikona-circleci-oidc` already exists, do not create it again. Follow “Recover the failed first deployment” and update that stack.
 
 Copy `DeployRoleArn` into `AWS_ROLE_ARN` and `ArtifactBucketName` into `IKONA_SAM_ARTIFACT_BUCKET`.
 
-The role can update only CloudFormation stack `uat-ikona-website` in eu-west-2. It can change IAM role `uat-ikona-website-NuxtFunctionRole-*`, and it can attach only `AWSLambdaBasicExecutionRole` to that role. `iam:PassRole` is allowed only to `lambda.amazonaws.com` for that same role. The role cannot change itself, create users, or create access keys. It has no permission on stack `live-ikona-website`.
+The role can create, update, roll back, and delete only CloudFormation stack `uat-ikona-website` in eu-west-2. It can change IAM role `uat-ikona-website-NuxtFunctionRole-*`, and it can attach only `AWSLambdaBasicExecutionRole` to that role. `iam:PassRole` is allowed only to `lambda.amazonaws.com` for that same role. `iam:PutRolePolicy` is limited to that same role. The role cannot change itself, create or version a customer managed policy, create users, or create access keys. It has no permission on stack `live-ikona-website` or on stack `uat-ikona-circleci-oidc`.
 
-CloudFront distributions can be created only when the request is tagged `Environment=uat` and `Project=ikona-website`. The website template sets those tags. Updates and invalidations require the same tags on the distribution. Anything tagged `Environment=live` or `production`, or tagged with another project, is denied. An untagged distribution, including the existing signup distribution if it has no such tag, cannot be updated or deleted. The role has no `cloudfront:DeleteDistribution`.
+CloudFront permissions are split across the inline policy and the customer managed policy `uat-ikona-website-deploy-cloudfront`. The split keeps each document inside the IAM size quota. Denies in the inline policy still apply to actions allowed by the managed policy.
 
-The role may create, publish, update, and delete one CloudFront function, `uat-ikona-basic-auth`. It cannot name or delete any other function. That function is the UAT viewer-request gate. The website template does not create it for a live stack. If the bootstrap stack was applied before this permission existed, update that stack and review the changeset before the website deploy. The website deploy cannot publish the function until the role has this permission.
+`cloudfront:CreateDistribution` has no resource type. It is allowed on `*` only when the request is tagged `Environment=uat`, `Project=ikona-website`, `Application=ikona-website`, and `CostCentre=ikona-hair`. The website template sets those tags. `CreateDistributionWithTags` also authorises `cloudfront:TagResource` before a distribution id exists, so tagging on create is allowed for `distribution/*` with the same request tags. Reads, updates, invalidations, and `cloudfront:DeleteDistribution` require the distribution ARN and the existing tags `Environment=uat` and `Project=ikona-website`. A distribution already tagged `Environment=live` or `production`, or tagged with another project, is denied, including tag changes. An untagged distribution cannot be updated or deleted. It can receive UAT tags, because create-time tagging cannot tell a new distribution from an existing untagged one. Tag every existing distribution that must stay untouched before applying this policy. The template does not create a connection group or a VPC origin, so those actions are not granted.
 
-These CloudFront permissions remain wildcards because cache policies, origin request policies, response headers policies, and origin access controls are addressed by generated IDs and cannot be tagged in the website template:
+`cloudfront:CreateFunction` does not support a function ARN. A statement that names `arn:aws:cloudfront::account:function/uat-ikona-basic-auth` does not grant creation, which is why `BasicAuthFunction` failed. Creation is allowed on `*` only when the same four request tags are present. The website template sets those tags on `BasicAuthFunction`. Publish, read, update, and delete stay on that one function ARN. Another function name can be created only if the request carries the UAT tags, and this role still cannot publish, update, or delete it. The function is not created for a live stack.
 
-| Action | Residual risk |
-| --- | --- |
-| Create and update cache policies, origin request policies, response headers policies, and origin access controls | The role could change another policy of that type in the account. It cannot delete one. The pipeline only manages policies named `uat-ikona-*`. |
-| `cloudformation:ValidateTemplate` and `GetTemplateSummary` on `*` | Read-only. They do not change a stack. |
-| `logs:PutResourcePolicy`, `DeleteResourcePolicy`, and `DescribeResourcePolicies` on `*` | CloudWatch does not scope these calls to a log group. The website template writes one policy, `uat-ikona-http-api-logs`, for the UAT API log group. A tampered job could write a different resource policy. |
-| `apigateway:GET`, `POST`, `PUT`, and `PATCH` on HTTP APIs in eu-west-2 | Route and integration calls do not reliably carry the parent API’s tags, so a tag condition would stop the UAT API from being created. Delete is allowed only when the API is tagged `Environment=uat` and `Project=ikona-website`. Any API tagged `live` or `production` is denied. An untagged API in eu-west-2 could still be changed, but not deleted. |
-| `s3` on `uat-ikona-website-*` | Name prefix only. A bucket outside that prefix, including the signup site, is not included. |
+Cache policies, origin request policies, response headers policies, and origin access controls are addressed by generated ids. Their create actions have no resource type and no tag keys. Their get, update, and delete actions accept only the id ARN, and the resource types do not support tag conditions. The names in `website.yaml` cannot be used in IAM. Create stays on `*`. Get, update, and delete are limited to the four ARN types in this account, including the `*Config` reads CloudFormation uses while a resource stabilises. Update and delete of the AWS managed policies are denied, including `CachingOptimized` (`658327ea-f89d-4fab-a63d-7e88639e58f6`) and `CachingDisabled` (`4135ea2d-6df8-44a3-9df3-4b5a84be39ad`), which this distribution attaches. A custom policy in the same account can still be changed. That includes a custom policy already attached to the signup distribution.
 
-S3 permissions cover the artefact bucket and the generated UAT website buckets. They do not include a bucket that does not start with `uat-ikona-website-`.
+These permissions remain broader than one named resource:
+
+| Action | Why it is not narrower | Residual risk |
+| --- | --- | --- |
+| `cloudfront:CreateFunction` on `*` with the four UAT request tags | The action has no resource ARN. | A tagged request can create a function of another name. That function cannot be published or deleted by this role. |
+| `cloudfront:TagResource` on `distribution/*` with UAT request tags | The distribution id does not exist at create time. | An untagged distribution can be given the UAT tags. Tag existing distributions first. |
+| Create, get, update, and delete of custom cache policies, origin request policies, response headers policies, and origin access controls | Ids are generated. These types do not support tags. | A custom policy or origin access control used by another distribution in this account can be changed or deleted. Managed policies cannot. |
+| `cloudformation:ValidateTemplate` and `GetTemplateSummary` on `*` | The APIs have no stack ARN. | Read-only. They do not change a stack. |
+| `logs:PutResourcePolicy`, `DeleteResourcePolicy`, and `DescribeResourcePolicies` on `*` | CloudWatch does not scope these calls to a log group. | The website template writes one policy, `uat-ikona-http-api-logs`. A tampered job could write a different account resource policy. |
+| `apigateway:GET`, `POST`, `PUT`, and `PATCH` on HTTP APIs in eu-west-2, and `DELETE` on routes, integrations, and stages | Child calls do not reliably carry the parent API’s tags. | An untagged API in eu-west-2 can be changed. A child resource can be deleted even when the parent tag is not present on that call. Deleting the API itself still requires `Environment=uat` and `Project=ikona-website`. Any API tagged `live` or `production` is denied when that tag is present on the call. |
+| `s3` on `uat-ikona-website-*` | Website bucket names are generated with that prefix. | A bucket outside that prefix is not included. `s3:CreateBucket` is limited to eu-west-2. Delete, policy, encryption, and tagging changes are denied on the artefact bucket `uat-ikona-website-deploy-<account-id>`. |
+
+S3 permissions cover the artefact bucket’s objects and the generated UAT website buckets. They do not include a bucket that does not start with `uat-ikona-website-`.
 
 ### 5. Certificate and Shopify
 
@@ -201,6 +207,183 @@ Direct calls to the HTTP API do not pass the viewer-request function. `NUXT_ORIG
 
 The same template cannot enable the gate for `ikonahair.com` or for `EnvironmentName` `live`. `live.json` keeps the switch false. The pipeline has no live workflow and no permission to update a distribution tagged live or production.
 
+## Recover the failed first deployment
+
+The first CircleCI deployment of `uat-ikona-website` authenticated and then failed while creating `BasicAuthFunction`. CloudFormation reported that `uat-ikona-website-deploy` was not allowed to call `cloudfront:CreateFunction` on `arn:aws:cloudfront::376052893194:function/uat-ikona-basic-auth`. The function was not created. Cache policies, origin request policies, the response headers policy, and the origin access control were created, and rollback could not delete them because the role had no delete actions for those types. The stack is `ROLLBACK_FAILED`.
+
+Do not approve `hold-uat` again until this recovery is finished and the corrected templates are on the `uat` branch. The function tags in `website.yaml` are required by the new `CreateFunction` condition. A deploy of the previous template fails in the same place. This repository change is local until it is committed and pushed. Do not commit or push as part of the AWS recovery, and do not trigger CircleCI.
+
+Use the administrator profile that applied the bootstrap stack. Do not assume `uat-ikona-website-deploy` for these commands. Confirm the account is `376052893194` before deleting anything. CloudFormation commands use `--region eu-west-2`. CloudFront commands are global. If the CLI asks for a region, use `us-east-1` for CloudFront only.
+
+### 1. Protect the existing website
+
+List distributions and their tags:
+
+```bash
+aws cloudfront list-distributions \
+  --profile ikona \
+  --query 'DistributionList.Items[].{Id:Id,Aliases:Aliases.Items,Comment:Comment}' \
+  --output table
+
+aws cloudfront list-tags-for-resource \
+  --profile ikona \
+  --resource arn:aws:cloudfront::376052893194:distribution/DISTRIBUTION_ID
+```
+
+For every distribution whose alias is not `uat.ikonahair.com`, leave it unchanged when `Environment` is `live` or `production`, or when `Project` is present and is not `ikona-website`. If it has neither of those, add `Environment=live` with the administrator profile before the role change below. Do not add `Project=ikona-website` to that distribution. Do not disable it, and do not change its certificate, origins, or aliases.
+
+### 2. Update `uat-ikona-circleci-oidc`
+
+Read the parameters already on the stack and pass those same values. Keep `CreateOidcProvider` as it is. Changing it to `false` removes the provider if this stack created it.
+
+```bash
+aws cloudformation describe-stacks \
+  --profile ikona \
+  --region eu-west-2 \
+  --stack-name uat-ikona-circleci-oidc \
+  --query 'Stacks[0].Parameters' \
+  --output table
+
+sam deploy \
+  --profile ikona \
+  --template-file infrastructure/templates/circleci-oidc.yaml \
+  --stack-name uat-ikona-circleci-oidc \
+  --region eu-west-2 \
+  --capabilities CAPABILITY_NAMED_IAM \
+  --parameter-overrides \
+    CircleCiOrgId=<organisation-uuid> \
+    CircleCiProjectId=<project-uuid> \
+    GitHubRepository=PreppyGreen/ikona-website \
+    DeployBranch=uat \
+    CreateOidcProvider=<true-or-false-from-the-stack> \
+    ExistingOidcProviderArn=<existing-arn-or-omit-when-empty> \
+  --no-execute-changeset
+```
+
+Open the change set. Execute it only when all of these are true:
+
+- It creates `uat-ikona-website-deploy-cloudfront` and attaches that policy to `uat-ikona-website-deploy`.
+- It modifies the inline policy `uat-ikona-website-deploy`.
+- The role, the OIDC provider, and the artefact bucket show no replacement.
+- It does not delete the provider, the role, or the artefact bucket.
+
+```bash
+aws cloudformation describe-change-set \
+  --profile ikona \
+  --region eu-west-2 \
+  --stack-name uat-ikona-circleci-oidc \
+  --change-set-name <changeset-name-printed-by-sam>
+
+aws cloudformation execute-change-set \
+  --profile ikona \
+  --region eu-west-2 \
+  --stack-name uat-ikona-circleci-oidc \
+  --change-set-name <changeset-name-printed-by-sam>
+```
+
+Wait until the stack is `UPDATE_COMPLETE`. `DeployRoleArn` and `ArtifactBucketName` do not change. Do not rotate them.
+
+### 3. Delete `uat-ikona-website`
+
+`ROLLBACK_FAILED` means the first create failed and the rollback could not finish. `continue-update-rollback` applies to `UPDATE_ROLLBACK_FAILED`, not to this stack. Delete the stack with the administrator profile. That profile can delete the CloudFront resources the deploy role could not delete.
+
+```bash
+aws cloudformation describe-stack-resources \
+  --profile ikona \
+  --region eu-west-2 \
+  --stack-name uat-ikona-website \
+  --query 'StackResources[].[LogicalResourceId,ResourceStatus,ResourceType,PhysicalResourceId]' \
+  --output table
+
+aws cloudformation delete-stack \
+  --profile ikona \
+  --region eu-west-2 \
+  --stack-name uat-ikona-website
+
+aws cloudformation wait stack-delete-complete \
+  --profile ikona \
+  --region eu-west-2 \
+  --stack-name uat-ikona-website
+```
+
+`describe-stacks` should then report that the stack does not exist. Continue at step 4 only to confirm nothing named `uat-ikona-` was left behind.
+
+If the wait fails and the stack is `DELETE_FAILED`, delete the named leftovers in step 4, then delete the stack again and retain only logical ids that are still `DELETE_FAILED`:
+
+```bash
+aws cloudformation delete-stack \
+  --profile ikona \
+  --region eu-west-2 \
+  --stack-name uat-ikona-website \
+  --retain-resources \
+    AssetsOac \
+    PrivateOriginRequestPolicy \
+    PublicOriginRequestPolicy \
+    CallbackOriginRequestPolicy \
+    PublicHtmlCachePolicy \
+    StaticResponseHeaders
+```
+
+Retain a logical id only when its status is `DELETE_FAILED` and the physical resource has already been deleted, or you are about to delete that physical resource by name. Add any other `DELETE_FAILED` logical id from this stack. Do not retain a resource from another stack. A retained resource is no longer managed by CloudFormation, so the name check in step 4 still applies.
+
+### 4. Delete UAT leftovers by name
+
+CloudFront delete calls need the current `ETag`. Read it with the matching get command and pass `--if-match`. Delete a custom policy or origin access control only when its name is one of these:
+
+| Logical id | Name |
+| --- | --- |
+| `PublicHtmlCachePolicy` | `uat-ikona-public-html` |
+| `PublicOriginRequestPolicy` | `uat-ikona-public-origin` |
+| `PrivateOriginRequestPolicy` | `uat-ikona-private-origin` |
+| `CallbackOriginRequestPolicy` | `uat-ikona-oauth-callback` |
+| `StaticResponseHeaders` | `uat-ikona-static` |
+| `AssetsOac` | `uat-ikona-assets` |
+
+```bash
+aws cloudfront list-cache-policies --profile ikona --type custom
+aws cloudfront list-origin-request-policies --profile ikona --type custom
+aws cloudfront list-response-headers-policies --profile ikona --type custom
+aws cloudfront list-origin-access-controls --profile ikona
+
+aws cloudfront delete-cache-policy --profile ikona --id <id> --if-match <etag>
+aws cloudfront delete-origin-request-policy --profile ikona --id <id> --if-match <etag>
+aws cloudfront delete-response-headers-policy --profile ikona --id <id> --if-match <etag>
+aws cloudfront delete-origin-access-control --profile ikona --id <id> --if-match <etag>
+```
+
+Do not delete a policy whose name does not start with `uat-ikona-`. Do not delete a managed policy. `--type custom` is what keeps managed policies out of the list.
+
+`uat-ikona-basic-auth` should be absent. If `describe-function` finds it, delete it only when no distribution lists that function ARN:
+
+```bash
+aws cloudfront describe-function --profile ikona --name uat-ikona-basic-auth --stage DEVELOPMENT
+aws cloudfront delete-function --profile ikona --name uat-ikona-basic-auth --if-match <etag>
+```
+
+If a distribution exists, delete it only when its alias is `uat.ikonahair.com` or its comment is `uat IKONA website`, and its id is the physical id of logical resource `Distribution` in `uat-ikona-website`. Disable it with `update-distribution`, wait until the status is `Deployed`, then delete it with `--if-match`. Leave every other distribution, including one serving `ikonahair.com`.
+
+Empty and remove a bucket only when the name starts with `uat-ikona-website-` and does not start with `uat-ikona-website-deploy-`. The artefact bucket stays.
+
+```bash
+aws s3 rm s3://<uat-website-bucket> --profile ikona --recursive
+aws s3 rb s3://<uat-website-bucket> --profile ikona
+```
+
+Remove these only when `describe-stack-resources` shows them on `uat-ikona-website`:
+
+- Lambda `uat-ikona-website` in eu-west-2
+- Log groups `/aws/lambda/uat-ikona-website` and `/aws/apigateway/uat-ikona-website`
+- The HTTP API tagged `Environment=uat` and `Project=ikona-website`
+- IAM role `uat-ikona-website-NuxtFunctionRole-*`, after its policies are detached
+
+Do not delete the OIDC provider, `uat-ikona-circleci-oidc`, the artefact bucket, the us-east-1 certificate, or any signup resource.
+
+### 5. Confirm the account is clear of this attempt
+
+`uat-ikona-website` does not exist. No custom CloudFront policy, origin access control, or function named in the table above remains. No bucket starts with `uat-ikona-website-` except `uat-ikona-website-deploy-<account-id>`. The OIDC stack, the artefact bucket, and the us-east-1 certificate are still present.
+
+The next website deployment has to be a separate approval, from the `uat` branch that contains this role policy and the function tags. Basic authentication stays enabled for `uat.ikonahair.com` only. `NUXT_PUBLIC_INDEX_LIVE` stays unset, and `robots.txt` stays `Disallow: /`.
+
 ## Rollback
 
 To return the application to the previous build, rerun `sam deploy` of that build’s `.output` to stack `uat-ikona-website` with the same parameter rules. Do not delete the stack. Hashed files left in the assets bucket can stay. Invalidate CloudFront after the rollback.
@@ -220,7 +403,7 @@ The development server loads Nuxt Studio only when local editors are configured,
 ## What stays manual
 
 - Creating the CircleCI project, the `ikona-uat` context, and its variables, including the UAT username and password.
-- Updating `circleci-oidc.yaml` so the role can publish `uat-ikona-basic-auth`, then applying `certificate.yaml`.
+- Updating `uat-ikona-circleci-oidc` from `circleci-oidc.yaml`, after existing distributions are tagged, and removing the failed `uat-ikona-website` stack before another UAT approval.
 - DNS validation CNAMEs and the `uat.ikonahair.com` alias. The templates do not write them.
 - The first approval of `hold-uat`.
 - A signed-in basket and checkout pass on the development store, without a real payment.

@@ -102,12 +102,133 @@ Resources:
         - Key: CostCentre
           Value: ikona-hair
 
+  # Separate from the inline policy so neither document exceeds the IAM size quota.
+  UatCloudFrontDeployPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: uat-ikona-website-deploy-cloudfront
+      Description: CloudFront permissions for the UAT website deploy role. Not an administrator policy.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          # CreateDistribution has no resource type. Request tags are the constraint.
+          - Sid: UatDistributionCreate
+            Effect: Allow
+            Action: cloudfront:CreateDistribution
+            Resource: "*"
+            Condition:
+              StringEquals:
+                aws:RequestTag/Environment: uat
+                aws:RequestTag/Project: ikona-website
+                aws:RequestTag/Application: ikona-website
+                aws:RequestTag/CostCentre: ikona-hair
+          # CreateDistributionWithTags authorises TagResource before the distribution id exists.
+          - Sid: UatDistributionTagOnCreate
+            Effect: Allow
+            Action: cloudfront:TagResource
+            Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+            Condition:
+              StringEquals:
+                aws:RequestTag/Environment: uat
+                aws:RequestTag/Project: ikona-website
+                aws:RequestTag/Application: ikona-website
+                aws:RequestTag/CostCentre: ikona-hair
+          - Sid: UatDistributionManage
+            Effect: Allow
+            Action:
+              - cloudfront:GetDistribution
+              - cloudfront:GetDistributionConfig
+              - cloudfront:UpdateDistribution
+              - cloudfront:ListTagsForResource
+              - cloudfront:TagResource
+              - cloudfront:UntagResource
+              - cloudfront:CreateInvalidation
+              - cloudfront:GetInvalidation
+            Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+            Condition:
+              StringEquals:
+                aws:ResourceTag/Environment: uat
+                aws:ResourceTag/Project: ikona-website
+          - Sid: UatDistributionDelete
+            Effect: Allow
+            Action: cloudfront:DeleteDistribution
+            Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+            Condition:
+              StringEquals:
+                aws:ResourceTag/Environment: uat
+                aws:ResourceTag/Project: ikona-website
+          # CreateFunction does not support a function ARN. A named ARN makes the statement ineffective.
+          - Sid: UatBasicAuthFunctionCreate
+            Effect: Allow
+            Action: cloudfront:CreateFunction
+            Resource: "*"
+            Condition:
+              StringEquals:
+                aws:RequestTag/Environment: uat
+                aws:RequestTag/Project: ikona-website
+                aws:RequestTag/Application: ikona-website
+                aws:RequestTag/CostCentre: ikona-hair
+          - Sid: UatBasicAuthFunctionTag
+            Effect: Allow
+            Action: cloudfront:TagResource
+            Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:function/uat-ikona-basic-auth"
+            Condition:
+              StringEquals:
+                aws:RequestTag/Environment: uat
+                aws:RequestTag/Project: ikona-website
+          - Sid: UatBasicAuthFunctionManage
+            Effect: Allow
+            Action:
+              - cloudfront:DescribeFunction
+              - cloudfront:GetFunction
+              - cloudfront:UpdateFunction
+              - cloudfront:PublishFunction
+              - cloudfront:DeleteFunction
+              - cloudfront:ListTagsForResource
+              - cloudfront:UntagResource
+            Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:function/uat-ikona-basic-auth"
+          # These create actions have no resource type and no tag condition keys.
+          - Sid: UatCloudFrontPolicyCreate
+            Effect: Allow
+            Action:
+              - cloudfront:CreateCachePolicy
+              - cloudfront:CreateOriginRequestPolicy
+              - cloudfront:CreateResponseHeadersPolicy
+              - cloudfront:CreateOriginAccessControl
+            Resource: "*"
+          # Ids are generated and these four types do not support tag conditions.
+          - Sid: UatCloudFrontPolicyManage
+            Effect: Allow
+            Action:
+              - cloudfront:GetCachePolicy
+              - cloudfront:GetCachePolicyConfig
+              - cloudfront:UpdateCachePolicy
+              - cloudfront:DeleteCachePolicy
+              - cloudfront:GetOriginRequestPolicy
+              - cloudfront:GetOriginRequestPolicyConfig
+              - cloudfront:UpdateOriginRequestPolicy
+              - cloudfront:DeleteOriginRequestPolicy
+              - cloudfront:GetResponseHeadersPolicy
+              - cloudfront:GetResponseHeadersPolicyConfig
+              - cloudfront:UpdateResponseHeadersPolicy
+              - cloudfront:DeleteResponseHeadersPolicy
+              - cloudfront:GetOriginAccessControl
+              - cloudfront:GetOriginAccessControlConfig
+              - cloudfront:UpdateOriginAccessControl
+              - cloudfront:DeleteOriginAccessControl
+            Resource:
+              - !Sub "arn:aws:cloudfront::${AWS::AccountId}:cache-policy/*"
+              - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/*"
+              - !Sub "arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/*"
+              - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-access-control/*"
   UatDeployRole:
     Type: AWS::IAM::Role
     Properties:
       RoleName: uat-ikona-website-deploy
       MaxSessionDuration: 3600
       Description: Assumed by CircleCI OIDC for the UAT website only. No access keys.
+      ManagedPolicyArns:
+        - !Ref UatCloudFrontDeployPolicy
       AssumeRolePolicyDocument: !Sub
         - |
           {
@@ -147,12 +268,16 @@ Resources:
                 Action:
                   - cloudformation:CreateStack
                   - cloudformation:UpdateStack
+                  - cloudformation:DeleteStack
+                  - cloudformation:CancelUpdateStack
+                  - cloudformation:ContinueUpdateRollback
                   - cloudformation:CreateChangeSet
                   - cloudformation:ExecuteChangeSet
                   - cloudformation:DeleteChangeSet
                   - cloudformation:DescribeChangeSet
                   - cloudformation:DescribeStacks
                   - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResource
                   - cloudformation:DescribeStackResources
                   - cloudformation:GetTemplate
                   - cloudformation:ListStackResources
@@ -182,11 +307,56 @@ Resources:
                   - s3:DeleteObject
                   - s3:AbortMultipartUpload
                   - s3:ListBucketMultipartUploads
+                  - s3:ListMultipartUploadParts
                 Resource:
                   - !GetAtt DeployArtifactsBucket.Arn
                   - !Sub "${DeployArtifactsBucket.Arn}/*"
                   - arn:aws:s3:::uat-ikona-website-*
                   - arn:aws:s3:::uat-ikona-website-*/*
+              # CreateBucket is separate so the region condition is not applied to reads.
+              - Sid: UatCreateWebsiteBucket
+                Effect: Allow
+                Action: s3:CreateBucket
+                Resource: arn:aws:s3:::uat-ikona-website-*
+                Condition:
+                  StringEquals:
+                    s3:LocationConstraint: eu-west-2
+              - Sid: UatWebsiteBucketConfiguration
+                Effect: Allow
+                Action:
+                  - s3:DeleteBucket
+                  - s3:PutBucketTagging
+                  - s3:GetBucketTagging
+                  - s3:TagResource
+                  - s3:UntagResource
+                  - s3:PutEncryptionConfiguration
+                  - s3:GetEncryptionConfiguration
+                  - s3:PutBucketPublicAccessBlock
+                  - s3:GetBucketPublicAccessBlock
+                  - s3:PutBucketOwnershipControls
+                  - s3:GetBucketOwnershipControls
+                  - s3:PutLifecycleConfiguration
+                  - s3:GetLifecycleConfiguration
+                  - s3:PutBucketPolicy
+                  - s3:GetBucketPolicy
+                  - s3:DeleteBucketPolicy
+                Resource: arn:aws:s3:::uat-ikona-website-*
+              - Sid: DenyArtifactBucketAdministration
+                Effect: Deny
+                Action:
+                  - s3:CreateBucket
+                  - s3:DeleteBucket
+                  - s3:PutBucketTagging
+                  - s3:TagResource
+                  - s3:UntagResource
+                  - s3:PutEncryptionConfiguration
+                  - s3:PutBucketPublicAccessBlock
+                  - s3:PutBucketOwnershipControls
+                  - s3:PutLifecycleConfiguration
+                  - s3:PutBucketVersioning
+                  - s3:PutBucketPolicy
+                  - s3:DeleteBucketPolicy
+                Resource: !GetAtt DeployArtifactsBucket.Arn
               - Sid: UatFunctionRole
                 Effect: Allow
                 Action:
@@ -218,6 +388,19 @@ Resources:
                 Condition:
                   StringEquals:
                     iam:PassedToService: lambda.amazonaws.com
+              - Sid: DenyCloudFrontPolicyAdministration
+                Effect: Deny
+                Action:
+                  - iam:CreatePolicy
+                  - iam:CreatePolicyVersion
+                  - iam:DeletePolicy
+                  - iam:DeletePolicyVersion
+                  - iam:SetDefaultPolicyVersion
+                  - iam:AttachUserPolicy
+                  - iam:AttachGroupPolicy
+                  - iam:PutUserPolicy
+                  - iam:PutGroupPolicy
+                Resource: "*"
               - Sid: DenyDeployRoleChanges
                 Effect: Deny
                 Action: iam:*
@@ -258,6 +441,9 @@ Resources:
                   - logs:DescribeLogGroups
                   - logs:PutRetentionPolicy
                   - logs:DeleteRetentionPolicy
+                  - logs:TagResource
+                  - logs:UntagResource
+                  - logs:ListTagsForResource
                 Resource:
                   - !Sub "arn:aws:logs:eu-west-2:${AWS::AccountId}:log-group:/aws/lambda/uat-ikona-website*"
                   - !Sub "arn:aws:logs:eu-west-2:${AWS::AccountId}:log-group:/aws/apigateway/uat-ikona-website*"
@@ -289,6 +475,14 @@ Resources:
                   StringEquals:
                     aws:ResourceTag/Environment: uat
                     aws:ResourceTag/Project: ikona-website
+              # Route, integration, and stage deletes do not carry the parent API tags.
+              # The API itself stays on UatApiDeleteTagged. DenyLiveApi still applies when the tag is present.
+              - Sid: UatApiDeleteChildren
+                Effect: Allow
+                Action: apigateway:DELETE
+                Resource:
+                  - "arn:aws:apigateway:eu-west-2::/apis/*/*"
+                  - "arn:aws:apigateway:eu-west-2::/apis/*/*/*"
               - Sid: DenyLiveApi
                 Effect: Deny
                 Action: apigateway:*
@@ -298,55 +492,36 @@ Resources:
                     aws:ResourceTag/Environment:
                       - live
                       - production
-              - Sid: UatDistributionCreate
-                Effect: Allow
-                Action: cloudfront:CreateDistribution
-                Resource: "*"
-                Condition:
-                  StringEquals:
-                    aws:RequestTag/Environment: uat
-                    aws:RequestTag/Project: ikona-website
-              - Sid: UatDistributionManage
-                Effect: Allow
+              - Sid: DenyManagedCloudFrontPolicyChanges
+                Effect: Deny
                 Action:
-                  - cloudfront:GetDistribution
-                  - cloudfront:GetDistributionConfig
-                  - cloudfront:UpdateDistribution
-                  - cloudfront:ListTagsForResource
-                  - cloudfront:TagResource
-                  - cloudfront:CreateInvalidation
-                  - cloudfront:GetInvalidation
-                Resource: "*"
-                Condition:
-                  StringEquals:
-                    aws:ResourceTag/Environment: uat
-                    aws:ResourceTag/Project: ikona-website
-              - Sid: UatBasicAuthFunction
-                Effect: Allow
-                Action:
-                  - cloudfront:CreateFunction
-                  - cloudfront:DescribeFunction
-                  - cloudfront:GetFunction
-                  - cloudfront:UpdateFunction
-                  - cloudfront:PublishFunction
-                  - cloudfront:DeleteFunction
-                Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:function/uat-ikona-basic-auth"
-              - Sid: UatCloudFrontPolicies
-                Effect: Allow
-                Action:
-                  - cloudfront:CreateCachePolicy
-                  - cloudfront:GetCachePolicy
                   - cloudfront:UpdateCachePolicy
-                  - cloudfront:CreateOriginRequestPolicy
-                  - cloudfront:GetOriginRequestPolicy
+                  - cloudfront:DeleteCachePolicy
                   - cloudfront:UpdateOriginRequestPolicy
-                  - cloudfront:CreateResponseHeadersPolicy
-                  - cloudfront:GetResponseHeadersPolicy
+                  - cloudfront:DeleteOriginRequestPolicy
                   - cloudfront:UpdateResponseHeadersPolicy
-                  - cloudfront:CreateOriginAccessControl
-                  - cloudfront:GetOriginAccessControl
-                  - cloudfront:UpdateOriginAccessControl
-                Resource: "*"
+                  - cloudfront:DeleteResponseHeadersPolicy
+                Resource:
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:cache-policy/658327ea-f89d-4fab-a63d-7e88639e58f6"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:cache-policy/4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:cache-policy/b2884449-e4de-46a7-ac36-70bc7f1ddd6d"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:cache-policy/08627262-05a9-4f76-9ded-b50ca2e3a84f"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:cache-policy/2e54312d-136d-493c-8eb9-b001f22f67d2"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:cache-policy/83da9c7e-98b4-4e11-a168-04f0df8e2c65"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:cache-policy/4cc15a8a-d715-48a4-82b8-cc0b614638fe"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/216adef6-5c7f-47e4-b989-5492eafa07d3"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/33f36d7e-f396-46d9-90e0-52428a34d9dc"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/b689b0a8-53d0-40ab-baf2-68738e2966ac"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/59781a5b-3903-41f3-afcb-af62929ccde1"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/88a5eaf4-2fd4-4709-b370-b4c650ea3fcf"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/775133bc-15f2-49f9-abea-afb2e0bf67d2"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/bf0718e1-ba1e-49d1-88b1-f726733018ae"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-request-policy/acba4595-bd28-49b8-b9fe-13317c0390fa"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/e61eb60c-9c35-4d20-a928-2b84e02af89c"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/5cc3b908-e619-4b99-88e5-2cf7f45965bd"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/eaab4381-ed33-4a86-88ca-d9558dc6cd63"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/67f7725c-6f97-4210-82d7-5512b31e9d03"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/60669652-455b-4ae9-85a4-c4c02393f86c"
               - Sid: DenyLiveCloudFront
                 Effect: Deny
                 Action: cloudfront:*
@@ -365,6 +540,19 @@ Resources:
                     aws:ResourceTag/Project: ikona-website
                   "Null":
                     aws:ResourceTag/Project: "false"
+              # Blocks tag changes on a distribution that already has another environment.
+              # An untagged distribution has no Environment key, so this deny does not match it.
+              - Sid: DenyRetagNonUatDistribution
+                Effect: Deny
+                Action:
+                  - cloudfront:TagResource
+                  - cloudfront:UntagResource
+                Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+                Condition:
+                  StringNotEquals:
+                    aws:ResourceTag/Environment: uat
+                  "Null":
+                    aws:ResourceTag/Environment: "false"
               - Sid: UatAlarms
                 Effect: Allow
                 Action:
@@ -377,10 +565,18 @@ Resources:
                   - sns:GetTopicAttributes
                   - sns:SetTopicAttributes
                   - sns:Subscribe
+                  - sns:Unsubscribe
+                  - sns:ListSubscriptionsByTopic
+                  - sns:GetSubscriptionAttributes
                   - sns:TagResource
+                  - sns:UntagResource
+                  - sns:ListTagsForResource
+                  - cloudwatch:ListTagsForResource
+                  - cloudwatch:UntagResource
                 Resource:
                   - !Sub "arn:aws:cloudwatch:eu-west-2:${AWS::AccountId}:alarm:uat-ikona-*"
                   - !Sub "arn:aws:sns:eu-west-2:${AWS::AccountId}:uat-ikona-website-alarms"
+                  - !Sub "arn:aws:sns:eu-west-2:${AWS::AccountId}:uat-ikona-website-alarms:*"
       Tags:
         - Key: Project
           Value: ikona-website
