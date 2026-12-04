@@ -182,7 +182,7 @@ jobs:
             test -d .output/server
             test -f .output/public/robots.txt
             cleanup() {
-              rm -f /tmp/ikona-deploy/overrides.json
+              rm -f /tmp/ikona-deploy/overrides.yaml
             }
             trap cleanup EXIT
             stack="uat-ikona-website"
@@ -200,13 +200,13 @@ jobs:
               infrastructure/parameters/uat.json \
               --expect uat \
               $stack_flag \
-              --out /tmp/ikona-deploy/overrides.json
+              --out /tmp/ikona-deploy/overrides.yaml
             sam deploy \
               --template-file infrastructure/templates/website.yaml \
               --stack-name "$stack" \
               --region "$region" \
               --s3-bucket "$IKONA_SAM_ARTIFACT_BUCKET" \
-              --parameter-overrides file:///tmp/ikona-deploy/overrides.json \
+              --parameter-overrides file:///tmp/ikona-deploy/overrides.yaml \
               --capabilities CAPABILITY_IAM \
               --no-fail-on-empty-changeset \
               --no-confirm-changeset

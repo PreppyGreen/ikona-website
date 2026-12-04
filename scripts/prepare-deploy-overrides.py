@@ -96,6 +96,28 @@ def gate_token():
     return token
 
 
+def yaml_scalar(value):
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def write_overrides(path, overrides):
+    lines = []
+    for item in overrides:
+        key = item["ParameterKey"]
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", key) is None:
+            print("Refusing to deploy: a parameter name cannot be written safely.", file=sys.stderr)
+            return False
+        if item.get("UsePreviousValue") is True:
+            lines.append(f"- ParameterKey={key},UsePreviousValue=true")
+        else:
+            lines.append(f"- {key}: {yaml_scalar(item.get('ParameterValue', ''))}")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
+    os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("parameter_file")
@@ -167,9 +189,8 @@ def main():
             item["ParameterValue"] = token
     print("BasicAuthToken: environment")
 
-    with open(args.out, "w", encoding="utf-8") as handle:
-        json.dump(overrides, handle)
-    os.chmod(args.out, stat.S_IRUSR | stat.S_IWUSR)
+    if not write_overrides(args.out, overrides):
+        return 1
     return 0
 
 

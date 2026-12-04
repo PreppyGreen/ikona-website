@@ -9,9 +9,24 @@ const password = 'uat-review-secret'
 const token = Buffer.from(`${username}:${password}`, 'utf8').toString('base64')
 const origin = 'origin-secret-for-the-unit-test'
 
+function overridesFrom(text: string) {
+  return text.split('\n').flatMap((line) => {
+    const body = line.startsWith('- ') ? line.slice(2) : ''
+    const previous = body.match(/^ParameterKey=([A-Za-z][A-Za-z0-9]*),UsePreviousValue=true$/)
+    if (previous?.[1]) {
+      return [{ ParameterKey: previous[1], UsePreviousValue: true }]
+    }
+    const value = body.match(/^([A-Za-z][A-Za-z0-9]*): "(.*)"$/)
+    if (!value?.[1] || value[2] === undefined) {
+      return []
+    }
+    return [{ ParameterKey: value[1], ParameterValue: value[2].replace(/\\"/g, '"').replace(/\\\\/g, '\\') }]
+  })
+}
+
 function run(file: string, extra: NodeJS.ProcessEnv = {}, stackExists = false) {
   const directory = mkdtempSync(join(tmpdir(), 'ikona-overrides-'))
-  const out = join(directory, 'overrides.json')
+  const out = join(directory, 'overrides.yaml')
   const result = spawnSync('python3', [
     'scripts/prepare-deploy-overrides.py',
     file,
@@ -48,7 +63,7 @@ describe('UAT deploy overrides', () => {
     expect(output).not.toContain(origin)
     expect(output).not.toContain('SHOULD-NOT-APPEAR')
     expect(output).toContain('BasicAuthToken: environment')
-    const overrides = JSON.parse(result.written) as Array<{ ParameterKey: string, ParameterValue?: string }>
+    const overrides = overridesFrom(result.written)
     expect(overrides.find(item => item.ParameterKey === 'BasicAuthToken')?.ParameterValue).toBe(token)
     expect(overrides.find(item => item.ParameterKey === 'EnableBasicAuth')?.ParameterValue).toBe('true')
     expect(overrides.find(item => item.ParameterKey === 'EnvironmentName')?.ParameterValue).toBe('uat')
