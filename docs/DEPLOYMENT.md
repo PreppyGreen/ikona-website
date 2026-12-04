@@ -15,7 +15,7 @@ These steps are automatic once the project, context, and AWS role exist.
 | Step | Workflow | What it does |
 | --- | --- | --- |
 | `test` | Every pipeline | Installs dependencies, caches `node_modules` and Playwright, runs ESLint, type checking, unit tests, Playwright, and `npm run validate:infra`. |
-| `build-uat` | Every pipeline, after `test` | Builds with `NUXT_PUBLIC_ENVIRONMENT=uat` and `NUXT_PUBLIC_SITE_URL=https://uat.ikonahair.com`. Runs the Lambda invoke check. Stores `robots.txt` as an artefact and passes `.output` to the deploy job. |
+| `build-uat` | Every pipeline, after `test` | Builds with `NUXT_PUBLIC_ENVIRONMENT=uat` and `NUXT_PUBLIC_SITE_URL=https://uat.ikonahair.com`. Installs with `npm ci --include=dev` because `NODE_ENV=production` would otherwise omit `@nuxt/eslint` before `nuxt prepare`. Runs the Lambda invoke check. Stores `robots.txt` as an artefact and passes `.output` to the deploy job. |
 | `hold-uat` | Only `deploy_uat` | Manual approval. Nothing is deployed before this. |
 | `deploy-uat` | After approval, context `ikona-uat` | Assumes `uat-ikona-website-deploy` with CircleCI OIDC token V3. Deploys `uat-ikona-website` in eu-west-2. Syncs `.output/public` to the UAT assets bucket. Invalidates CloudFront. Applies the development-store Shopify settings to the Lambda. Checks search protection on the CloudFront domain. |
 | `check-uat-hostname` | Only `check_uat_hostname` | Reads `https://uat.ikonahair.com` with the UAT password from `ikona-uat`. No AWS credentials are used. |

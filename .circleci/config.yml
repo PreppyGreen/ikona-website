@@ -74,7 +74,7 @@ jobs:
           command: npx playwright install --with-deps chromium
       - run:
           name: Install dependencies
-          command: npm ci
+          command: npm ci --include=dev
           environment:
             NUXT_TELEMETRY_DISABLED: "1"
       - save-node-cache
@@ -98,7 +98,8 @@ jobs:
       - restore-node-cache
       - run:
           name: Install dependencies
-          command: npm ci
+          # NODE_ENV=production would omit devDependencies. nuxt prepare still loads @nuxt/eslint.
+          command: npm ci --include=dev
       - save-node-cache
       - run:
           name: Build the UAT website
