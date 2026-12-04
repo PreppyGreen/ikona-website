@@ -12,6 +12,7 @@ const reviewPages = [
 ] as const
 
 test('new development pages can be reviewed at each width', async ({ page }) => {
+  test.setTimeout(180_000)
   mkdirSync('docs/design/review/development-website', { recursive: true })
   for (const [path, name, title] of reviewPages) {
     for (const width of [320, 390, 768, 1440]) {

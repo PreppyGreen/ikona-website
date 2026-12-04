@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { developmentStoreConfigured } from './ci-env'
 
 test('the professional desk is private and does not use the storefront', async ({ page, request }) => {
   const home = await request.get('/')
@@ -10,12 +11,15 @@ test('the professional desk is private and does not use the storefront', async (
   expect(desk.headers()['x-frame-options']).toBeUndefined()
 
   const unauthenticated = await request.get('/api/admin/professionals', { headers: { cookie: 'ikona_session=customer-session' } })
-  expect(unauthenticated.status()).toBe(401)
-  expect(unauthenticated.headers()['x-shopify-retry-invalid-session-request']).toBe('1')
+  const denied = developmentStoreConfigured() ? 401 : 503
+  expect(unauthenticated.status()).toBe(denied)
+  if (denied === 401) {
+    expect(unauthenticated.headers()['x-shopify-retry-invalid-session-request']).toBe('1')
+  }
   expect(unauthenticated.headers()['cache-control']).toMatch(/no-store/)
 
   const malformed = await request.get('/api/admin/professionals', { headers: { authorization: 'Bearer not-a-token' } })
-  expect(malformed.status()).toBe(401)
+  expect(malformed.status()).toBe(denied)
 
   await page.goto('/admin/professionals?fixture=pending')
   await expect(page.getByRole('heading', { name: 'Professional applications' })).toBeVisible()

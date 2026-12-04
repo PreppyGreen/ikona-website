@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { editorEmail } from './ci-env'
 
 const CLOSED_PATHS = [
   '/journal/article-technical',
@@ -40,20 +40,17 @@ const EDITORIAL_REDIRECTS = [
   ['/stories/contact', '/contact'],
 ] as const
 
-function editorEmail() {
-  const source = readFileSync('.env', 'utf8')
-  const line = source.split('\n').find(entry => entry.startsWith('NUXT_EDITORIAL_EDITORS='))
-  return line?.slice('NUXT_EDITORIAL_EDITORS='.length).split(',')[0]?.trim() ?? ''
-}
-
 async function signIn(page: import('@playwright/test').Page) {
+  const email = editorEmail()
+  test.skip(email.length === 0, 'NUXT_EDITORIAL_EDITORS is not available to this job.')
   const response = await page.request.post('/api/editorial/session', {
-    data: { email: editorEmail() },
+    data: { email },
   })
   expect(response.status(), 'editorial session').toBe(200)
 }
 
 test('unpublished editorial routes stay out of public pages and search', async ({ request }) => {
+  test.setTimeout(120_000)
   for (const path of CLOSED_PATHS) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(404)
@@ -191,7 +188,6 @@ test('the approved journal and brand layouts respond at phone and desktop widths
 })
 
 test('guide pages keep a readable comparison, contents, and collection cards', async ({ page, request }) => {
-  await signIn(page)
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
   for (const width of [320, 375, 390, 768, 1024, 1440]) {

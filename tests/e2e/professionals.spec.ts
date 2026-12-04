@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { developmentStoreConfigured } from './ci-env'
 
 test('the professionals page explains the application and does not show a price', async ({ page }) => {
   test.setTimeout(90_000)
@@ -98,9 +99,10 @@ test('a guest is returned to the application after sign-in', async ({ request })
     headers: { origin: 'http://127.0.0.1:3001' },
     data: { status: 'approved', customerId: 'gid://shopify/Customer/1', email: 'intruder@example.com' },
   })
-  expect(guest.status()).toBe(401)
-  expect(await guest.text()).not.toContain('approved')
-  expect(await guest.text()).not.toContain('intruder@example.com')
+  expect(guest.status()).toBe(developmentStoreConfigured() ? 401 : 503)
+  const guestBody = await guest.text()
+  expect(guestBody).not.toContain('approved')
+  expect(guestBody).not.toContain('intruder@example.com')
 })
 
 test('the fixture screens show the form, the validation, the confirmation, and a pending account', async ({ page }) => {

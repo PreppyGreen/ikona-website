@@ -1,7 +1,11 @@
 import { mkdirSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { developmentStoreConfigured } from './ci-env'
+
+const store = 'The development store is not available to this job.'
 
 test('shop entrance and collections use retail catalogue data', async ({ page }) => {
+  test.skip(!developmentStoreConfigured(), store)
   await page.goto('/shop')
   await expect(page.getByRole('heading', { level: 1, name: 'Discover your perfect extensions' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Explore Genius Wefts' }).first()).toHaveAttribute('href', '/collections/genius-wefts')

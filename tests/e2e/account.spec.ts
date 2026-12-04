@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { developmentStoreConfigured } from './ci-env'
 
 test('account pages stay private and send a guest to sign in', async ({ request }) => {
   const account = await request.get('/account', { maxRedirects: 0 })
@@ -15,7 +16,7 @@ test('account pages stay private and send a guest to sign in', async ({ request 
   expect(rejected.headers().location).toContain('return=%2Faccount%2Forders')
 
   const api = await request.get('/api/account')
-  expect(api.status()).toBe(401)
+  expect(api.status()).toBe(developmentStoreConfigured() ? 401 : 503)
   expect(api.headers()['cache-control']).toMatch(/no-store/)
   expect(await api.text()).not.toContain('accessToken')
 })

@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { developmentStoreConfigured } from './ci-env'
+
+const store = 'The development store is not available to this job.'
 
 async function addEspresso(page: Page) {
   await page.goto('/products/genius-weft?shade=shade-001&length=20')
@@ -10,6 +13,7 @@ async function addEspresso(page: Page) {
 }
 
 test('retail journey keeps history, basket state, and private commerce data', async ({ page }) => {
+  test.skip(!developmentStoreConfigured(), store)
   test.setTimeout(180_000)
   const logs: string[] = []
   page.on('console', (message) => logs.push(message.text()))
@@ -91,6 +95,7 @@ test('retail journey keeps history, basket state, and private commerce data', as
 })
 
 test('a temporary basket failure keeps the saved lines', async ({ page }) => {
+  test.skip(!developmentStoreConfigured(), store)
   test.setTimeout(90_000)
   const drawer = await addEspresso(page)
   await page.route('**/api/basket', async (route) => {
@@ -131,6 +136,7 @@ test('a temporary basket failure keeps the saved lines', async ({ page }) => {
 })
 
 test('checkout sends one navigation for the latest basket', async ({ page }) => {
+  test.skip(!developmentStoreConfigured(), store)
   test.setTimeout(90_000)
   await addEspresso(page)
   await page.goto('/basket')

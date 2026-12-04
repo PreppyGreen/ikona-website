@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { developmentStoreConfigured } from './ci-env'
+
+const store = 'The development store is not available to this job.'
 
 test('product page keeps the lifestyle photograph until the shade frame is chosen', async ({ page }) => {
+  test.skip(!developmentStoreConfigured(), store)
   test.setTimeout(60_000)
   const choose = (name: string) => page.locator('label').filter({ has: page.getByRole('radio', { name }) }).click()
 
@@ -82,6 +86,7 @@ test('product page keeps the lifestyle photograph until the shade frame is chose
 })
 
 test('mobile sticky purchase bar follows the button, footer, and overlays', async ({ page }) => {
+  test.skip(!developmentStoreConfigured(), store)
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 390, height: 700 })
   await page.goto('/products/genius-weft?shade=shade-001&length=20')

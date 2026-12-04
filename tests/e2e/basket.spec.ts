@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { developmentStoreConfigured } from './ci-env'
+
+const store = 'The development store is not available to this job.'
 
 test('retail basket keeps Shopify lines, quantities, and checkout on the development store', async ({ page }) => {
+  test.skip(!developmentStoreConfigured(), store)
   test.setTimeout(120_000)
   await page.goto('/products/genius-weft?shade=shade-001&length=20')
   await expect(page.locator('[data-product-ready="true"]')).toBeVisible()
@@ -110,6 +114,7 @@ test('retail basket keeps Shopify lines, quantities, and checkout on the develop
 })
 
 test('checkout stays closed while a quantity change is still being saved', async ({ page }) => {
+  test.skip(!developmentStoreConfigured(), store)
   test.setTimeout(60_000)
   await page.goto('/products/genius-weft?shade=shade-001&length=20')
   await expect(page.locator('[data-product-ready="true"]')).toBeVisible()
