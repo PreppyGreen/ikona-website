@@ -143,6 +143,7 @@ jobs:
               echo "CIRCLE_OIDC_TOKEN_V3 is empty. Refusing to deploy."
               exit 1
             fi
+            node --input-type=module -e 'const segment = (process.env.CIRCLE_OIDC_TOKEN_V3 ?? "").split(".")[1] ?? ""; const payload = JSON.parse(Buffer.from(segment, "base64url").toString("utf8")); if (payload["oidc.circleci.com/ssh-rerun"] === true) { console.error("Refusing to deploy from an SSH rerun."); process.exit(1) }'
             case "${AWS_ROLE_ARN:-}" in
               arn:aws:iam::*:role/uat-ikona-website-deploy) ;;
               *)

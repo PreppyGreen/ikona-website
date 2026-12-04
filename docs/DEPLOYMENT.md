@@ -91,9 +91,10 @@ It does not create access keys, a production role, the website stack, or DNS.
 The role trust policy allows `sts:AssumeRoleWithWebIdentity` only when all of these are true:
 
 - The token audience is the CircleCI organisation ID.
-- `oidc.circleci.com/project-id` is this CircleCI project.
-- `oidc.circleci.com/ssh-rerun` is `false`.
+- `oidc.circleci.com/project-id` is this CircleCI project. This is the only CircleCI-specific claim AWS STS can evaluate.
 - The V3 `sub` claim checks out `github.com/PreppyGreen/ikona-website` on `refs/heads/uat`, and the pipeline configuration comes from that same repository and branch.
+
+AWS does not supply `oidc.circleci.com/ssh-rerun` to `AssumeRoleWithWebIdentity`. A trust-policy condition on that claim denies every assume. The deploy job reads that claim from the token payload and refuses an SSH rerun before calling AWS. It does not print the token.
 
 The deploy job sends `$CIRCLE_OIDC_TOKEN_V3`. The session lasts one hour, which matches the role’s maximum.
 

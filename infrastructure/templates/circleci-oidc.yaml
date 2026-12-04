@@ -120,8 +120,7 @@ Resources:
                 "Condition": {
                   "StringEquals": {
                     "oidc.circleci.com/org/${OrgId}:aud": "${OrgId}",
-                    "oidc.circleci.com/org/${OrgId}:oidc.circleci.com/project-id": "${ProjectId}",
-                    "oidc.circleci.com/org/${OrgId}:oidc.circleci.com/ssh-rerun": "false"
+                    "oidc.circleci.com/org/${OrgId}:oidc.circleci.com/project-id": "${ProjectId}"
                   },
                   "StringLike": {
                     "oidc.circleci.com/org/${OrgId}:sub": "org:${OrgId}:project:${ProjectId}:user:*:checkout-source:github.com/${Repo}:checkout-ref:refs/heads/${Branch}:config-source:github.com/${Repo}:config-ref:refs/heads/${Branch}"
