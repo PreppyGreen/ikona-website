@@ -10,6 +10,18 @@ Rules:
     Assertions:
       - Assert: !Equals [!Ref "AWS::Region", "eu-west-2"]
         AssertDescription: The application stack must be deployed in eu-west-2. CloudFront alarms are a separate us-east-1 stack.
+  BasicAuthOnlyOnUat:
+    Assertions:
+      - Assert: !Or
+          - !Equals [!Ref EnableBasicAuth, "false"]
+          - !And
+            - !Equals [!Ref EnvironmentName, "uat"]
+            - !Equals [!Ref DomainName, "uat.ikonahair.com"]
+        AssertDescription: Basic authentication can be enabled only for uat.ikonahair.com.
+      - Assert: !Or
+          - !Equals [!Ref EnableBasicAuth, "false"]
+          - !Not [!Equals [!Ref BasicAuthToken, ""]]
+        AssertDescription: Basic authentication requires a token supplied outside git.
 
 Parameters:
   EnvironmentName:
@@ -35,11 +47,12 @@ Parameters:
     Type: String
     Default: "false"
     AllowedValues: ["true", "false"]
+    Description: UAT only. The template rule rejects true for any stack other than uat.ikonahair.com.
   BasicAuthToken:
     Type: String
     NoEcho: true
     Default: ""
-    Description: Base64 user:password for the UAT viewer-request function. Leave empty until a generated value is supplied outside git.
+    Description: Base64 of username:password. The deploy script derives it outside git. Do not commit a value.
   AlarmEmail:
     Type: String
     Default: ""
@@ -316,6 +329,7 @@ Resources:
     Properties:
       OriginRequestPolicyConfig:
         Name: !Sub "${EnvironmentName}-ikona-private-origin"
+        Comment: Forwards cookies and content headers. Authorization is omitted so the UAT gate secret cannot reach Lambda.
         CookiesConfig:
           CookieBehavior: all
         HeadersConfig:
@@ -329,7 +343,7 @@ Resources:
     Properties:
       OriginRequestPolicyConfig:
         Name: !Sub "${EnvironmentName}-ikona-oauth-callback"
-        Comment: Forwards only the OAuth callback query keys. Do not attach this policy to public HTML.
+        Comment: Forwards the OAuth callback query keys and cookies. Authorization is omitted.
         CookiesConfig:
           CookieBehavior: all
         HeadersConfig:
@@ -366,24 +380,42 @@ Resources:
       Name: !Sub "${EnvironmentName}-ikona-basic-auth"
       AutoPublish: true
       FunctionConfig:
-        Comment: UAT gate. Runs before the cache lookup.
+        Comment: UAT viewer-request gate. robots.txt stays public. The shared password is removed before the origin.
         Runtime: cloudfront-js-2.0
       FunctionCode: !Sub |
         function handler(event) {
-          var header = event.request.headers.authorization;
-          var value = header && header.value;
-          if (value === 'Basic ${BasicAuthToken}') {
-            return event.request;
+          var request = event.request;
+          if (request.uri === '/robots.txt') {
+            return request;
+          }
+          var header = request.headers.authorization;
+          var value = header && header.value ? header.value : '';
+          var space = value.indexOf(' ');
+          var scheme = space < 0 ? '' : value.slice(0, space).toLowerCase();
+          var presented = space < 0 ? '' : value.slice(space + 1);
+          if (scheme === 'basic' && presented.length === '${BasicAuthToken}'.length && sameToken(presented, '${BasicAuthToken}')) {
+            delete request.headers.authorization;
+            return request;
           }
           return {
             statusCode: 401,
             statusDescription: 'Unauthorized',
             headers: {
-              'www-authenticate': { value: 'Basic realm="IKONA UAT"' },
-              'cache-control': { value: 'no-store' },
-              'x-robots-tag': { value: 'noindex, nofollow' }
-            }
+              'www-authenticate': { value: 'Basic realm="IKONA UAT", charset="UTF-8"' },
+              'cache-control': { value: 'private, no-store' },
+              'content-type': { value: 'text/plain; charset=utf-8' },
+              'x-content-type-options': { value: 'nosniff' },
+              'x-robots-tag': { value: 'noindex, nofollow, noarchive' }
+            },
+            body: 'Authentication required.\n'
           };
+        }
+        function sameToken(left, right) {
+          var diff = 0;
+          for (var i = 0; i < left.length; i++) {
+            diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+          }
+          return diff === 0;
         }
 
   Distribution:
@@ -434,7 +466,7 @@ Resources:
           Compress: true
           CachePolicyId: !Ref PublicHtmlCachePolicy
           OriginRequestPolicyId: !Ref PublicOriginRequestPolicy
-          FunctionAssociations: !If
+          FunctionAssociations: &uatViewerRequest !If
             - EnableBasicAuth
             - - EventType: viewer-request
                 FunctionARN: !GetAtt BasicAuthFunction.FunctionARN
@@ -448,6 +480,7 @@ Resources:
             Compress: true
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
             ResponseHeadersPolicyId: !Ref StaticResponseHeaders
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /favicon.svg
             TargetOriginId: assets
             ViewerProtocolPolicy: redirect-to-https
@@ -456,6 +489,7 @@ Resources:
             Compress: true
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
             ResponseHeadersPolicyId: !Ref StaticResponseHeaders
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /robots.txt
             TargetOriginId: assets
             ViewerProtocolPolicy: redirect-to-https
@@ -472,6 +506,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /api/*
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -480,6 +515,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /account/callback
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -488,6 +524,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref CallbackOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /account
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -496,6 +533,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /account/*
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -504,6 +542,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /basket
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -512,6 +551,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /basket/*
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -520,6 +560,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /search
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -528,6 +569,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /search/*
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -536,6 +578,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /preview
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -544,6 +587,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /preview/*
             TargetOriginId: application
             ViewerProtocolPolicy: redirect-to-https
@@ -552,6 +596,7 @@ Resources:
             Compress: true
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: !Ref PrivateOriginRequestPolicy
+            FunctionAssociations: *uatViewerRequest
 
   AlarmTopic:
     Type: AWS::SNS::Topic

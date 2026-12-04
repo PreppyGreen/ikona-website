@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Build CloudFormation overrides without printing secret values.
 
-Placeholder certificate and empty origin or basic-auth values in git are not
-applied. A value supplied in the environment is used. Otherwise an existing
-stack keeps its previous value. A new stack is refused until those values are
-supplied outside git.
+Placeholder certificate and empty origin values in git are not applied. A
+value supplied in the environment is used. Otherwise an existing stack keeps
+its previous value. A new stack is refused until those values are supplied
+outside git.
+
+UAT basic authentication stays enabled. The token is base64 of the CircleCI
+username and password. This script never prints those values or the token.
 """
 
 import argparse
+import base64
 import json
 import os
+import re
 import stat
 import sys
 
@@ -17,7 +22,6 @@ PRESERVE = {
     "CertificateArn": "IKONA_CERTIFICATE_ARN",
     "OriginSecret": "IKONA_ORIGIN_SECRET",
     "OriginSecretPrevious": "IKONA_ORIGIN_SECRET_PREVIOUS",
-    "BasicAuthToken": "IKONA_BASIC_AUTH_TOKEN",
 }
 REQUIRED_FOR_CREATE = {"CertificateArn", "OriginSecret"}
 
@@ -26,9 +30,70 @@ def placeholder(key, value):
     if key == "CertificateArn":
         text = value.strip()
         return text == "" or "not-provisioned" in text or "000000000000" in text
-    if key in ("OriginSecret", "OriginSecretPrevious", "BasicAuthToken"):
+    if key in ("OriginSecret", "OriginSecretPrevious"):
         return value == ""
     return False
+
+
+def gate_token():
+    username = os.environ.get("IKONA_BASIC_AUTH_USERNAME", "")
+    password = os.environ.get("IKONA_BASIC_AUTH_PASSWORD", "")
+    if username == "" or password == "":
+        print(
+            "Refusing to deploy: IKONA_BASIC_AUTH_USERNAME and IKONA_BASIC_AUTH_PASSWORD are required.",
+            file=sys.stderr,
+        )
+        return None
+    if username != username.strip() or password != password.strip():
+        print(
+            "Refusing to deploy: basic authentication credentials must not have surrounding space.",
+            file=sys.stderr,
+        )
+        return None
+    if any(char in username for char in (":", " ", "\r", "\n", "\t")):
+        print(
+            "Refusing to deploy: IKONA_BASIC_AUTH_USERNAME must not contain a colon or whitespace.",
+            file=sys.stderr,
+        )
+        return None
+    if any(char in password for char in ("\r", "\n", "\t")):
+        print(
+            "Refusing to deploy: IKONA_BASIC_AUTH_PASSWORD must be one line.",
+            file=sys.stderr,
+        )
+        return None
+    if len(password) < 16:
+        print(
+            "Refusing to deploy: IKONA_BASIC_AUTH_PASSWORD must be at least 16 characters.",
+            file=sys.stderr,
+        )
+        return None
+    if not username.isascii() or not password.isascii():
+        print(
+            "Refusing to deploy: basic authentication credentials must be ASCII.",
+            file=sys.stderr,
+        )
+        return None
+    if any(ord(char) < 33 or ord(char) > 126 for char in username):
+        print(
+            "Refusing to deploy: IKONA_BASIC_AUTH_USERNAME must be printable ASCII.",
+            file=sys.stderr,
+        )
+        return None
+    if any(ord(char) < 32 or ord(char) > 126 for char in password):
+        print(
+            "Refusing to deploy: IKONA_BASIC_AUTH_PASSWORD must be printable ASCII.",
+            file=sys.stderr,
+        )
+        return None
+    token = base64.b64encode(f"{username}:{password}".encode("ascii")).decode("ascii")
+    if re.fullmatch(r"[A-Za-z0-9+/=]+", token) is None:
+        print(
+            "Refusing to deploy: the basic authentication token is not usable in the CloudFront function.",
+            file=sys.stderr,
+        )
+        return None
+    return token
 
 
 def main():
@@ -46,6 +111,9 @@ def main():
     for item in parameters:
         key = item["ParameterKey"]
         value = item.get("ParameterValue", "")
+        if key == "BasicAuthToken":
+            overrides.append({"ParameterKey": key, "ParameterValue": ""})
+            continue
         if key in PRESERVE and placeholder(key, value):
             supplied = os.environ.get(PRESERVE[key], "")
             if supplied:
@@ -78,6 +146,26 @@ def main():
             file=sys.stderr,
         )
         return 1
+
+    auth = next(
+        item["ParameterValue"]
+        for item in overrides
+        if item.get("ParameterKey") == "EnableBasicAuth"
+    )
+    if auth != "true":
+        print(
+            "Refusing to deploy: UAT basic authentication must stay enabled.",
+            file=sys.stderr,
+        )
+        return 1
+
+    token = gate_token()
+    if token is None:
+        return 1
+    for item in overrides:
+        if item.get("ParameterKey") == "BasicAuthToken":
+            item["ParameterValue"] = token
+    print("BasicAuthToken: environment")
 
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(overrides, handle)

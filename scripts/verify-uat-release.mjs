@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 /**
- * Check a deployed UAT origin for the customer routes and the search lock.
- * Refuses the production apex. Prints statuses only.
+ * Check a deployed UAT origin for the password gate and the search lock.
+ * Refuses the production apex. Prints statuses only. Credentials stay in
+ * the Authorization header and are not written to the log.
+ *
+ * IKONA_UAT_CHECK_ALLOW_LOCAL=1 allows http://127.0.0.1 for the unit test.
+ * It does not allow ikonahair.com or www.ikonahair.com.
  */
 
 const productionHosts = new Set(['ikonahair.com', 'www.ikonahair.com'])
@@ -38,24 +42,33 @@ const privatePaths = [
   '/sitemap.xml',
   '/editorial/private',
 ]
+const challengePaths = ['/', '/favicon.svg', '/api/basket', '/account/callback', '/basket']
 
 function fail(message) {
   console.error(message)
   process.exitCode = 1
 }
 
-function allowedHost(hostname) {
+function allowedHost(hostname, allowLocal) {
   if (productionHosts.has(hostname)) {
     return false
   }
-  if (hostname === 'uat.ikonahair.com') {
+  if (hostname === 'uat.ikonahair.com' || hostname.endsWith('.cloudfront.net')) {
     return true
   }
-  return hostname.endsWith('.cloudfront.net')
+  return allowLocal && (hostname === '127.0.0.1' || hostname === 'localhost')
 }
 
-async function request(url, redirect) {
-  const response = await fetch(url, { redirect, headers: { accept: 'text/html' } })
+function basicHeader(username, password) {
+  return `Basic ${Buffer.from(`${username}:${password}`, 'utf8').toString('base64')}`
+}
+
+async function request(url, redirect, authorization) {
+  const headers = { accept: 'text/html' }
+  if (authorization) {
+    headers.authorization = authorization
+  }
+  const response = await fetch(url, { redirect, headers })
   const body = await response.text()
   return { response, body }
 }
@@ -64,9 +77,28 @@ function header(response, name) {
   return response.headers.get(name) ?? ''
 }
 
+function isGateChallenge(response) {
+  const challenge = header(response, 'www-authenticate').toLowerCase()
+  return response.status === 401
+    && challenge.includes('basic')
+    && challenge.includes('realm="ikona uat"')
+}
+
+function robotsDenied(response) {
+  const value = header(response, 'x-robots-tag').toLowerCase()
+  return value.includes('noindex') && value.includes('nofollow') && value.includes('noarchive')
+}
+
 const base = process.argv[2]
 if (!base) {
   fail('Usage: node scripts/verify-uat-release.mjs https://uat.ikonahair.com')
+  process.exit(1)
+}
+
+const username = process.env.IKONA_BASIC_AUTH_USERNAME ?? ''
+const password = process.env.IKONA_BASIC_AUTH_PASSWORD ?? ''
+if (username.length === 0 || password.length === 0) {
+  fail('IKONA_BASIC_AUTH_USERNAME and IKONA_BASIC_AUTH_PASSWORD are required. Refusing to check UAT.')
   process.exit(1)
 }
 
@@ -78,17 +110,34 @@ try {
   process.exit(1)
 }
 
-if (origin.protocol !== 'https:' || !allowedHost(origin.hostname)) {
+const allowLocal = process.env.IKONA_UAT_CHECK_ALLOW_LOCAL === '1'
+const secure = origin.protocol === 'https:' || (allowLocal && origin.protocol === 'http:')
+if (!secure || !allowedHost(origin.hostname, allowLocal)) {
   fail(`Refusing to check ${origin.hostname}. The check allows uat.ikonahair.com and CloudFront hostnames.`)
   process.exit(1)
 }
 
 const root = origin.origin
+const authorized = basicHeader(username, password)
+const rejected = basicHeader(username, `invalid-${password}`)
 let failed = false
 
 function mark(message) {
   failed = true
   console.error(message)
+}
+
+function assertChallenge(label, result) {
+  console.log(`${label} ${result.response.status}`)
+  if (!isGateChallenge(result.response)) {
+    mark(`${label} did not return the UAT basic authentication challenge`)
+  }
+  if (!robotsDenied(result.response)) {
+    mark(`${label} is missing X-Robots-Tag noindex, nofollow, noarchive`)
+  }
+  if (!header(result.response, 'cache-control').toLowerCase().includes('no-store')) {
+    mark(`${label} is missing Cache-Control no-store`)
+  }
 }
 
 try {
@@ -97,6 +146,9 @@ try {
   if (robots.response.status !== 200) {
     mark('robots.txt did not return 200')
   }
+  if (isGateChallenge(robots.response)) {
+    mark('robots.txt requested basic authentication')
+  }
   if (!robots.body.includes('User-agent: *') || !robots.body.includes('Disallow: /')) {
     mark('robots.txt does not disallow every crawler')
   }
@@ -104,15 +156,25 @@ try {
     mark('robots.txt references a sitemap')
   }
 
+  for (const path of challengePaths) {
+    const open = await request(`${root}${path}`, 'manual')
+    assertChallenge(`GET ${path} unauthenticated`, open)
+    const wrong = await request(`${root}${path}`, 'manual', rejected)
+    assertChallenge(`GET ${path} incorrect credentials`, wrong)
+  }
+
   for (const path of customerPaths) {
-    const page = await request(`${root}${path}`, 'follow')
+    const page = await request(`${root}${path}`, 'follow', authorized)
     console.log(`GET ${path} ${page.response.status}`)
+    if (isGateChallenge(page.response)) {
+      mark(`${path} rejected the configured basic authentication credentials`)
+      continue
+    }
     if (page.response.status !== 200) {
       mark(`${path} returned ${page.response.status}`)
       continue
     }
-    const robotsHeader = header(page.response, 'x-robots-tag').toLowerCase()
-    if (!robotsHeader.includes('noindex') || !robotsHeader.includes('nofollow') || !robotsHeader.includes('noarchive')) {
+    if (!robotsDenied(page.response)) {
       mark(`${path} is missing X-Robots-Tag noindex, nofollow, noarchive`)
     }
     if (!page.body.includes('noindex, nofollow, noarchive')) {
@@ -126,7 +188,21 @@ try {
     }
   }
 
-  const alias = await request(`${root}/stories/our-story`, 'manual')
+  const favicon = await request(`${root}/favicon.svg`, 'manual', authorized)
+  console.log(`GET /favicon.svg ${favicon.response.status}`)
+  if (isGateChallenge(favicon.response) || favicon.response.status !== 200) {
+    mark(`/favicon.svg returned ${favicon.response.status}`)
+  }
+
+  for (const path of ['/api/basket', '/account/callback']) {
+    const page = await request(`${root}${path}`, 'manual', authorized)
+    console.log(`GET ${path} ${page.response.status}`)
+    if (isGateChallenge(page.response)) {
+      mark(`${path} rejected the configured basic authentication credentials`)
+    }
+  }
+
+  const alias = await request(`${root}/stories/our-story`, 'manual', authorized)
   const location = header(alias.response, 'location')
   console.log(`GET /stories/our-story ${alias.response.status} ${location}`)
   if (alias.response.status !== 301 || !location.endsWith('/about')) {
@@ -134,7 +210,7 @@ try {
   }
 
   for (const path of privatePaths) {
-    const page = await request(`${root}${path}`, 'manual')
+    const page = await request(`${root}${path}`, 'manual', authorized)
     console.log(`GET ${path} ${page.response.status}`)
     if (page.response.status !== 404) {
       mark(`${path} returned ${page.response.status}`)

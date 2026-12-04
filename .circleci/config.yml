@@ -5,11 +5,13 @@ version: 2.1
 # There is no production workflow and no production context on a job.
 # The future production context name is ikona-production. Do not create it
 # until a separate production deployment is approved.
+# ikona-uat is attached only to deploy-uat and check-uat-hostname.
+# The hostname job needs the UAT password and does not deploy.
 
 parameters:
   deploy_uat:
     type: boolean
-    default: true
+    default: false
   check_uat_hostname:
     type: boolean
     default: false
@@ -105,8 +107,8 @@ jobs:
               echo "Refusing to build: NUXT_PUBLIC_INDEX_LIVE must not be true."
               exit 1
             fi
-            if [ -n "${NUXT_SHOPIFY_ADMIN_CLIENT_SECRET:-}" ] || [ -n "${NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN:-}" ] || [ -n "${NUXT_SHOPIFY_SESSION_KEY:-}" ]; then
-              echo "Refusing to build: Shopify secrets must not be present in the build job."
+            if [ -n "${NUXT_SHOPIFY_ADMIN_CLIENT_SECRET:-}" ] || [ -n "${NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN:-}" ] || [ -n "${NUXT_SHOPIFY_SESSION_KEY:-}" ] || [ -n "${IKONA_BASIC_AUTH_USERNAME:-}" ] || [ -n "${IKONA_BASIC_AUTH_PASSWORD:-}" ]; then
+              echo "Refusing to build: Shopify secrets and the UAT basic authentication credentials must not be present in the build job."
               exit 1
             fi
             npm run build
@@ -158,17 +160,29 @@ jobs:
               --duration-seconds 3600 \
               --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
               --output text)
-            read -r key secret token <<< "$creds"
+            # CircleCI treats << as a pipeline parameter, so do not use a here-string.
+            key=${creds%%[[:space:]]*}
+            rest=${creds#*[[:space:]]}
+            secret=${rest%%[[:space:]]*}
+            token=${rest#*[[:space:]]}
             umask 077
             printf 'export AWS_ACCESS_KEY_ID=%q\nexport AWS_SECRET_ACCESS_KEY=%q\nexport AWS_SESSION_TOKEN=%q\nexport AWS_DEFAULT_REGION=%q\n' \
               "$key" "$secret" "$token" "eu-west-2" >> "$BASH_ENV"
-            unset key secret token creds
+            unset key secret token rest creds
       - run:
           name: Deploy the UAT stack and static assets
           command: |
             set -euo pipefail
+            if [ -z "${IKONA_BASIC_AUTH_USERNAME:-}" ] || [ -z "${IKONA_BASIC_AUTH_PASSWORD:-}" ]; then
+              echo "UAT basic authentication credentials are not set. Refusing to deploy."
+              exit 1
+            fi
             test -d .output/server
             test -f .output/public/robots.txt
+            cleanup() {
+              rm -f /tmp/ikona-deploy/overrides.json
+            }
+            trap cleanup EXIT
             stack="uat-ikona-website"
             region="eu-west-2"
             mkdir -p /tmp/ikona-deploy
@@ -243,7 +257,10 @@ jobs:
       - checkout
       - run:
           name: Verify the UAT hostname
-          command: node scripts/verify-uat-release.mjs https://uat.ikonahair.com
+          command: |
+            set -euo pipefail
+            unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
+            node scripts/verify-uat-release.mjs https://uat.ikonahair.com
 
 workflows:
   verify:
@@ -258,7 +275,8 @@ workflows:
   check-uat-hostname:
     when: << pipeline.parameters.check_uat_hostname >>
     jobs:
-      - check-uat-hostname
+      - check-uat-hostname:
+          context: ikona-uat
   deploy-uat:
     when: << pipeline.parameters.deploy_uat >>
     jobs:

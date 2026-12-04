@@ -322,6 +322,16 @@ Resources:
                   StringEquals:
                     aws:ResourceTag/Environment: uat
                     aws:ResourceTag/Project: ikona-website
+              - Sid: UatBasicAuthFunction
+                Effect: Allow
+                Action:
+                  - cloudfront:CreateFunction
+                  - cloudfront:DescribeFunction
+                  - cloudfront:GetFunction
+                  - cloudfront:UpdateFunction
+                  - cloudfront:PublishFunction
+                  - cloudfront:DeleteFunction
+                Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:function/uat-ikona-basic-auth"
               - Sid: UatCloudFrontPolicies
                 Effect: Allow
                 Action:

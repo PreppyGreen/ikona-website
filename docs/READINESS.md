@@ -1,6 +1,6 @@
 # UAT readiness
 
-4 December 2026. The production build contains the accepted customer website. UAT deployment is prepared and has not been run from this configuration pass. Indexing stays off, basic authentication stays off, and production Shopify and DNS stay unchanged.
+4 December 2026. The production build contains the accepted customer website. UAT deployment is prepared and has not been run. Indexing stays off. UAT basic authentication is configured for the next deployment and has not been applied to AWS. Production Shopify and DNS stay unchanged.
 
 ## What the build contains
 
@@ -57,11 +57,11 @@ Company number 17571770 is published. The footer states it.
 
 Indexing is allowed only when the environment is `live`, `NUXT_PUBLIC_INDEX_LIVE` is exactly `true`, and the site URL is a non-local host that is not `uat.ikonahair.com`. The UAT hostname denies indexing even if the live flag is set. The default flag is empty. `.env.example` names `NUXT_PUBLIC_INDEX_LIVE` and leaves it empty.
 
-`public/robots.txt` is `User-agent: *` and `Disallow: /`. It does not mention a sitemap. The file is in `.output/public/robots.txt`. The Lambda handler returns 404 for `/robots.txt`. CloudFront serves that path from the assets bucket. The deploy job syncs `.output/public` to that bucket and invalidates the distribution. Deployed CloudFront behaviour is checked after the UAT deployment.
+`public/robots.txt` is `User-agent: *` and `Disallow: /`. It does not mention a sitemap. The file is in `.output/public/robots.txt`. The Lambda handler returns 404 for `/robots.txt`. CloudFront serves that path from the assets bucket, without the basic-authentication function. The deploy job syncs `.output/public` to that bucket and invalidates the distribution. Deployed CloudFront behaviour is checked after the UAT deployment.
 
-Basic authentication is off in `infrastructure/parameters/uat.json` and the deploy job passes that value. The template can add it. This deployment does not enable it and does not change the templates.
+`infrastructure/parameters/uat.json` sets `EnableBasicAuth` to `true` and leaves the token empty. The deploy script builds that token from `IKONA_BASIC_AUTH_USERNAME` and `IKONA_BASIC_AUTH_PASSWORD` and does not print it. The live parameter file remains `false`. The template rule rejects basic authentication for any domain other than `uat.ikonahair.com`.
 
-The parameter file still contains the placeholder certificate ARN and an empty origin secret. Those values are not applied. An existing stack keeps the certificate and origin secret already deployed. A new stack is refused until both are supplied outside git, because an empty origin secret makes every CloudFront request fail the origin check. `EnableBasicAuth` remains `false`. The pipeline has no production job. `uat.ikonahair.com` had no public DNS record at the pre-deployment check. This repository does not change DNS. The CircleCI setup steps are in `docs/DEPLOYMENT.md`.
+The parameter file still contains the placeholder certificate ARN and an empty origin secret. Those values are not applied. An existing stack keeps the certificate and origin secret already deployed. A new stack is refused until both are supplied outside git, because an empty origin secret makes every CloudFront request fail the origin check. The pipeline has no production job. `uat.ikonahair.com` had no public DNS record at the pre-deployment check. This repository does not change DNS. The CircleCI setup steps are in `docs/DEPLOYMENT.md`.
 
 ## Cache
 
@@ -71,7 +71,7 @@ On the local development server, published editorial responses are `public, max-
 
 | Check | Result |
 | --- | --- |
-| Unit tests | 35 files, 211 tests passed |
+| Unit tests | 38 files, 223 tests passed |
 | Lint | Passed |
 | Typecheck | Passed |
 | Playwright | 26 tests passed |
@@ -96,6 +96,6 @@ The Shopify, professional-pricing, payment-enforcement, and two-account launch g
 
 ## Pre-deployment
 
-The UAT pipeline target is environment `uat`, domain `uat.ikonahair.com`, and basic authentication `false`. Shopify credentials are context variables applied to the UAT Lambda after CloudFormation. They are not part of the build. The production context is not wired to a job.
+The UAT pipeline target is environment `uat`, domain `uat.ikonahair.com`, and basic authentication enabled in the UAT parameter file. The password has not been deployed. Shopify credentials are context variables applied to the UAT Lambda after CloudFormation. They are not part of the build. The production context is not wired to a job.
 
 Indexing was not enabled. Production Shopify was not connected. DNS was not changed. This configuration pass does not deploy, commit, or push.

@@ -22,6 +22,6 @@ Lambda and API Gateway log groups use `LogRetentionDays`, default 30, limited to
 
 The origin header `x-ikona-origin-secret` is set by CloudFront, not by the viewer. Direct calls to API Gateway fail closed when verification is on and the secret is empty. Rotation accepts the previous secret until both CloudFront and Lambda use the new value.
 
-UAT basic auth is a viewer-request function, off unless `EnableBasicAuth` is true. The token is a deploy-time parameter and must not be committed.
+UAT basic authentication is a viewer-request CloudFront function. `infrastructure/parameters/uat.json` sets `EnableBasicAuth` to `true`. The username and password are supplied outside git and are not committed. The function covers customer pages, fingerprinted assets, the favicon, account, basket, and API behaviours. `/robots.txt` stays public. A failed challenge returns 401 with `noindex, nofollow, noarchive`. A successful credential is removed before the origin. A template rule allows the switch only when the environment is `uat` and the domain is `uat.ikonahair.com`. The live parameter file keeps it `false`.
 
 There is no DynamoDB table, NAT gateway, WAF, or provisioned concurrency.
