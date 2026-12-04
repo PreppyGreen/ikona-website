@@ -1,20 +1,43 @@
 version: 2.1
 
+# A push runs verification only. UAT deploy runs only when the pipeline
+# parameter deploy_uat is true, and it still stops for a manual approval.
+# There is no production workflow and no production context on a job.
+# The future production context name is ikona-production. Do not create it
+# until a separate production deployment is approved.
+
 parameters:
   deploy_uat:
     type: boolean
-    default: false
-  deploy_live:
+    default: true
+  check_uat_hostname:
     type: boolean
     default: false
 
-jobs:
-  verify:
-    docker:
-      - image: node:24.22.3-bookworm
-    working_directory: ~/ikona-website
+commands:
+  restore-node-cache:
     steps:
-      - checkout
+      - restore_cache:
+          keys:
+            - v1-npm-{{ checksum "package-lock.json" }}
+            - v1-npm-
+      - restore_cache:
+          keys:
+            - v1-playwright-{{ checksum "package-lock.json" }}
+            - v1-playwright-
+  save-node-cache:
+    steps:
+      - save_cache:
+          key: v1-npm-{{ checksum "package-lock.json" }}
+          paths:
+            - node_modules
+            - ~/.npm
+      - save_cache:
+          key: v1-playwright-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.cache/ms-playwright
+  install-sam:
+    steps:
       - run:
           name: Install AWS SAM CLI
           command: |
@@ -23,40 +46,8 @@ jobs:
             python3 -m venv /opt/aws-tools
             /opt/aws-tools/bin/pip install --no-cache-dir aws-sam-cli
             ln -sf /opt/aws-tools/bin/sam /usr/local/bin/sam
-      - run:
-          name: Install Playwright browser
-          command: npx playwright install --with-deps chromium
-      - run:
-          name: Install dependencies
-          command: npm ci
-          environment:
-            NUXT_TELEMETRY_DISABLED: "1"
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test
-      - run: npm run test:e2e
-      - run: npm run build
-      - run: npm run invoke:lambda
-      - run: npm run validate:infra
-
-  deploy:
-    docker:
-      - image: node:24.22.3-bookworm
-    working_directory: ~/ikona-website
-    parameters:
-      environment:
-        type: string
-      stack_region:
-        type: string
-      template:
-        type: string
+  install-aws:
     steps:
-      - checkout
-      - run:
-          name: Build the Lambda artefact
-          command: npm ci && npm run build
-          environment:
-            NUXT_TELEMETRY_DISABLED: "1"
       - run:
           name: Install AWS SAM and AWS CLI
           command: |
@@ -66,48 +57,122 @@ jobs:
             /opt/aws-tools/bin/pip install --no-cache-dir aws-sam-cli awscli
             ln -sf /opt/aws-tools/bin/sam /usr/local/bin/sam
             ln -sf /opt/aws-tools/bin/aws /usr/local/bin/aws
+
+jobs:
+  test:
+    docker:
+      - image: node:24.22.3-bookworm
+    working_directory: ~/ikona-website
+    steps:
+      - checkout
+      - restore-node-cache
+      - install-sam
       - run:
-          name: Assume the environment role with CircleCI OIDC
+          name: Install Playwright browser
+          command: npx playwright install --with-deps chromium
+      - run:
+          name: Install dependencies
+          command: npm ci
+          environment:
+            NUXT_TELEMETRY_DISABLED: "1"
+      - save-node-cache
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run test:e2e
+      - run: npm run validate:infra
+
+  build-uat:
+    docker:
+      - image: node:24.22.3-bookworm
+    working_directory: ~/ikona-website
+    environment:
+      NUXT_TELEMETRY_DISABLED: "1"
+      NUXT_PUBLIC_ENVIRONMENT: uat
+      NUXT_PUBLIC_SITE_URL: https://uat.ikonahair.com
+      NODE_ENV: production
+    steps:
+      - checkout
+      - restore-node-cache
+      - run:
+          name: Install dependencies
+          command: npm ci
+      - save-node-cache
+      - run:
+          name: Build the UAT website
           command: |
-            if [ -z "$AWS_ROLE_ARN" ]; then
-              echo "AWS_ROLE_ARN is not set. Refusing to deploy."
+            if [ "${NUXT_PUBLIC_INDEX_LIVE:-}" = "true" ]; then
+              echo "Refusing to build: NUXT_PUBLIC_INDEX_LIVE must not be true."
+              exit 1
+            fi
+            if [ -n "${NUXT_SHOPIFY_ADMIN_CLIENT_SECRET:-}" ] || [ -n "${NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN:-}" ] || [ -n "${NUXT_SHOPIFY_SESSION_KEY:-}" ]; then
+              echo "Refusing to build: Shopify secrets must not be present in the build job."
+              exit 1
+            fi
+            npm run build
+            printf 'environment=uat\nsite=https://uat.ikonahair.com\nindex=off\n' > .output/uat-build.txt
+      - run: npm run invoke:lambda
+      - persist_to_workspace:
+          root: .
+          paths:
+            - .output
+      - store_artifacts:
+          path: .output/public/robots.txt
+          destination: robots.txt
+      - store_artifacts:
+          path: .output/uat-build.txt
+          destination: uat-build.txt
+
+  deploy-uat:
+    docker:
+      - image: node:24.22.3-bookworm
+    working_directory: ~/ikona-website
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - install-aws
+      - run:
+          name: Assume the UAT role with CircleCI OIDC
+          command: |
+            set -euo pipefail
+            if [ -z "${CIRCLE_OIDC_TOKEN_V3:-}" ]; then
+              echo "CIRCLE_OIDC_TOKEN_V3 is empty. Refusing to deploy."
+              exit 1
+            fi
+            case "${AWS_ROLE_ARN:-}" in
+              arn:aws:iam::*:role/uat-ikona-website-deploy) ;;
+              *)
+                echo "AWS_ROLE_ARN is not the UAT deploy role. Refusing to deploy."
+                exit 1
+                ;;
+            esac
+            if [ -z "${IKONA_SAM_ARTIFACT_BUCKET:-}" ]; then
+              echo "IKONA_SAM_ARTIFACT_BUCKET is not set. Refusing to deploy."
               exit 1
             fi
             creds=$(aws sts assume-role-with-web-identity \
               --role-arn "$AWS_ROLE_ARN" \
-              --role-session-name "ikona-${CIRCLE_WORKFLOW_JOB_ID}" \
-              --web-identity-token "$CIRCLE_OIDC_TOKEN" \
-              --duration-seconds 900 \
+              --role-session-name "ikona-uat-${CIRCLE_WORKFLOW_JOB_ID}" \
+              --web-identity-token "$CIRCLE_OIDC_TOKEN_V3" \
+              --duration-seconds 3600 \
               --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
               --output text)
             read -r key secret token <<< "$creds"
-            echo "export AWS_ACCESS_KEY_ID=$key" >> "$BASH_ENV"
-            echo "export AWS_SECRET_ACCESS_KEY=$secret" >> "$BASH_ENV"
-            echo "export AWS_SESSION_TOKEN=$token" >> "$BASH_ENV"
+            umask 077
+            printf 'export AWS_ACCESS_KEY_ID=%q\nexport AWS_SECRET_ACCESS_KEY=%q\nexport AWS_SESSION_TOKEN=%q\nexport AWS_DEFAULT_REGION=%q\n' \
+              "$key" "$secret" "$token" "eu-west-2" >> "$BASH_ENV"
+            unset key secret token creds
       - run:
-          name: Package and deploy
+          name: Deploy the UAT stack and static assets
           command: |
             set -euo pipefail
-            environment="<< parameters.environment >>"
-            region="<< parameters.stack_region >>"
-            stack="${environment}-ikona-website"
-            if [ "$environment" != "uat" ] && [ "${IKONA_ALLOW_LIVE:-}" != "true" ]; then
-              echo "Refusing to deploy: this pipeline is not approved for live."
-              exit 1
-            fi
+            test -d .output/server
+            test -f .output/public/robots.txt
+            stack="uat-ikona-website"
+            region="eu-west-2"
             mkdir -p /tmp/ikona-deploy
             chmod 700 /tmp/ikona-deploy
-            if aws lambda get-function-configuration \
-              --function-name "$stack" \
-              --region "$region" \
-              --query 'Environment.Variables' \
-              --output json > /tmp/ikona-deploy/lambda-env.json
-            then
-              echo "lambda-env: captured"
-            else
-              echo '{}' > /tmp/ikona-deploy/lambda-env.json
-              echo "lambda-env: function not found"
-            fi
             if aws cloudformation describe-stacks --stack-name "$stack" --region "$region" >/dev/null 2>&1; then
               stack_flag="--stack-exists"
               echo "stack: exists"
@@ -116,19 +181,20 @@ jobs:
               echo "stack: absent"
             fi
             python3 scripts/prepare-deploy-overrides.py \
-              "infrastructure/parameters/${environment}.json" \
-              --expect "$environment" \
+              infrastructure/parameters/uat.json \
+              --expect uat \
               $stack_flag \
               --out /tmp/ikona-deploy/overrides.json
             sam deploy \
-              --template-file "<< parameters.template >>" \
+              --template-file infrastructure/templates/website.yaml \
               --stack-name "$stack" \
               --region "$region" \
+              --s3-bucket "$IKONA_SAM_ARTIFACT_BUCKET" \
               --parameter-overrides file:///tmp/ikona-deploy/overrides.json \
               --capabilities CAPABILITY_IAM \
               --no-fail-on-empty-changeset \
               --no-confirm-changeset
-            python3 scripts/restore-shopify-env.py /tmp/ikona-deploy/lambda-env.json "$stack" "$region"
+            python3 scripts/apply-shopify-runtime.py
             bucket=$(aws cloudformation describe-stacks \
               --stack-name "$stack" \
               --region "$region" \
@@ -144,40 +210,64 @@ jobs:
               --region "$region" \
               --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue" \
               --output text)
+            case "$bucket" in
+              uat-ikona-website-*) ;;
+              *) echo "Refusing to sync: assets bucket is not a UAT website bucket."; exit 1 ;;
+            esac
             aws s3 sync .output/public "s3://${bucket}" --delete --only-show-errors
             aws cloudfront create-invalidation --distribution-id "$distribution_id" --paths "/*" >/dev/null
+            umask 077
+            printf 'https://%s\n' "$distribution" > /tmp/ikona-deploy/distribution-url.txt
             echo "assets: synced"
             echo "distribution: ${distribution}"
+      - run:
+          name: Verify UAT search protection on CloudFront
+          command: |
+            set -euo pipefail
+            node scripts/verify-uat-release.mjs "$(cat /tmp/ikona-deploy/distribution-url.txt)"
+            if node -e "require('dns').lookup('uat.ikonahair.com', error => process.exit(error ? 1 : 0))"; then
+              node scripts/verify-uat-release.mjs https://uat.ikonahair.com
+            else
+              echo "CloudFront check passed. uat.ikonahair.com does not resolve yet."
+              echo "Add the CNAME to the distribution domain above, then run the hostname check. This pipeline does not change DNS."
+            fi
+      - store_artifacts:
+          path: .output/public/robots.txt
+          destination: deployed-robots.txt
+
+  check-uat-hostname:
+    docker:
+      - image: node:24.22.3-bookworm
+    working_directory: ~/ikona-website
+    steps:
+      - checkout
+      - run:
+          name: Verify the UAT hostname
+          command: node scripts/verify-uat-release.mjs https://uat.ikonahair.com
 
 workflows:
   verify:
+    when:
+      and:
+        - not: << pipeline.parameters.deploy_uat >>
+        - not: << pipeline.parameters.check_uat_hostname >>
     jobs:
-      - verify
+      - test
+      - build-uat:
+          requires: [test]
+  check-uat-hostname:
+    when: << pipeline.parameters.check_uat_hostname >>
+    jobs:
+      - check-uat-hostname
   deploy-uat:
     when: << pipeline.parameters.deploy_uat >>
     jobs:
-      - verify
+      - test
+      - build-uat:
+          requires: [test]
       - hold-uat:
           type: approval
-          requires: [verify]
-      - deploy:
-          name: deploy-uat
-          context: aws-uat
+          requires: [build-uat]
+      - deploy-uat:
+          context: ikona-uat
           requires: [hold-uat]
-          environment: uat
-          stack_region: eu-west-2
-          template: infrastructure/templates/website.yaml
-  deploy-live:
-    when: << pipeline.parameters.deploy_live >>
-    jobs:
-      - verify
-      - hold-live:
-          type: approval
-          requires: [verify]
-      - deploy:
-          name: deploy-live
-          context: aws-live
-          requires: [hold-live]
-          environment: live
-          stack_region: eu-west-2
-          template: infrastructure/templates/website.yaml

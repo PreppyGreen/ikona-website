@@ -1,18 +1,212 @@
 # Deployment and rollback
 
-CircleCI runs verification on every pipeline. The UAT and live workflows stay off unless the pipeline parameters `deploy_uat` or `deploy_live` are set, and each of those workflows stops for a manual approval. A push does not select either parameter. The UAT deployment of the accepted website is approved. It does not enable basic authentication, indexing, or a live deployment. The live job also refuses to run unless `IKONA_ALLOW_LIVE` is exactly `true`, so the live parameter and its approval hold cannot deploy production on their own.
+This document is the setup guide for the UAT pipeline. It does not deploy anything. Production deployment is not enabled. The pipeline has no production workflow, and `scripts/prepare-deploy-overrides.py` accepts only `uat`.
 
-A future apply, after a separate approval, is:
+A push runs the `verify` workflow: tests, infrastructure validation, and a UAT production build. It does not deploy. The `deploy-uat` workflow runs only when the pipeline parameter `deploy_uat` is `true`. That workflow repeats the checks, stops for the `hold-uat` approval, and only then deploys. There is no `deploy_live` parameter.
 
-1. Inventory the current `ikonahair.com` DNS and the signup site. Do not change records in this step.
-2. Deploy `certificate.yaml` in us-east-1. Add the DNS validation CNAMEs only when that DNS change is approved. The template does not write them.
-3. Build on Node 24 with `npm run build`. Deploy `website.yaml` in eu-west-2 as `uat-ikona-website` first. The certificate ARN and origin secret are supplied outside git. The parameter file keeps a placeholder and an empty secret, and the deploy job must not replace a provisioned certificate or secret with those values. Basic authentication stays off. After the stack update, `.output/public` is synced to the assets bucket so CloudFront can serve `/robots.txt` and the hashed assets, and the distribution is invalidated.
-4. Deploy `cloudfront-alarms.yaml` in us-east-1 with the distribution ID. The template rejects any other region. The alarm dimensions are `DistributionId` and `Region=Global`.
-5. Smoke-test `/api/health` through CloudFront. Confirm a direct API Gateway call without the origin header is rejected.
-6. Repeat for live only after UAT is accepted. Do not point the apex at the new distribution until the signup cutover is approved.
+The UAT job uses the CircleCI context `ikona-uat`. The name reserved for a future production context is `ikona-production`. Do not create that context, and do not put production Shopify credentials in `ikona-uat`.
 
-Rollback of an application release is `sam deploy` of the previously built artefact to the same stack. CloudFront and Lambda return to that artefact. Hashed assets in the retained S3 bucket can stay. Rollback of a DNS cutover is restoring the previous apex record so the signup site is served again. Do not delete the signup stack as part of a website rollback.
+Basic authentication stays off. `NUXT_PUBLIC_INDEX_LIVE` stays unset. The build job refuses to run if that switch is `true` or if a Shopify secret is present in the build environment. Shopify credentials are applied to the UAT Lambda after the stack update. They are not written into the build.
 
-Secrets rotate by setting the previous value, deploying the new value to Lambda and the CloudFront origin header together, confirming traffic, then clearing the previous value. Both values are accepted while the change propagates.
+## What the pipeline does
 
-`infrastructure/parameters/live.json` names `ikonahair.com` so the future stack is explicit. Applying it is not part of Phase 1 and would still not change Route 53, because this template creates no DNS records. Creating a CloudFront alias for the apex still requires the certificate and is a production change.
+These steps are automatic once the project, context, and AWS role exist.
+
+| Step | Workflow | What it does |
+| --- | --- | --- |
+| `test` | Every pipeline | Installs dependencies, caches `node_modules` and Playwright, runs ESLint, type checking, unit tests, Playwright, and `npm run validate:infra`. |
+| `build-uat` | Every pipeline, after `test` | Builds with `NUXT_PUBLIC_ENVIRONMENT=uat` and `NUXT_PUBLIC_SITE_URL=https://uat.ikonahair.com`. Runs the Lambda invoke check. Stores `robots.txt` as an artefact and passes `.output` to the deploy job. |
+| `hold-uat` | Only `deploy_uat` | Manual approval. Nothing is deployed before this. |
+| `deploy-uat` | After approval, context `ikona-uat` | Assumes `uat-ikona-website-deploy` with CircleCI OIDC token V3. Deploys `uat-ikona-website` in eu-west-2. Syncs `.output/public` to the UAT assets bucket. Invalidates CloudFront. Applies the development-store Shopify settings to the Lambda. Checks search protection on the CloudFront domain. |
+| `check-uat-hostname` | Only `check_uat_hostname` | Reads `https://uat.ikonahair.com`. No context and no AWS credentials. |
+
+`test` or `build-uat` failing stops the workflow before the approval. The deploy job is not available until the approval.
+
+The website template does not create DNS records. The first deployment checks the CloudFront domain. `uat.ikonahair.com` is checked in that same job only when it already resolves. If it does not resolve, the job stays green after the CloudFront check and prints the distribution domain. Add the CNAME only after that domain is known, then trigger a pipeline with `check_uat_hostname` set to `true`. That check does not deploy. A normal push sets neither parameter.
+
+## Manual setup
+
+Complete these steps before the first UAT deployment. Do not run the deploy from a workstation.
+
+### 1. Connect the GitHub repository
+
+1. Sign in to CircleCI with the GitHub account that can see `PreppyGreen/ikona-website`.
+2. In Organisation Settings, Overview, copy the organisation ID. It is a UUID.
+3. Set up the project from the GitHub repository. Use the `.circleci/config.yml` in the repository. Do not add a sample configuration.
+4. In Project Settings, Overview, copy the project ID. It is a UUID.
+5. Leave the pipeline parameter `deploy_uat` unset. A normal push must stay on the verify workflow.
+6. Do not enable "Pass secrets to builds from forked pull requests".
+
+The UAT role trusts only this repository, the `uat` branch, and this CircleCI project. A pipeline on another branch cannot assume the role until `DeployBranch` in the bootstrap template is changed and the stack is updated. That change is a separate approval.
+
+### 2. Create the `ikona-uat` context
+
+1. In Organisation Settings, Contexts, create a context named exactly `ikona-uat`.
+2. Restrict the context to the `ikona-website` project if the organisation allows a context restriction.
+3. Add the variables in the table below. Do not put these values in git, in `.env.example`, or in the build job.
+4. Do not create `ikona-production`.
+
+`CIRCLE_OIDC_TOKEN_V3` is supplied by CircleCI to the job. Do not store it as a context variable.
+
+### 3. Context variables
+
+The names are the ones the deploy scripts and the Nuxt runtime already read.
+
+| Variable | Purpose | Example or format | Sensitive | Where to get it | Required |
+| --- | --- | --- | --- | --- | --- |
+| `AWS_ROLE_ARN` | Role assumed with OIDC. The job accepts only `role/uat-ikona-website-deploy`. | `arn:aws:iam::123456789012:role/uat-ikona-website-deploy` | No | Output `DeployRoleArn` from `infrastructure/templates/circleci-oidc.yaml` | Yes |
+| `IKONA_SAM_ARTIFACT_BUCKET` | Private bucket SAM uses for the Lambda package. | `uat-ikona-website-deploy-123456789012` | No | Output `ArtifactBucketName` from the same bootstrap stack | Yes |
+| `IKONA_CERTIFICATE_ARN` | CloudFront certificate in us-east-1. The placeholder in `infrastructure/parameters/uat.json` is never applied. | `arn:aws:acm:us-east-1:123456789012:certificate/uuid` | No | Output `CertificateArn` from `infrastructure/templates/certificate.yaml` after that stack is approved | Yes for the first stack. Later deploys keep the previous value if this is empty. |
+| `IKONA_ORIGIN_SECRET` | Shared CloudFront and Lambda origin header. An empty value makes every request fail the origin check. | One line from `openssl rand -base64 32` | Yes | Generate it locally. Store it only in this context. | Yes for the first stack. Later deploys keep the previous value if this is empty. |
+| `IKONA_ORIGIN_SECRET_PREVIOUS` | Previous origin header, accepted only during rotation. | The previous secret, or empty | Yes | The value `IKONA_ORIGIN_SECRET` had before rotation | No |
+| `NUXT_SHOPIFY_STORE_DOMAIN` | Store the UAT Lambda calls. Any other domain is refused. | `ikona-development.myshopify.com` | No | Shopify admin for the development store. The same name is in `.env.example`. | Yes |
+| `NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN` | Storefront API token for catalogue, basket, and checkout handover. | Shopify private access token | Yes | Shopify Dev Dashboard, development app, Storefront API | Yes |
+| `NUXT_SHOPIFY_ADMIN_CLIENT_ID` | Admin API client id for the development app. | Shopify client id | Yes | Shopify Dev Dashboard, development app | Yes |
+| `NUXT_SHOPIFY_ADMIN_CLIENT_SECRET` | Admin API client secret. | Shopify client secret | Yes | Shopify Dev Dashboard, development app | Yes |
+| `NUXT_SHOPIFY_CUSTOMER_CLIENT_ID` | Customer Account API client id. | Shopify customer client id | Yes | Shopify customer account settings for the development store | Yes |
+| `NUXT_SHOPIFY_SESSION_KEY` | Encrypts the customer session cookie. At least 32 characters. | One line from `openssl rand -base64 32` | Yes | Generate it locally. It is not a Shopify credential. | Yes |
+| `NUXT_SHOPIFY_TAXES_INCLUDED` | Must agree with the development shop. The server shows “Including VAT” only when this is `true` and Admin agrees. | `true` | No | Shopify Admin shop settings. A read on 30 November 2026 returned `taxesIncluded: true`. | Yes |
+| `NUXT_SHOPIFY_LIVE_WRITE` | Allows basket changes on the development store only. The apply script refuses any other value. | `true` | No | This repository. Leave it unset on any future production context until writes are approved. | Yes |
+
+Do not add `NUXT_PUBLIC_INDEX_LIVE`. Indexing stays off. Do not add `NUXT_PUBLIC_ENVIRONMENT` or `NUXT_PUBLIC_SITE_URL` to the context. The stack sets those to `uat` and `https://uat.ikonahair.com`.
+
+These names exist for local catalogue checks and are not read by the UAT deploy: `NUXT_SHOPIFY_PRODUCT_HANDLE`, `NUXT_SHOPIFY_COLLECTION_HANDLE`, `NUXT_SHOPIFY_METAFIELD_IDENTIFIERS`, and `NUXT_SHOPIFY_VARIANT_ID`. Leave them out of the context.
+
+`NUXT_STUDIO_AUTH_GITHUB_CLIENT_ID`, `NUXT_STUDIO_AUTH_GITHUB_CLIENT_SECRET`, and `NUXT_EDITORIAL_EDITORS` stay off UAT. Studio is not part of this deployment.
+
+The website template does not use Secrets Manager or Parameter Store. Runtime secrets stay in the CircleCI context and are written to the Lambda environment by `scripts/apply-shopify-runtime.py` after CloudFormation finishes. They are not present while `npm run build` runs. A later move to Secrets Manager would be a separate template change.
+
+### 4. Configure AWS OIDC
+
+The bootstrap template is `infrastructure/templates/circleci-oidc.yaml`. It creates:
+
+- The account OIDC provider `https://oidc.circleci.com/org/<organisation-id>`, unless one already exists.
+- The role `uat-ikona-website-deploy`.
+- The private artefact bucket `uat-ikona-website-deploy-<account-id>`.
+
+It does not create access keys, a production role, the website stack, or DNS.
+
+The role trust policy allows `sts:AssumeRoleWithWebIdentity` only when all of these are true:
+
+- The token audience is the CircleCI organisation ID.
+- `oidc.circleci.com/project-id` is this CircleCI project.
+- `oidc.circleci.com/ssh-rerun` is `false`.
+- The V3 `sub` claim checks out `github.com/PreppyGreen/ikona-website` on `refs/heads/uat`, and the pipeline configuration comes from that same repository and branch.
+
+The deploy job sends `$CIRCLE_OIDC_TOKEN_V3`. The session lasts one hour, which matches the role’s maximum.
+
+Apply the bootstrap only after approval. From a workstation that may manage IAM, in eu-west-2 is not required for IAM, but the artefact bucket is created in the region you pass. Use eu-west-2 so the bucket sits with the website stack.
+
+```bash
+sam deploy \
+  --profile ikona \
+  --template-file infrastructure/templates/circleci-oidc.yaml \
+  --stack-name uat-ikona-circleci-oidc \
+  --region eu-west-2 \
+  --capabilities CAPABILITY_NAMED_IAM \
+  --parameter-overrides \
+    CircleCiOrgId=<organisation-uuid> \
+    CircleCiProjectId=<project-uuid> \
+    GitHubRepository=PreppyGreen/ikona-website \
+    DeployBranch=uat \
+    CreateOidcProvider=true \
+  --no-execute-changeset
+```
+
+Inspect the changeset. Execute it only if it creates the UAT role and the artefact bucket. If the account already has the CircleCI provider, set `CreateOidcProvider=false` and `ExistingOidcProviderArn` to that provider’s ARN, then review the changeset again.
+
+Copy `DeployRoleArn` into `AWS_ROLE_ARN` and `ArtifactBucketName` into `IKONA_SAM_ARTIFACT_BUCKET`.
+
+The role can update only CloudFormation stack `uat-ikona-website` in eu-west-2. It can change IAM role `uat-ikona-website-NuxtFunctionRole-*`, and it can attach only `AWSLambdaBasicExecutionRole` to that role. `iam:PassRole` is allowed only to `lambda.amazonaws.com` for that same role. The role cannot change itself, create users, or create access keys. It has no permission on stack `live-ikona-website`.
+
+CloudFront distributions can be created only when the request is tagged `Environment=uat` and `Project=ikona-website`. The website template sets those tags. Updates and invalidations require the same tags on the distribution. Anything tagged `Environment=live` or `production`, or tagged with another project, is denied. An untagged distribution, including the existing signup distribution if it has no such tag, cannot be updated or deleted. The role has no `cloudfront:DeleteDistribution` and no CloudFront Function permissions. Basic authentication stays off, so no function is created.
+
+These CloudFront permissions remain wildcards because cache policies, origin request policies, response headers policies, and origin access controls are addressed by generated IDs and cannot be tagged in the website template:
+
+| Action | Residual risk |
+| --- | --- |
+| Create and update cache policies, origin request policies, response headers policies, and origin access controls | The role could change another policy of that type in the account. It cannot delete one. The pipeline only manages policies named `uat-ikona-*`. |
+| `cloudformation:ValidateTemplate` and `GetTemplateSummary` on `*` | Read-only. They do not change a stack. |
+| `logs:PutResourcePolicy`, `DeleteResourcePolicy`, and `DescribeResourcePolicies` on `*` | CloudWatch does not scope these calls to a log group. The website template writes one policy, `uat-ikona-http-api-logs`, for the UAT API log group. A tampered job could write a different resource policy. |
+| `apigateway:GET`, `POST`, `PUT`, and `PATCH` on HTTP APIs in eu-west-2 | Route and integration calls do not reliably carry the parent API’s tags, so a tag condition would stop the UAT API from being created. Delete is allowed only when the API is tagged `Environment=uat` and `Project=ikona-website`. Any API tagged `live` or `production` is denied. An untagged API in eu-west-2 could still be changed, but not deleted. |
+| `s3` on `uat-ikona-website-*` | Name prefix only. A bucket outside that prefix, including the signup site, is not included. |
+
+S3 permissions cover the artefact bucket and the generated UAT website buckets. They do not include a bucket that does not start with `uat-ikona-website-`.
+
+### 5. Certificate and Shopify
+
+The website stack needs an ACM certificate in us-east-1 for `uat.ikonahair.com`. `infrastructure/templates/certificate.yaml` requests it and does not write DNS. Deploy that stack only when the DNS validation CNAMEs are approved. Put the resulting ARN in `IKONA_CERTIFICATE_ARN`.
+
+Confirm the Shopify values are for `ikona-development.myshopify.com`. Do not use the production shop. `NUXT_SHOPIFY_LIVE_WRITE=true` is limited by the application to that development domain.
+
+`infrastructure/parameters/uat.json` keeps the placeholder certificate, an empty origin secret, and `EnableBasicAuth` `false`. The deploy script does not apply the placeholder or the empty secret over an existing stack. Basic authentication remains `false`.
+
+### 6. Order of the first deployment
+
+Do these in order. Do not point `uat.ikonahair.com` at CloudFront before the distribution exists, and do not expect the hostname check to pass before the CNAME exists.
+
+1. Apply `circleci-oidc.yaml` and put its outputs in `ikona-uat`.
+2. Apply `certificate.yaml` in us-east-1. Add only the ACM validation CNAMEs when that DNS change is approved. Wait until the certificate status is Issued. Put that ARN in `IKONA_CERTIFICATE_ARN`.
+3. Generate `IKONA_ORIGIN_SECRET` and `NUXT_SHOPIFY_SESSION_KEY`. Add the Shopify development-store values. Leave `NUXT_PUBLIC_INDEX_LIVE` unset.
+4. Trigger the pipeline on branch `uat` with only `deploy_uat` set to `true`.
+5. Wait until `test` and `build-uat` are green. The verify run for `db886a6` is not green. See the blocker below. Do not approve `hold-uat` while `test` is failing.
+6. Approve `hold-uat`. CloudFormation creates the distribution with the alias `uat.ikonahair.com` and the issued certificate. DNS for that alias is not required for creation.
+7. The job checks search protection on the `*.cloudfront.net` domain and prints that domain. If `uat.ikonahair.com` does not resolve, this is not a failure.
+8. When the CNAME is approved, point `uat.ikonahair.com` at the printed distribution domain. This repository does not write that record.
+9. Trigger a pipeline with only `check_uat_hostname` set to `true`. It checks `https://uat.ikonahair.com` and does not deploy.
+
+### 7. Trigger the UAT pipeline
+
+After the context and the role are in place, trigger a pipeline on the `uat` branch with `deploy_uat` set to `true` and `check_uat_hostname` left false.
+
+In the CircleCI UI, use Trigger Pipeline and set `deploy_uat` to `true`. Leave `check_uat_hostname` false.
+
+Or, with a CircleCI personal token that is not stored in the repository:
+
+```bash
+curl --request POST \
+  --url https://circleci.com/api/v2/project/gh/PreppyGreen/ikona-website/pipeline \
+  --header "Circle-Token: $CIRCLE_TOKEN" \
+  --header "Content-Type: application/json" \
+  --data '{"branch":"uat","parameters":{"deploy_uat":true}}'
+```
+
+### 8. Approve and verify
+
+1. Wait until `test` and `build-uat` are green. If either fails, do not approve `hold-uat`.
+2. Open the stored `robots.txt` artefact and confirm it is `User-agent: *` and `Disallow: /`, with no sitemap.
+3. Approve `hold-uat`.
+4. The deploy job then updates `uat-ikona-website`, syncs the static files, invalidates CloudFront, and runs `scripts/verify-uat-release.mjs` against the CloudFront domain.
+5. That check must show HTTP 200 for `/robots.txt`, `Disallow: /`, no sitemap, `noindex, nofollow, noarchive` in the customer HTML and in `X-Robots-Tag`, no UAT or CloudFront canonical or Open Graph URL, and 404 for `/shade-match`, `/preview/editorial/held`, `/_studio`, `/dev/design-system`, `/search`, `/sitemap.xml`, and `/editorial/private`.
+6. After the CNAME exists, the `check_uat_hostname` pipeline repeats that check on `https://uat.ikonahair.com`.
+
+The customer routes in the check are the homepage, shop, collection, product, about, hair quality, colour guide, length guide, extension methods, hair care guide, journal and both articles, professional access, contact, FAQ, delivery and returns, privacy, terms, cookie policy, basket, and account. `/stories/our-story` must redirect to `/about`.
+
+The script does not sign in, place an order, or submit a payment. Basket and checkout behaviour on the deployed site still need a manual pass after this check is green. Use the development store only.
+
+## Rollback
+
+To return the application to the previous build, rerun `sam deploy` of that build’s `.output` to stack `uat-ikona-website` with the same parameter rules. Do not delete the stack. Hashed files left in the assets bucket can stay. Invalidate CloudFront after the rollback.
+
+A failed hostname check does not by itself restore the previous Lambda. If the new deployment is wrong, deploy the previous artefact again. Do not delete the signup site or change the apex record as part of a UAT rollback.
+
+Origin-secret rotation is the existing two-step change: set `IKONA_ORIGIN_SECRET_PREVIOUS` to the current secret, set `IKONA_ORIGIN_SECRET` to the new secret, deploy, confirm traffic, then clear the previous value.
+
+## Verify blocker on commit db886a6
+
+CircleCI job 3 for `db886a6` failed in `npm run test:e2e`. Lint, type checking, and unit tests passed. Playwright ran 26 tests: 9 passed, 16 failed, and 1 was flaky.
+
+The job has no `.env` and no Shopify credentials. Catalogue pages rendered no product cards, and `[data-product-ready="true"]` never appeared. `/api/account` and the professional desk returned 503 instead of 401. The private preview tests tried to read `.env` for `NUXT_EDITORIAL_EDITORS` and failed with `ENOENT`. The homepage test also recorded a browser 404.
+
+Those tests pass locally because `.env` is present. Do not attach `ikona-uat` to `test` or `build-uat`. The context stays on `deploy-uat` only. A later, separate decision is required before the test server can receive the development-store credentials. Until `test` is green, do not approve `hold-uat`.
+
+## What stays manual
+
+- Creating the CircleCI project, the `ikona-uat` context, and its variables.
+- Applying `circleci-oidc.yaml` and `certificate.yaml`.
+- DNS validation CNAMEs and the `uat.ikonahair.com` alias. The templates do not write them.
+- The first approval of `hold-uat`.
+- A signed-in basket and checkout pass on the development store, without a real payment.
+- Production. The context `ikona-production` is a reserved name only.
+
+`infrastructure/templates/cloudfront-alarms.yaml` stays a separate us-east-1 stack. The UAT alarm email in `infrastructure/parameters/uat.json` is empty, so the website stack does not create an alarm topic.

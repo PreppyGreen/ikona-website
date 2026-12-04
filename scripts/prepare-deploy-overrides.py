@@ -34,7 +34,7 @@ def placeholder(key, value):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("parameter_file")
-    parser.add_argument("--expect", required=True, choices=["uat", "live"])
+    parser.add_argument("--expect", required=True, choices=["uat"])
     parser.add_argument("--stack-exists", action="store_true")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()

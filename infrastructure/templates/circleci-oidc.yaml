@@ -1,0 +1,397 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  CircleCI OIDC deploy role for the UAT website only. This stack does not
+  deploy the website, create a production role, or create access keys.
+  Apply it only after a separate approval. The website stack stays in
+  eu-west-2. This role is global IAM. The artefact bucket is in eu-west-2.
+
+Parameters:
+  CircleCiOrgId:
+    Type: String
+    Description: CircleCI organisation ID from Organisation Settings, Overview.
+    AllowedPattern: "^[0-9a-fA-F-]{36}$"
+  CircleCiProjectId:
+    Type: String
+    Description: CircleCI project ID from Project Settings, Overview.
+    AllowedPattern: "^[0-9a-fA-F-]{36}$"
+  GitHubRepository:
+    Type: String
+    Default: PreppyGreen/ikona-website
+    AllowedPattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+  DeployBranch:
+    Type: String
+    Default: uat
+    Description: Git branch allowed to assume the UAT deploy role.
+    AllowedPattern: "^[A-Za-z0-9._/-]+$"
+  CreateOidcProvider:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Set false when this AWS account already has the CircleCI OIDC provider.
+  ExistingOidcProviderArn:
+    Type: String
+    Default: ""
+    Description: Required when CreateOidcProvider is false.
+
+Rules:
+  ExistingProvider:
+    Assertions:
+      - Assert: !Or
+          - !Equals [!Ref CreateOidcProvider, "true"]
+          - !Not [!Equals [!Ref ExistingOidcProviderArn, ""]]
+        AssertDescription: Supply ExistingOidcProviderArn when the provider already exists.
+
+Conditions:
+  CreateProvider: !Equals [!Ref CreateOidcProvider, "true"]
+
+Resources:
+  CircleCiOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateProvider
+    Properties:
+      Url: !Sub "https://oidc.circleci.com/org/${CircleCiOrgId}"
+      ClientIdList:
+        - !Ref CircleCiOrgId
+      # IAM no longer uses this fingerprint to authenticate the provider.
+      # CloudFormation still requires one. This is the Amazon Root CA 1
+      # fingerprint that signs the current oidc.circleci.com certificate.
+      ThumbprintList:
+        - 06b25927c42a721631c1efd9431e648fa62e1e39
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: uat
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+  DeployArtifactsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "uat-ikona-website-deploy-${AWS::AccountId}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireOldDeployArtefacts
+            Status: Enabled
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 7
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: uat
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+  UatDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: uat-ikona-website-deploy
+      MaxSessionDuration: 3600
+      Description: Assumed by CircleCI OIDC for the UAT website only. No access keys.
+      AssumeRolePolicyDocument: !Sub
+        - |
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": { "Federated": "${ProviderArn}" },
+                "Action": "sts:AssumeRoleWithWebIdentity",
+                "Condition": {
+                  "StringEquals": {
+                    "oidc.circleci.com/org/${OrgId}:aud": "${OrgId}",
+                    "oidc.circleci.com/org/${OrgId}:oidc.circleci.com/project-id": "${ProjectId}",
+                    "oidc.circleci.com/org/${OrgId}:oidc.circleci.com/ssh-rerun": "false"
+                  },
+                  "StringLike": {
+                    "oidc.circleci.com/org/${OrgId}:sub": "org:${OrgId}:project:${ProjectId}:user:*:checkout-source:github.com/${Repo}:checkout-ref:refs/heads/${Branch}:config-source:github.com/${Repo}:config-ref:refs/heads/${Branch}"
+                  }
+                }
+              }
+            ]
+          }
+        - OrgId: !Ref CircleCiOrgId
+          ProjectId: !Ref CircleCiProjectId
+          Repo: !Ref GitHubRepository
+          Branch: !Ref DeployBranch
+          ProviderArn: !If
+            - CreateProvider
+            - !GetAtt CircleCiOidcProvider.Arn
+            - !Ref ExistingOidcProviderArn
+      Policies:
+        - PolicyName: uat-ikona-website-deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: UatCloudFormation
+                Effect: Allow
+                Action:
+                  - cloudformation:CreateStack
+                  - cloudformation:UpdateStack
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResources
+                  - cloudformation:GetTemplate
+                  - cloudformation:ListStackResources
+                  - cloudformation:TagResource
+                Resource: !Sub "arn:aws:cloudformation:eu-west-2:${AWS::AccountId}:stack/uat-ikona-website/*"
+              - Sid: ReadTemplateSummary
+                Effect: Allow
+                Action:
+                  - cloudformation:ValidateTemplate
+                  - cloudformation:GetTemplateSummary
+                Resource: "*"
+              - Sid: UatSamTransform
+                Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteChangeSet
+                Resource: "arn:aws:cloudformation:eu-west-2:aws:transform/Serverless-2016-10-31"
+              - Sid: UatDeployBucket
+                Effect: Allow
+                Action:
+                  - s3:ListBucket
+                  - s3:GetBucketLocation
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                  - s3:AbortMultipartUpload
+                  - s3:ListBucketMultipartUploads
+                Resource:
+                  - !GetAtt DeployArtifactsBucket.Arn
+                  - !Sub "${DeployArtifactsBucket.Arn}/*"
+                  - arn:aws:s3:::uat-ikona-website-*
+                  - arn:aws:s3:::uat-ikona-website-*/*
+              - Sid: UatFunctionRole
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:UpdateRole
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:DetachRolePolicy
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListAttachedRolePolicies
+                  - iam:UpdateAssumeRolePolicy
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/uat-ikona-website-NuxtFunctionRole-*"
+              - Sid: UatAttachBasicExecution
+                Effect: Allow
+                Action: iam:AttachRolePolicy
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/uat-ikona-website-NuxtFunctionRole-*"
+                Condition:
+                  ArnEquals:
+                    iam:PolicyARN: arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+              - Sid: UatPassRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/uat-ikona-website-NuxtFunctionRole-*"
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: lambda.amazonaws.com
+              - Sid: DenyDeployRoleChanges
+                Effect: Deny
+                Action: iam:*
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/uat-ikona-website-deploy"
+              - Sid: DenyIamUsersAndKeys
+                Effect: Deny
+                Action:
+                  - iam:CreateUser
+                  - iam:CreateAccessKey
+                  - iam:CreateLoginProfile
+                  - iam:UpdateLoginProfile
+                Resource: "*"
+              - Sid: UatLambda
+                Effect: Allow
+                Action:
+                  - lambda:CreateFunction
+                  - lambda:DeleteFunction
+                  - lambda:GetFunction
+                  - lambda:GetFunctionConfiguration
+                  - lambda:UpdateFunctionCode
+                  - lambda:UpdateFunctionConfiguration
+                  - lambda:PublishVersion
+                  - lambda:ListVersionsByFunction
+                  - lambda:AddPermission
+                  - lambda:RemovePermission
+                  - lambda:GetPolicy
+                  - lambda:TagResource
+                  - lambda:UntagResource
+                  - lambda:ListTags
+                Resource:
+                  - !Sub "arn:aws:lambda:eu-west-2:${AWS::AccountId}:function:uat-ikona-website"
+                  - !Sub "arn:aws:lambda:eu-west-2:${AWS::AccountId}:function:uat-ikona-website:*"
+              - Sid: UatLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:DeleteLogGroup
+                  - logs:DescribeLogGroups
+                  - logs:PutRetentionPolicy
+                  - logs:DeleteRetentionPolicy
+                Resource:
+                  - !Sub "arn:aws:logs:eu-west-2:${AWS::AccountId}:log-group:/aws/lambda/uat-ikona-website*"
+                  - !Sub "arn:aws:logs:eu-west-2:${AWS::AccountId}:log-group:/aws/apigateway/uat-ikona-website*"
+              - Sid: UatHttpApiLogResourcePolicy
+                Effect: Allow
+                Action:
+                  - logs:PutResourcePolicy
+                  - logs:DeleteResourcePolicy
+                  - logs:DescribeResourcePolicies
+                Resource: "*"
+              - Sid: UatApiManage
+                Effect: Allow
+                Action:
+                  - apigateway:GET
+                  - apigateway:POST
+                  - apigateway:PUT
+                  - apigateway:PATCH
+                Resource:
+                  - "arn:aws:apigateway:eu-west-2::/apis"
+                  - "arn:aws:apigateway:eu-west-2::/apis/*"
+                  - "arn:aws:apigateway:eu-west-2::/apis/*/*"
+              - Sid: UatApiDeleteTagged
+                Effect: Allow
+                Action: apigateway:DELETE
+                Resource:
+                  - "arn:aws:apigateway:eu-west-2::/apis/*"
+                  - "arn:aws:apigateway:eu-west-2::/apis/*/*"
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/Environment: uat
+                    aws:ResourceTag/Project: ikona-website
+              - Sid: DenyLiveApi
+                Effect: Deny
+                Action: apigateway:*
+                Resource: "arn:aws:apigateway:eu-west-2::/*"
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/Environment:
+                      - live
+                      - production
+              - Sid: UatDistributionCreate
+                Effect: Allow
+                Action: cloudfront:CreateDistribution
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    aws:RequestTag/Environment: uat
+                    aws:RequestTag/Project: ikona-website
+              - Sid: UatDistributionManage
+                Effect: Allow
+                Action:
+                  - cloudfront:GetDistribution
+                  - cloudfront:GetDistributionConfig
+                  - cloudfront:UpdateDistribution
+                  - cloudfront:ListTagsForResource
+                  - cloudfront:TagResource
+                  - cloudfront:CreateInvalidation
+                  - cloudfront:GetInvalidation
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/Environment: uat
+                    aws:ResourceTag/Project: ikona-website
+              - Sid: UatCloudFrontPolicies
+                Effect: Allow
+                Action:
+                  - cloudfront:CreateCachePolicy
+                  - cloudfront:GetCachePolicy
+                  - cloudfront:UpdateCachePolicy
+                  - cloudfront:CreateOriginRequestPolicy
+                  - cloudfront:GetOriginRequestPolicy
+                  - cloudfront:UpdateOriginRequestPolicy
+                  - cloudfront:CreateResponseHeadersPolicy
+                  - cloudfront:GetResponseHeadersPolicy
+                  - cloudfront:UpdateResponseHeadersPolicy
+                  - cloudfront:CreateOriginAccessControl
+                  - cloudfront:GetOriginAccessControl
+                  - cloudfront:UpdateOriginAccessControl
+                Resource: "*"
+              - Sid: DenyLiveCloudFront
+                Effect: Deny
+                Action: cloudfront:*
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/Environment:
+                      - live
+                      - production
+              - Sid: DenyOtherProjectCloudFront
+                Effect: Deny
+                Action: cloudfront:*
+                Resource: "*"
+                Condition:
+                  StringNotEquals:
+                    aws:ResourceTag/Project: ikona-website
+                  "Null":
+                    aws:ResourceTag/Project: "false"
+              - Sid: UatAlarms
+                Effect: Allow
+                Action:
+                  - cloudwatch:PutMetricAlarm
+                  - cloudwatch:DeleteAlarms
+                  - cloudwatch:DescribeAlarms
+                  - cloudwatch:TagResource
+                  - sns:CreateTopic
+                  - sns:DeleteTopic
+                  - sns:GetTopicAttributes
+                  - sns:SetTopicAttributes
+                  - sns:Subscribe
+                  - sns:TagResource
+                Resource:
+                  - !Sub "arn:aws:cloudwatch:eu-west-2:${AWS::AccountId}:alarm:uat-ikona-*"
+                  - !Sub "arn:aws:sns:eu-west-2:${AWS::AccountId}:uat-ikona-website-alarms"
+      Tags:
+        - Key: Project
+          Value: ikona-website
+        - Key: Environment
+          Value: uat
+        - Key: Application
+          Value: ikona-website
+        - Key: CostCentre
+          Value: ikona-hair
+
+Outputs:
+  DeployRoleArn:
+    Description: Set this as AWS_ROLE_ARN in the CircleCI ikona-uat context.
+    Value: !GetAtt UatDeployRole.Arn
+  ArtifactBucketName:
+    Description: Set this as IKONA_SAM_ARTIFACT_BUCKET in the CircleCI ikona-uat context.
+    Value: !Ref DeployArtifactsBucket
+  OidcProviderArn:
+    Description: CircleCI OIDC provider used by the UAT role.
+    Value: !If
+      - CreateProvider
+      - !GetAtt CircleCiOidcProvider.Arn
+      - !Ref ExistingOidcProviderArn

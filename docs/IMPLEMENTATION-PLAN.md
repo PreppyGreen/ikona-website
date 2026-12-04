@@ -711,7 +711,7 @@ Acceptance: an unapproved draft remains private. Each published page has a title
 
 ## Phase 6 — UAT deployment
 
-The accepted storefront and editorial build are approved for UAT. The CircleCI `deploy_uat` workflow is the deployment path. Basic authentication is not enabled. UAT sends `X-Robots-Tag: noindex, nofollow, noarchive`, uses the development Shopify store, and is not submitted to Search Console. Production DNS and the production shop stay unchanged. The deployment steps remain in `docs/DEPLOYMENT.md`.
+The UAT pipeline is prepared in `.circleci/config.yml` and `docs/DEPLOYMENT.md`. It does not run until `deploy_uat` is set, and it stops for a manual approval. Production deployment is not in the pipeline. Basic authentication is not enabled. UAT sends `X-Robots-Tag: noindex, nofollow, noarchive`, uses the development Shopify store, and is not submitted to Search Console. Production DNS and the production shop stay unchanged.
 
 Acceptance: `/api/health` answers through CloudFront, a direct API Gateway call without the origin header is rejected, UAT responds `noindex`, and the deployed build is the accepted Phase 5 build.
 
