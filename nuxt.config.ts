@@ -59,7 +59,7 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2026-11-28',
   devtools: { enabled: !isProduction && process.env.NUXT_DEVTOOLS !== 'false' },
-  modules: ['@nuxt/eslint', 'nuxt-security', '@nuxt/content', ...(studioDev ? ['nuxt-studio'] : [])],
+  modules: ['@nuxt/eslint', 'nuxt-security', '@nuxt/content', 'nuxt-studio'],
   css: ['~/assets/css/main.css'],
   components: [
     { path: '~/components', pathPrefix: false },
@@ -158,26 +158,24 @@ export default defineNuxtConfig({
       stylistic: false,
     },
   },
-  ...(studioDev
+  studio: studioDev
     ? {
-        studio: {
-          route: '/_studio',
-          ai: false,
-          repository: {
-            provider: 'github' as const,
-            owner: 'PreppyGreen',
-            repo: 'ikona-website',
-            branch: 'main',
-            private: true,
-          },
-          auth: {
-            github: {
-              moderators: process.env.NUXT_EDITORIAL_EDITORS || '',
-            },
+        route: '/_studio',
+        ai: false,
+        repository: {
+          provider: 'github',
+          owner: 'PreppyGreen',
+          repo: 'ikona-website',
+          branch: 'main',
+          private: true,
+        },
+        auth: {
+          github: {
+            moderators: process.env.NUXT_EDITORIAL_EDITORS || '',
           },
         },
       }
-    : {}),
+    : false,
   security: {
     nonce: true,
     rateLimiter: false,
