@@ -82,6 +82,22 @@ function listen(): Promise<{ server: Server, url: string }> {
       response.end('missing code')
       return
     }
+    if (url.pathname === '/account') {
+      response.writeHead(302, {
+        location: '/account/login?return=%2Faccount',
+        'x-robots-tag': 'noindex, nofollow, noarchive',
+      })
+      response.end()
+      return
+    }
+    if (url.pathname === '/account/login') {
+      response.writeHead(302, {
+        location: 'https://shopify.com/authentication/oauth/authorize',
+        'x-robots-tag': 'noindex, nofollow, noarchive',
+      })
+      response.end('Sign in')
+      return
+    }
     if (customer.has(url.pathname)) {
       response.writeHead(200, {
         'content-type': 'text/html',
@@ -138,6 +154,8 @@ describe('UAT release check', () => {
       expect(output).toContain('GET / unauthenticated 401')
       expect(output).toContain('GET /api/basket incorrect credentials 401')
       expect(output).toContain('GET /account/callback 400')
+      expect(output).toContain('GET /account 302')
+      expect(output).not.toContain('/account is missing the robots meta tag')
       expect(output).toContain('uat-check: passed')
     } finally {
       await new Promise((resolve) => server.close(resolve))

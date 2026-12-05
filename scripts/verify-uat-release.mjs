@@ -89,6 +89,42 @@ function robotsDenied(response) {
   return value.includes('noindex') && value.includes('nofollow') && value.includes('noarchive')
 }
 
+function shopifySignIn(location, base) {
+  let url
+  try {
+    url = new URL(location, base)
+  }
+  catch {
+    return false
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) {
+    return false
+  }
+  const host = url.hostname.toLowerCase()
+  return host === 'shopify.com' || host.endsWith('.shopify.com') || host.endsWith('.myshopify.com')
+}
+
+async function requestStayingOnOrigin(url, authorization) {
+  const origin = new URL(url).origin
+  let current = url
+  for (let hop = 0; hop < 4; hop += 1) {
+    const result = await request(current, 'manual', authorization)
+    if (result.response.status < 300 || result.response.status >= 400) {
+      return result
+    }
+    const location = header(result.response, 'location')
+    if (!location) {
+      return result
+    }
+    const next = new URL(location, current)
+    if (next.origin !== origin) {
+      return result
+    }
+    current = next.href
+  }
+  return request(current, 'manual', authorization)
+}
+
 const base = process.argv[2]
 if (!base) {
   fail('Usage: node scripts/verify-uat-release.mjs https://uat.ikonahair.com')
@@ -164,10 +200,16 @@ try {
   }
 
   for (const path of customerPaths) {
-    const page = await request(`${root}${path}`, 'follow', authorized)
+    const page = await requestStayingOnOrigin(`${root}${path}`, authorized)
     console.log(`GET ${path} ${page.response.status}`)
     if (isGateChallenge(page.response)) {
       mark(`${path} rejected the configured basic authentication credentials`)
+      continue
+    }
+    if (path === '/account' && (page.response.status === 302 || page.response.status === 303) && shopifySignIn(header(page.response, 'location'), root)) {
+      if (!robotsDenied(page.response)) {
+        mark(`${path} is missing X-Robots-Tag noindex, nofollow, noarchive`)
+      }
       continue
     }
     if (page.response.status !== 200) {
