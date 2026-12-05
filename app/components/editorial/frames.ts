@@ -16,17 +16,35 @@ import shadeHeroWebp from '../../../config/editorial/imagery/shade-hero.webp'
 import choosingHero from '../../../config/editorial/imagery/choosing-hero.jpg'
 import choosingHeroWebp from '../../../config/editorial/imagery/choosing-hero.webp'
 import { homePhotographs } from '../home/photography'
+import weft from '../../../config/catalogue/imagery/genius-weft-primary.jpg'
+import weftWebp from '../../../config/catalogue/imagery/genius-weft-primary.webp'
+import weftDetail from '../../../config/catalogue/imagery/genius-weft-application.jpg'
+import weftDetailWebp from '../../../config/catalogue/imagery/genius-weft-application.webp'
+import weftTexture from '../../../config/catalogue/imagery/genius-weft-texture.jpg'
+import weftTextureWebp from '../../../config/catalogue/imagery/genius-weft-texture.webp'
+import nano from '../../../config/catalogue/imagery/nano-extensions-primary.jpg'
+import nanoWebp from '../../../config/catalogue/imagery/nano-extensions-primary.webp'
+import nanoDetail from '../../../config/catalogue/imagery/nano-extensions-application.jpg'
+import nanoDetailWebp from '../../../config/catalogue/imagery/nano-extensions-application.webp'
+import nanoTexture from '../../../config/catalogue/imagery/nano-extensions-texture.jpg'
+import nanoTextureWebp from '../../../config/catalogue/imagery/nano-extensions-texture.webp'
+import tape from '../../../config/catalogue/imagery/invisi-tapes-primary.jpg'
+import tapeWebp from '../../../config/catalogue/imagery/invisi-tapes-primary.webp'
+import tapeDetail from '../../../config/catalogue/imagery/invisi-tapes-application.jpg'
+import tapeDetailWebp from '../../../config/catalogue/imagery/invisi-tapes-application.webp'
+import tapeTexture from '../../../config/catalogue/imagery/invisi-tapes-texture.jpg'
+import tapeTextureWebp from '../../../config/catalogue/imagery/invisi-tapes-texture.webp'
 
 const catalogue = {
-  weft: { src: '/api/editorial/media/genius-weft-primary', width: 1200, height: 1500, alt: 'A weft of straight blonde hair with a stitched band.' },
-  'weft-detail': { src: '/api/editorial/media/genius-weft-application', width: 1200, height: 1500, alt: 'Close view of a stitched weft track.' },
-  'weft-texture': { src: '/api/editorial/media/genius-weft-texture', width: 1200, height: 1500, alt: 'Close view of straight blonde hair texture.' },
-  nano: { src: '/api/editorial/media/nano-extensions-primary', width: 1200, height: 1500, alt: 'Strands of hair gathered with a nano ring.' },
-  'nano-detail': { src: '/api/editorial/media/nano-extensions-application', width: 1200, height: 1500, alt: 'Close view of a nano ring holding strands of hair.' },
-  'nano-texture': { src: '/api/editorial/media/nano-extensions-texture', width: 1200, height: 1500, alt: 'Close view of fine hair strands.' },
-  tape: { src: '/api/editorial/media/invisi-tapes-primary', width: 1200, height: 1500, alt: 'Tape-tab hair extensions laid on a light ground.' },
-  'tape-detail': { src: '/api/editorial/media/invisi-tapes-application', width: 1200, height: 1500, alt: 'Close view of an adhesive tape tab on hair.' },
-  'tape-texture': { src: '/api/editorial/media/invisi-tapes-texture', width: 1200, height: 1500, alt: 'Close view of smooth hair texture.' },
+  weft: { src: weft, webp: weftWebp, width: 1200, height: 1500, alt: 'A weft of straight blonde hair with a stitched band.' },
+  'weft-detail': { src: weftDetail, webp: weftDetailWebp, width: 1200, height: 1500, alt: 'Close view of a stitched weft track.' },
+  'weft-texture': { src: weftTexture, webp: weftTextureWebp, width: 1200, height: 1500, alt: 'Close view of straight blonde hair texture.' },
+  nano: { src: nano, webp: nanoWebp, width: 1200, height: 1500, alt: 'Strands of hair gathered with a nano ring.' },
+  'nano-detail': { src: nanoDetail, webp: nanoDetailWebp, width: 1200, height: 1500, alt: 'Close view of a nano ring holding strands of hair.' },
+  'nano-texture': { src: nanoTexture, webp: nanoTextureWebp, width: 1200, height: 1500, alt: 'Close view of fine hair strands.' },
+  tape: { src: tape, webp: tapeWebp, width: 1200, height: 1500, alt: 'Tape-tab hair extensions laid on a light ground.' },
+  'tape-detail': { src: tapeDetail, webp: tapeDetailWebp, width: 1200, height: 1500, alt: 'Close view of an adhesive tape tab on hair.' },
+  'tape-texture': { src: tapeTexture, webp: tapeTextureWebp, width: 1200, height: 1500, alt: 'Close view of smooth hair texture.' },
 } as const
 
 const lifestyle = {

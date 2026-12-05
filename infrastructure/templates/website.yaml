@@ -501,6 +501,24 @@ Resources:
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
             ResponseHeadersPolicyId: !Ref StaticResponseHeaders
             FunctionAssociations: *uatViewerRequest
+          - PathPattern: /images/*
+            TargetOriginId: assets
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref StaticResponseHeaders
+            FunctionAssociations: *uatViewerRequest
+          - PathPattern: /brand/*
+            TargetOriginId: assets
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref StaticResponseHeaders
+            FunctionAssociations: *uatViewerRequest
           - PathPattern: /robots.txt
             TargetOriginId: assets
             ViewerProtocolPolicy: redirect-to-https

@@ -1,3 +1,3 @@
 <template>
-  <EditorialPublished kind="landing" />
+  <EditorialPublished kind="landing" slug="journal" />
 </template>

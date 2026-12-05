@@ -1,14 +1,14 @@
 ---
-title: Grid fixture 2
-slug: article-grid-02
-description: Technical fixture 2 for the journal grid. This is not an approved article.
+title: Grid fixture 3
+slug: article-grid-03
+description: Technical fixture 3 for the journal grid. This is not an approved article.
 introduction: This short fixture fills a card in the journal grid. It is not a published story.
 kind: article
-status: draft
-draft: true
-seoTitle: Grid fixture 2
-seoDescription: Unpublished technical fixture 2 for the journal grid.
-hero: shade
+status: published
+draft: false
+seoTitle: Grid fixture 3
+seoDescription: Unpublished technical fixture 3 for the journal grid.
+hero: care
 heroAlt: Technical fixture photograph. Not a published commercial image.
 category: Technical category
 publishedAt: 2026-12-03

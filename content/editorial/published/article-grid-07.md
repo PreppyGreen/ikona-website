@@ -4,8 +4,8 @@ slug: article-grid-07
 description: Technical fixture 7 for the journal grid. This is not an approved article.
 introduction: This short fixture fills a card in the journal grid. It is not a published story.
 kind: article
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Grid fixture 7
 seoDescription: Unpublished technical fixture 7 for the journal grid.
 hero: care

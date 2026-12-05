@@ -3,7 +3,7 @@ import { homepage } from '#shared/content/homepage'
 
 const destinations = computed(() => [
   { href: '/shop', label: 'Shop' },
-  { href: '/colour-guide', label: 'Shade match' },
+  { href: '/shade-match', label: 'Shade match' },
   { href: '/journal', label: 'Journal' },
   { href: '/about', label: 'Our story' },
 ])

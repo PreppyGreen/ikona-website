@@ -66,8 +66,10 @@ describe('UAT CloudFront basic authentication', () => {
   })
 
   it('attaches the gate to pages, static assets, and API behaviours', () => {
-    expect(yaml.match(/FunctionAssociations:/g)?.length).toBe(14)
+    expect(yaml.match(/FunctionAssociations:/g)?.length).toBe(16)
     expect(yaml).toContain('PathPattern: /_nuxt/*')
+    expect(yaml).toContain('PathPattern: /images/*')
+    expect(yaml).toContain('PathPattern: /brand/*')
     expect(yaml).toContain('PathPattern: /account/callback')
     expect(yaml).toContain('BasicAuthOnlyOnUat')
     expect(yaml).toContain('uat.ikonahair.com')

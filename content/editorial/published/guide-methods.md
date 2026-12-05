@@ -4,8 +4,8 @@ slug: guide-methods
 description: Technical fixture for an educational guide. This is not an approved method guide.
 introduction: This guide checks a compact hero, contents navigation, a comparison table, numbered steps, and image captions. It is not an approved method guide.
 kind: guide
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Guide fixture
 seoDescription: Unpublished technical fixture for an educational guide.
 hero: methods
@@ -18,6 +18,7 @@ relatedProducts: genius-weft
 relatedCollections: hair-extensions, genius-wefts
 actionLabel: View the shop
 actionHref: /shop
+publishedAt: 2026-12-05
 ---
 
 ## How this fixture is arranged

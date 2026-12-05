@@ -483,7 +483,8 @@ export function publicEditorialPath(kind: EditorialKind, slug: string) {
   if (kind === 'guide') return `/guides/${slug}`
   if (kind === 'article') return `/journal/${slug}`
   if (kind === 'category') return `/journal/category/${slug}`
-  if (kind === 'faq') return '/faq'
+  if (kind === 'faq') return slug && slug !== 'customer-care' ? `/faq/${slug}` : '/faq'
+  if (kind === 'landing') return slug && slug !== 'journal' ? `/journal/landing/${slug}` : '/journal'
   return '/journal'
 }
 
@@ -504,7 +505,7 @@ export function parseEditorialDocument(source: string, slug: string, mode: 'draf
   const modeMatches = mode === 'published'
     ? draft === 'false' && status === 'published'
     : draft === 'true'
-  const heroOptional = kind === 'faq' || kind === 'category' || kind === 'landing' || slug === 'delivery-returns' || slug === 'privacy-policy' || slug === 'terms' || slug === 'cookie-policy'
+  const heroOptional = kind === 'faq' || kind === 'category' || kind === 'landing' || slug === 'delivery-returns' || slug === 'privacy-policy' || slug === 'terms' || slug === 'cookie-policy' || slug === 'held' || slug === 'compatibility' || slug === 'workflow-test'
   if (!kind || !status || (!hero && !heroOptional) || !title || !description || !introduction || !modeMatches) {
     return null
   }

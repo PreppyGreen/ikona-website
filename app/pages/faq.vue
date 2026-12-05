@@ -1,3 +1,3 @@
 <template>
-  <EditorialPublished kind="faq" />
+  <EditorialPublished kind="faq" slug="customer-care" />
 </template>

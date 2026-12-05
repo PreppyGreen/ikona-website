@@ -4,8 +4,8 @@ slug: article-technical
 description: Technical fixture for a journal article. This is not an approved article.
 introduction: This long-form fixture checks the reading column, the landscape hero, the dates, and a related article card. It is not an approved article.
 kind: article
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Article fixture
 seoDescription: Unpublished technical fixture for a long journal article.
 hero: shade

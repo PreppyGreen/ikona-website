@@ -25,7 +25,12 @@ describe('homepage', () => {
     for (const file of homepageFiles) {
       const source = readFileSync(file, 'utf8').toLowerCase()
       expect(source, file).not.toMatch(/href=["']\/basket/)
-      expect(source, file).not.toMatch(/href=["']\/shade-match/)
+      if (file === 'app/components/SiteHeader.vue') {
+        expect(source, file).toMatch(/href: '\/shade-match', label: 'shade match'/)
+      }
+      else {
+        expect(source, file).not.toMatch(/href=["']\/shade-match/)
+      }
       expect(source, file).not.toMatch(/href=["']\/products\//)
       expect(source, file).not.toContain('shopify')
       for (const phrase of forbidden) {

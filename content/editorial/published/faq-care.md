@@ -4,8 +4,8 @@ slug: faq-care
 description: Technical fixture for frequently asked questions. This is not approved customer-care copy.
 introduction: These grouped questions check the accordion. They are not the published answers, and this fixture has no hero image.
 kind: faq
-status: draft
-draft: true
+status: published
+draft: false
 seoTitle: Customer care fixture
 seoDescription: Unpublished technical fixture for frequently asked questions.
 category: Technical fixture
@@ -20,4 +20,6 @@ question3: Can the answer be opened from the keyboard?
 answer3: Yes. The control is a disclosure. Enter or Space opens and closes it.
 actionLabel: Back to the shop
 actionHref: /shop
+publishedAt: 2026-12-05
 ---
+

@@ -1,15 +1,15 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { catalogueName, editorialBlocks, editorialHref, parseEditorialDocument } from '../../shared/editorial/document'
 import { publishedSource } from '../../shared/editorial/published'
 
-const article = readFileSync('content/editorial/private/article-technical.md', 'utf8')
+const article = readFileSync('content/editorial/published/article-technical.md', 'utf8')
 
 describe('editorial documents', () => {
   it('reads a private fixture and drops unsafe links and markup', () => {
-    const document = parseEditorialDocument(article, 'article-technical')
+    const document = parseEditorialDocument(article, 'article-technical', 'published')
     expect(document?.kind).toBe('article')
-    expect(document?.status).toBe('draft')
+    expect(document?.status).toBe('published')
     expect(document?.seoTitle).toBe('Article fixture')
     expect(document?.relatedProducts).toEqual(['genius-weft'])
     expect(editorialHref('javascript:alert(1)')).toBeNull()
@@ -18,15 +18,15 @@ describe('editorial documents', () => {
     expect(blocks.some(block => JSON.stringify(block).includes('<script>'))).toBe(false)
     expect(JSON.stringify(blocks)).toContain('/shop')
     expect(JSON.stringify(blocks)).not.toContain('javascript:')
-    expect(parseEditorialDocument(article.replace('draft: true', 'draft: false'), 'article-technical')).toBeNull()
-    const guide = parseEditorialDocument(readFileSync('content/editorial/private/guide-methods.md', 'utf8'), 'guide-methods')
+    expect(parseEditorialDocument(article, 'article-technical')).toBeNull()
+    const guide = parseEditorialDocument(readFileSync('content/editorial/published/guide-methods.md', 'utf8'), 'guide-methods', 'published')
     expect(guide?.blocks.some(block => block.type === 'table')).toBe(true)
     expect(guide?.blocks.some(block => block.type === 'steps')).toBe(true)
     expect(guide?.blocks.some(block => block.type === 'figure')).toBe(true)
     expect(catalogueName('genius-weft')).toBe('Genius Weft')
     expect(catalogueName('genius-wefts')).toBe('Genius Wefts')
     expect(catalogueName('hair-extensions')).toBe('All hair extensions')
-    const care = parseEditorialDocument(readFileSync('content/editorial/private/faq-care.md', 'utf8'), 'faq-care')
+    const care = parseEditorialDocument(readFileSync('content/editorial/published/faq-care.md', 'utf8'), 'faq-care', 'published')
     expect(care?.hero).toBeNull()
     expect(care?.groups).toHaveLength(2)
   })
@@ -42,7 +42,12 @@ describe('editorial documents', () => {
       expect(source).toContain('draft: false')
       expect(source).not.toContain(':::note')
     }
-    expect(parseEditorialDocument(article, 'article-technical', 'published')).toBeNull()
+    expect(parseEditorialDocument(article, 'article-technical', 'published')?.status).toBe('published')
+    for (const name of readdirSync('content/editorial/published').filter(item => item.endsWith('.md'))) {
+      const slug = name.slice(0, -3)
+      const released = parseEditorialDocument(readFileSync(`content/editorial/published/${name}`, 'utf8'), slug, 'published')
+      expect(released?.status, slug).toBe('published')
+    }
     const care = parseEditorialDocument(readFileSync('content/editorial/published/hair-care.md', 'utf8'), 'hair-care', 'published')
     expect(care?.blocks.some(block => JSON.stringify(block).toLowerCase().includes('not approved'))).toBe(true)
     const questions = parseEditorialDocument(readFileSync('content/editorial/published/customer-care.md', 'utf8'), 'customer-care', 'published')
@@ -61,11 +66,11 @@ describe('editorial documents', () => {
   })
 
   it('renders a published record only when it is approved for the public collection', () => {
-    const source = article
-      .replace('status: draft', 'status: published')
-      .replace('draft: true', 'draft: false')
-    expect(parseEditorialDocument(source, 'article-technical', 'published')?.status).toBe('published')
-    expect(parseEditorialDocument(article, 'article-technical', 'published')).toBeNull()
+    const drafted = article
+      .replace('status: published', 'status: draft')
+      .replace('draft: false', 'draft: true')
+    expect(parseEditorialDocument(article, 'article-technical', 'published')?.status).toBe('published')
+    expect(parseEditorialDocument(drafted, 'article-technical', 'published')).toBeNull()
     const rebuilt = publishedSource({
       title: 'Article fixture',
       description: 'Technical description',
@@ -74,12 +79,12 @@ describe('editorial documents', () => {
       kind: 'article',
       status: 'published',
       hero: 'shade',
-      slug: 'article-technical',
+      slug: 'synthetic-article',
       updatedAt: '2026-12-03',
       body: 'Visible paragraph.\n\n<script>alert(1)</script>',
       seoTitle: '<script>',
     })
-    const parsed = parseEditorialDocument(rebuilt, 'article-technical', 'published')
+    const parsed = parseEditorialDocument(rebuilt, 'synthetic-article', 'published')
     expect(parsed?.blocks.some(block => block.type === 'paragraph')).toBe(true)
     expect(JSON.stringify(parsed?.blocks)).not.toContain('<script>')
     expect(rebuilt).not.toContain('seoTitle')
@@ -128,9 +133,9 @@ describe('editorial documents', () => {
       expect(releasedArticle?.status, slug).toBe('published')
       expect(releasedArticle?.publishedAt, slug).toBe('2026-12-04')
     }
-    expect(parseEditorialDocument(article, 'article-technical')?.publishedAt).toBe('')
-    const released = parseEditorialDocument(article.replace('status: draft', 'status: published').replace('draft: true', 'draft: false'), 'article-technical', 'published')
-    expect(released?.publishedAt).toBe('2026-12-03')
+    const drafted = article.replace('status: published', 'status: draft').replace('draft: false', 'draft: true')
+    expect(parseEditorialDocument(drafted, 'article-technical')?.publishedAt).toBe('')
+    expect(parseEditorialDocument(article, 'article-technical', 'published')?.publishedAt).toBe('2026-12-03')
     expect(story?.blocks.some(block => block.note)).toBe(false)
     expect(JSON.stringify(story?.blocks)).not.toContain('17571770')
     expect(professional).toContain('href="/professionals/apply"')
