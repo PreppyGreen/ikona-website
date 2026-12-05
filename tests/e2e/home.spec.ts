@@ -342,7 +342,7 @@ test('shared footer stays compact and keeps unpublished pages closed', async ({ 
   await expect(footer.getByRole('link', { name: 'Hair care guide' })).toHaveAttribute('href', '/haircare-guide')
   await expect(footer.getByRole('link', { name: 'Our story' })).toHaveAttribute('href', '/about')
   await expect(footer.getByRole('link', { name: 'The journal' })).toHaveAttribute('href', '/journal')
-  await expect(footer.getByRole('link', { name: 'Shade match' })).toHaveAttribute('href', '/colour-guide')
+  await expect(footer.getByRole('link', { name: 'Shade match' })).toHaveAttribute('href', '/shade-match')
   await expect(footer.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy-policy')
   await expect(footer.getByRole('link', { name: 'Terms & conditions' })).toHaveAttribute('href', '/terms')
   await expect(footer.getByRole('link', { name: 'Cookie policy' })).toHaveAttribute('href', '/cookie-policy')

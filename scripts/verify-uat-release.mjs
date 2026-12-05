@@ -17,6 +17,7 @@ const customerPaths = [
   '/about',
   '/hair-quality',
   '/colour-guide',
+  '/shade-match',
   '/length-guide',
   '/guides/methods',
   '/haircare-guide',
@@ -34,7 +35,6 @@ const customerPaths = [
   '/account',
 ]
 const privatePaths = [
-  '/shade-match',
   '/preview/editorial/held',
   '/_studio',
   '/dev/design-system',

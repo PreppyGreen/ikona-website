@@ -14,17 +14,6 @@ const guidance = [
   },
 ] as const
 
-if (!useDevelopmentEditorial()) {
-  throw createError({ statusCode: 404, statusMessage: 'Not found' })
-}
-
-if (import.meta.server) {
-  const event = useRequestEvent()
-  if (event) {
-    (event.context as { ikonaPreview?: boolean }).ikonaPreview = true
-  }
-}
-
 useSeoMeta({
   title: 'Shade match | IKONA Hair',
   description: 'Development shade photographs for the IKONA collection. The shade you can buy is shown on the product page.',

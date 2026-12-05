@@ -8,7 +8,7 @@ Revised on 2 December 2026. Content and SEO come before any UAT deployment. Phas
 
 1. Phase 4E.4 is complete.
 2. Phase 4E.5 is visually accepted. Phase 4 development is closed.
-3. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Phase 5C is visually approved and complete. On 4 December 2026 the accepted customer editorial was included in the production build. Technical fixtures and `/shade-match` stay out of it. Phase 5F screenshots in `docs/design/review/phase-5f/` remain that visual baseline. Phase 5G has not started. Do not deploy or enable indexing without a separate approval. The readiness report is `docs/READINESS.md`.
+3. Phase 5A is accepted. Phase 5B is accepted as the local CMS foundation. Nuxt Studio is not fully operational. Phase 5C is visually approved and complete. On 4 December 2026 the accepted customer editorial was included in the production build. Technical fixtures stay out of it. `/shade-match` is included. Phase 5F screenshots in `docs/design/review/phase-5f/` remain that visual baseline. Phase 5G has not started. Do not deploy or enable indexing without a separate approval. The readiness report is `docs/READINESS.md`.
 4. Deploy the completed website to UAT on AWS.
 5. Complete UAT acceptance, marketing integrations, and analytics.
 6. Complete production readiness and launch.

@@ -42,7 +42,7 @@ export const footerGroups: FooterGroup[] = [
       { label: 'Genius Wefts', href: '/collections/genius-wefts' },
       { label: 'Nanos', href: '/collections/nano-extensions' },
       { label: 'Invisi Tapes', href: '/collections/invisi-tapes' },
-      { label: 'Shade match', href: '/colour-guide' },
+      { label: 'Shade match', href: '/shade-match' },
       { label: 'Length guide', href: '/length-guide' },
     ],
   },

@@ -28,6 +28,9 @@ describe('homepage', () => {
       if (file === 'app/components/SiteHeader.vue') {
         expect(source, file).toMatch(/href: '\/shade-match', label: 'shade match'/)
       }
+      else if (file === 'shared/content/footer.ts') {
+        expect(source, file).toMatch(/label: 'shade match', href: '\/shade-match'/)
+      }
       else {
         expect(source, file).not.toMatch(/href=["']\/shade-match/)
       }

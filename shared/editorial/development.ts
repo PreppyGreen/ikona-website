@@ -12,7 +12,7 @@ export interface DevelopmentEditorialRoute {
  * Canonical public paths for accepted customer editorial.
  * Alias paths redirect here. Technical fixtures are absent.
  * Professional Access is the Vue page at /professionals.
- * The interactive shade-match tool stays on the local development server.
+ * Shade match is the published Vue page at /shade-match.
  */
 export const DEVELOPMENT_EDITORIAL_ROUTES: readonly DevelopmentEditorialRoute[] = [
   { path: '/about', slug: 'our-story', kind: 'page', canonical: true },

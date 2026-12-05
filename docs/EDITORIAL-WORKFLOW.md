@@ -1,6 +1,6 @@
 # Editorial workflow
 
-On 4 December 2026 the accepted customer pages were included in the production build. They render from `content/editorial/published` without the local preview. Technical fixtures, the compatibility drafts, and `/shade-match` stay out of that build. Inclusion is not approval to deploy or to enable indexing. UAT remains non-indexable. The current readiness report is `docs/READINESS.md`.
+On 4 December 2026 the accepted customer pages were included in the production build. They render from `content/editorial/published` without the local preview. Technical fixtures and the compatibility drafts stay out of that build. `/shade-match` is included. Inclusion is not approval to deploy or to enable indexing. UAT remains non-indexable. The current readiness report is `docs/READINESS.md`.
 
 Phase 5B is accepted on 3 December 2026 as the local CMS foundation. Nuxt Studio 1.8.2 is installed and its local panel opens. Studio is not fully operational: the document form, Git save, revert, and publish were not demonstrated. Nuxt Content 3.17.0 stores markdown. There is no separate CMS database and no CMS subscription. Phase 5C is visually approved and complete. Phase 5F visually approves Hair Quality, the Length Guide, Extension Methods, Our Story, and Professional Access. `/professionals` is the Vue page, not a second markdown document. Neither phase makes Studio operational.
 

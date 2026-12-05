@@ -14,6 +14,7 @@ const customer = new Set([
   '/about',
   '/hair-quality',
   '/colour-guide',
+  '/shade-match',
   '/length-guide',
   '/guides/methods',
   '/haircare-guide',
@@ -31,7 +32,6 @@ const customer = new Set([
   '/account',
 ])
 const closed = new Set([
-  '/shade-match',
   '/preview/editorial/held',
   '/_studio',
   '/dev/design-system',

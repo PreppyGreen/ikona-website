@@ -36,7 +36,7 @@ describe('footer configuration', () => {
       '/collections/genius-wefts',
       '/collections/nano-extensions',
       '/collections/invisi-tapes',
-      '/colour-guide',
+      '/shade-match',
       '/length-guide',
       '/contact',
       '/delivery-returns',

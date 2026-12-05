@@ -10,14 +10,14 @@ These customer routes return 200 from the UAT Lambda bundle (`NUXT_PUBLIC_ENVIRO
 - `/professionals` and `/professionals/apply`
 - `/about`, `/hair-quality`
 - `/journal`, `/journal/choosing-a-method`, `/journal/finding-your-shade`
-- `/colour-guide`, `/length-guide`, `/guides/methods`, `/haircare-guide`
+- `/colour-guide`, `/shade-match`, `/length-guide`, `/guides/methods`, `/haircare-guide`
 - `/faq`, `/contact`, `/delivery-returns`
 - `/privacy-policy`, `/terms`, `/cookie-policy`
 - Basket and account routes, which stay private
 
 Alias paths 301 to the canonical page. Examples: `/stories/our-story` to `/about`, `/guides/length` to `/length-guide`, `/journal/caring-for-extensions` to `/haircare-guide`.
 
-Header and footer links use those canonical paths. Shade guidance in the header, footer, homepage, shop, product page, and journal close goes to `/colour-guide`. Sentences that describe the development shade photographs link to `/#shade-match`.
+Header and footer links use those canonical paths. The header and footer Shade match links go to `/shade-match`. Shade guidance on the homepage, shop, product page, and journal close goes to `/colour-guide`. Sentences that describe the development shade photographs link to `/#shade-match`.
 
 Professional Access is the Vue page at `/professionals`. There is no second markdown page.
 
@@ -27,7 +27,6 @@ Every checked HTML response sends `X-Robots-Tag: noindex, nofollow, noarchive` a
 
 | Route or feature | Reason |
 | --- | --- |
-| `/shade-match` | The interactive shade tool. Its copy describes development photographs. It returns 404 unless the server is the local development environment. Customer shade guidance uses `/colour-guide` and the homepage shade section. |
 | `/preview/editorial/*` | Fixture and draft preview. Returns 404 in the production build. |
 | `content/editorial/private` fixtures and `content/editorial/draft` | Technical fixtures and held compatibility drafts. They are not customer content and are excluded from the public collection. |
 | `/_studio` and `/editorial/private` | Local authoring. Studio is not operational. |
