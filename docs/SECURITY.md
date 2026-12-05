@@ -1,6 +1,6 @@
 # Security
 
-HTTPS terminates at CloudFront. HSTS is sent by the production application and by the static-asset response policy, with preload left off. The production content security policy uses a nonce and `strict-dynamic`. It does not allow `unsafe-eval` or an arbitrary `https:` script source. `style-src` allows `'unsafe-inline'` because Vue and Tailwind emit inline styles. Development turns CSP off so Vite can run.
+HTTPS terminates at CloudFront. HSTS is sent by the production application and by the static-asset response policy, with preload left off. The production content security policy uses a nonce and `strict-dynamic`. It allows `'wasm-unsafe-eval'` so the published editorial collection can open in the browser during client navigation. It does not allow `'unsafe-eval'` or an arbitrary `https:` script source. `style-src` allows `'unsafe-inline'` because Vue and Tailwind emit inline styles. Development turns CSP off so Vite can run.
 
 A nonce and a shared cache cannot be combined. `shared/cache/policy.ts` marks any response whose CSP contains a nonce as `private, no-store`. The Lambda invoke check enforces the same rule. Anonymous HTML can use `s-maxage` only after a hash-based policy is proven and the same test passes without a nonce.
 

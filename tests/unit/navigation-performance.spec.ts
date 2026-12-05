@@ -11,6 +11,8 @@ describe('customer navigation', () => {
     expect(plugin).toContain("path === '/professionals/apply'")
     expect(plugin).toContain('event.metaKey')
     expect(plugin).toContain('preloadRouteComponents')
+    expect(plugin).toContain('runWithContext')
+    expect(plugin).toContain('window.location.assign')
   })
 
   it('does not hide the page while the route changes', () => {

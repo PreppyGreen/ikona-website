@@ -90,7 +90,7 @@ test('retail basket keeps Shopify lines, quantities, and checkout on the develop
   await expect(page.getByRole('heading', { name: 'Your basket is empty' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Basket' }).first()).toBeVisible()
 
-  await page.route('**/catalogue/products/genius-weft', async (route) => {
+  await page.route('**/api/catalogue/products/genius-weft', async (route) => {
     if (route.request().method() !== 'POST') {
       await route.continue()
       return
@@ -105,7 +105,7 @@ test('retail basket keeps Shopify lines, quantities, and checkout on the develop
   await expect(drawer.getByText(/Only \d+ packs/)).toBeVisible()
   await expect(drawer.getByRole('button', { name: /Increase quantity of/ })).toBeDisabled()
   await page.keyboard.press('Escape')
-  await page.unroute('**/catalogue/products/genius-weft')
+  await page.unroute('**/api/catalogue/products/genius-weft')
 
   await page.context().addCookies([{ name: 'ikona_basket', value: 'gid://shopify/Cart/expired-basket', url: 'http://127.0.0.1:3001/' }])
   await page.goto('/basket')

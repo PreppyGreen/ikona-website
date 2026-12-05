@@ -1,3 +1,4 @@
+import { parseEditorialDocument, type EditorialDocument } from './document'
 import { publishedSources } from './published-sources'
 
 export interface PublishedEditorialRecord {
@@ -9,6 +10,13 @@ export interface PublishedEditorialRecord {
 
 function publishedFile(slug: string) {
   return publishedSources[slug] ?? ''
+}
+
+export function embeddedPublishedDocuments(): EditorialDocument[] {
+  return Object.entries(publishedSources).flatMap(([slug, source]) => {
+    const document = parseEditorialDocument(source, slug, 'published')
+    return document ? [document] : []
+  })
 }
 
 const PUBLISHED_FIELDS = [

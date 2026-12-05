@@ -191,7 +191,7 @@ export default defineNuxtConfig({
             'frame-ancestors': ["'none'"],
             'img-src': ["'self'", 'data:'],
             'object-src': ["'none'"],
-            'script-src': ["'self'", "'strict-dynamic'", "'nonce-{{nonce}}'"],
+            'script-src': ["'self'", "'strict-dynamic'", "'nonce-{{nonce}}'", "'wasm-unsafe-eval'"],
             'script-src-attr': ["'none'"],
             'style-src': ["'self'", "'unsafe-inline'"],
             'upgrade-insecure-requests': true,

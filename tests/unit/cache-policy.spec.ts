@@ -88,6 +88,18 @@ describe('CloudFront template', () => {
     expect(website).toContain('PathPattern: /account/callback')
   })
 
+  it('posts add to basket on the private API behaviour', () => {
+    const client = readFileSync('app/composables/useBasket.ts', 'utf8')
+    expect(client).toContain('`/api/catalogue/products/${input.handle}`')
+    expect(client).not.toContain('`/catalogue/products/${input.handle}`')
+    const api = website.slice(website.indexOf('PathPattern: /api/*'), website.indexOf('PathPattern: /account/callback'))
+    expect(api).toContain('POST')
+    expect(api).toContain('CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad')
+    const defaults = website.slice(website.indexOf('DefaultCacheBehavior:'), website.indexOf('CacheBehaviors:'))
+    expect(defaults).toContain('AllowedMethods: [GET, HEAD, OPTIONS]')
+    expect(defaults).not.toContain('POST')
+  })
+
   it('keeps public HTML from forwarding cookies and disables caching on private paths', () => {
     expect(website).toContain('CookieBehavior: none')
     expect(website).toContain('CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad')

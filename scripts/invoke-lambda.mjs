@@ -79,7 +79,8 @@ else {
   const homeCache = header(home, 'cache-control')
   if (homeCsp.includes('nonce-')) {
     assert.match(homeCache, /no-store/i, 'A nonce CSP response was publicly cacheable')
-    assert.doesNotMatch(homeCsp, /unsafe-eval/)
+    assert.match(homeCsp, /'wasm-unsafe-eval'/)
+    assert.doesNotMatch(homeCsp, /(?<!wasm-)'unsafe-eval'/)
   }
   else if (home.statusCode === 200) {
     assert.match(homeCache, /public/i)

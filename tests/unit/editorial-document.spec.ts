@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { catalogueName, editorialBlocks, editorialHref, parseEditorialDocument } from '../../shared/editorial/document'
-import { publishedSource } from '../../shared/editorial/published'
+import { embeddedPublishedDocuments, publishedSource } from '../../shared/editorial/published'
 
 const article = readFileSync('content/editorial/published/article-technical.md', 'utf8')
 
@@ -99,6 +99,7 @@ describe('editorial documents', () => {
     expect(publishedSource({ slug: 'methods' })).toContain(':::method weft')
     expect(parseEditorialDocument(publishedSource({ slug: 'journal' }), 'journal', 'published')?.title).toBe('The IKONA Journal')
     expect(parseEditorialDocument(publishedSource({ slug: 'customer-care' }), 'customer-care', 'published')?.kind).toBe('faq')
+    expect(embeddedPublishedDocuments().find(document => document.slug === 'hair-care')?.title).toBe('Hair care guide')
     const methods = parseEditorialDocument(readFileSync('content/editorial/published/methods.md', 'utf8'), 'methods', 'published')
     const story = parseEditorialDocument(readFileSync('content/editorial/published/our-story.md', 'utf8'), 'our-story', 'published')
     const quality = parseEditorialDocument(readFileSync('content/editorial/published/hair-quality.md', 'utf8'), 'hair-quality', 'published')

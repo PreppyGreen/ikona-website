@@ -28,7 +28,7 @@ function internalDestination(anchor: HTMLAnchorElement) {
   return url
 }
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   const warmed = new Set<string>()
 
   function warm(url: URL) {
@@ -77,8 +77,14 @@ export default defineNuxtPlugin(() => {
     }
     event.preventDefault()
     const path = `${url.pathname}${url.search}${url.hash}`
-    void Promise.resolve(navigateTo(path)).catch(() => {
+    try {
+      const pending = nuxtApp.runWithContext(() => navigateTo(path))
+      void Promise.resolve(pending).catch(() => {
+        window.location.assign(url.href)
+      })
+    }
+    catch {
       window.location.assign(url.href)
-    })
+    }
   })
 })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { parseEditorialDocument, publicEditorialPath, type EditorialDocument } from '#shared/editorial/document'
 import { canonicalEditorialPath, developmentCustomer } from '#shared/editorial/development'
-import { publishedSource, selectPublishedEditorial } from '#shared/editorial/published'
+import { embeddedPublishedDocuments, publishedSource, selectPublishedEditorial } from '#shared/editorial/published'
 
 const props = withDefaults(defineProps<{
   kind: string
@@ -23,27 +23,23 @@ interface DevelopmentCard {
 
 const slugPending = () => ['article', 'category', 'guide'].includes(props.kind) && !props.slug
 
-function publishedMatch(rows: readonly object[], related: string) {
-  const match = rows.find((row) => {
-    const record = row as { stem?: string, draft?: boolean, status?: string }
-    return String(record.stem ?? '').endsWith(`/${related}`) && record.draft === false && record.status === 'published'
-  })
-  return match ? parseEditorialDocument(publishedSource(match), related, 'published') : null
+function documentHref(document: EditorialDocument) {
+  return canonicalEditorialPath(document.kind, document.slug) ?? publicEditorialPath(document.kind, document.slug)
 }
 
-function categoryLinksFor(current: EditorialDocument, rows: readonly object[]) {
+function categoryLinksFor(current: EditorialDocument, documents: readonly EditorialDocument[]) {
   return current.categories.flatMap((related) => {
-    const relatedDocument = publishedMatch(rows, related)
+    const relatedDocument = documents.find(document => document.slug === related)
     if (!relatedDocument) {
       return []
     }
-    return [{ title: relatedDocument.title, href: canonicalEditorialPath(relatedDocument.kind, relatedDocument.slug) ?? publicEditorialPath(relatedDocument.kind, relatedDocument.slug) }]
+    return [{ title: relatedDocument.title, href: documentHref(relatedDocument) }]
   })
 }
 
-function cardsFor(current: EditorialDocument, rows: readonly object[]): DevelopmentCard[] {
+function cardsFor(current: EditorialDocument, documents: readonly EditorialDocument[]): DevelopmentCard[] {
   return current.relatedArticles.flatMap((related) => {
-    const relatedDocument = publishedMatch(rows, related)
+    const relatedDocument = documents.find(document => document.slug === related)
     if (!relatedDocument) {
       return []
     }
@@ -53,9 +49,32 @@ function cardsFor(current: EditorialDocument, rows: readonly object[]): Developm
       description: relatedDocument.description,
       category: relatedDocument.category,
       hero: relatedDocument.hero,
-      href: canonicalEditorialPath(relatedDocument.kind, relatedDocument.slug) ?? publicEditorialPath(relatedDocument.kind, relatedDocument.slug),
+      href: documentHref(relatedDocument),
     }]
   })
+}
+
+function documentsFromRows(rows: readonly object[]) {
+  return rows.flatMap((row) => {
+    const record = row as { stem?: string }
+    const slug = String(record.stem ?? '').split('/').filter(Boolean).at(-1) ?? ''
+    const document = slug ? parseEditorialDocument(publishedSource(row), slug, 'published') : null
+    return document ? [document] : []
+  })
+}
+
+function viewFor(kind: string, slug: string, documents: readonly EditorialDocument[]) {
+  const published = documents.find(document => document.kind === kind && (!slug || document.slug === slug))
+  if (!published) {
+    return null
+  }
+  return {
+    document: published,
+    cards: cardsFor(published, documents),
+    categoryLinks: categoryLinksFor(published, documents),
+    development: false,
+    pending: false,
+  }
 }
 
 const { data } = await useAsyncData(
@@ -64,18 +83,18 @@ const { data } = await useAsyncData(
     if (slugPending()) {
       return { document: null, cards: [] as DevelopmentCard[], categoryLinks: [] as { title: string, href: string }[], development: false, pending: true }
     }
-    const rows = await queryCollection('editorial').where('draft', '=', false).all()
-    const record = selectPublishedEditorial(rows, props.kind, props.slug)
-    const publishedSlug = props.slug || String(record?.stem ?? '').split('/').at(-1) || ''
-    const published = record ? parseEditorialDocument(publishedSource(record), publishedSlug, 'published') : null
+    let documents: EditorialDocument[] = []
+    try {
+      const rows = await queryCollection('editorial').where('draft', '=', false).all()
+      const record = selectPublishedEditorial(rows, props.kind, props.slug)
+      documents = record ? documentsFromRows(rows) : []
+    }
+    catch {
+      documents = []
+    }
+    const published = viewFor(props.kind, props.slug, documents) ?? viewFor(props.kind, props.slug, embeddedPublishedDocuments())
     if (published) {
-      return {
-        document: published,
-        cards: cardsFor(published, rows),
-        categoryLinks: categoryLinksFor(published, rows),
-        development: false,
-        pending: false,
-      }
+      return published
     }
     if (!developmentOpen || !developmentCustomer(props.kind, props.slug)) {
       return null

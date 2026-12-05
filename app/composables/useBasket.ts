@@ -117,7 +117,7 @@ export function useBasket() {
     announcement.value = 'Updating your basket.'
     const token = ++generation.value
     try {
-      const result = await $fetch<AddedLine>(`/catalogue/products/${input.handle}`, { method: 'POST', body: input })
+      const result = await $fetch<AddedLine>(`/api/catalogue/products/${input.handle}`, { method: 'POST', body: input })
       if (token !== generation.value) {
         return { ok: true as const, adjustment: result.adjustment }
       }
